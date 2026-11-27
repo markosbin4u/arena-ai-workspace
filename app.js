@@ -226,7 +226,14 @@ function populateStageOptions(country, selectedStage = "", selectedYear = "") {
 }
 
 const state = loadState();
+const APP_VIEW_LABELS = Object.freeze({
+  overview: "الرئيسية",
+  tasks: "مهامي",
+  subjects: "موادي",
+  focus: "جلسة تركيز",
+});
 let activeProfile = null;
+let activeView = "overview";
 let selectedDate = localDateISO();
 let currentFilter = "all";
 let editingTaskId = null;
@@ -239,6 +246,11 @@ let toastTimeout = null;
 const elements = {
   onboarding: document.getElementById("onboarding"),
   appShell: document.getElementById("appShell"),
+  currentPageName: document.getElementById("currentPageName"),
+  homePlanDate: document.getElementById("homePlanDate"),
+  homeTaskPreview: document.getElementById("homeTaskPreview"),
+  subjectsPlanDate: document.getElementById("subjectsPlanDate"),
+  focusTotalTime: document.getElementById("focusTotalTime"),
   profileForm: document.getElementById("profileForm"),
   profileName: document.getElementById("profileName"),
   profileCountry: document.getElementById("profileCountry"),
@@ -252,9 +264,13 @@ const elements = {
   profileDisplayName: document.getElementById("profileDisplayName"),
   profileEducation: document.getElementById("profileEducation"),
   editProfileButton: document.getElementById("editProfileButton"),
+  mobileProfileEditButton: document.getElementById("mobileProfileEditButton"),
   welcomeTitle: document.getElementById("welcomeTitle"),
   todayDate: document.getElementById("todayDate"),
   statTotal: document.getElementById("statTotal"),
+  statDayLabel: document.getElementById("statDayLabel"),
+  heroTasksLabel: document.getElementById("heroTasksLabel"),
+  tasksDateKicker: document.getElementById("tasksDateKicker"),
   statDone: document.getElementById("statDone"),
   statDoneCaption: document.getElementById("statDoneCaption"),
   statFocus: document.getElementById("statFocus"),
@@ -368,6 +384,7 @@ function updateDateNavigator() {
   else if (selectedDate === yesterday) relative = "أمس";
 
   elements.tasksTitleText.textContent = relative ? `مهام ${relative}` : `مهام ${new Intl.DateTimeFormat("ar-DZ", { weekday: "long" }).format(parseLocalDate(selectedDate))}`;
+  elements.tasksDateKicker.textContent = selectedDate === today ? "خطة اليوم" : "الخطة المحددة";
   elements.selectedDateLabel.textContent = relative ? `${relative} · ${formatted}` : formatted;
   elements.selectedDate.value = selectedDate;
   elements.taskDate.value = selectedDate;
@@ -458,8 +475,11 @@ function renderStats() {
   const progress = total ? Math.round((completed / total) * 100) : 0;
 
   elements.statTotal.textContent = numberText(total);
+  elements.statDayLabel.textContent = selectedDate === localDateISO() ? "مهام اليوم" : "مهام الخطة";
+  elements.heroTasksLabel.textContent = selectedDate === localDateISO() ? "مهام اليوم" : "مهام الخطة";
   elements.statDone.textContent = numberText(completed);
   elements.statFocus.textContent = minutesText(state.focusMinutes);
+  elements.focusTotalTime.textContent = minutesText(state.focusMinutes);
   elements.navTaskCount.textContent = numberText(total);
   elements.tasksHeadingCount.textContent = numberText(total);
   elements.statDoneCaption.textContent = total ? `${numberText(completed)} من ${numberText(total)} مكتملة` : "ابدأ بخطوة بسيطة";
@@ -541,12 +561,42 @@ function renderWeek() {
     : `أُنجز ${numberText(completedTotal)} من ${numberText(plannedTotal)} مهام هذا الأسبوع`;
 }
 
+function renderOverviewPreview() {
+  const tasks = selectedDayTasks().slice().sort((a, b) => Number(a.done) - Number(b.done) || a.time.localeCompare(b.time));
+  const isToday = selectedDate === localDateISO();
+  elements.homePlanDate.textContent = isToday ? "خطة اليوم" : `خطة ${dateLabel(selectedDate)}`;
+  elements.subjectsPlanDate.textContent = isToday ? "خطة اليوم" : `خطة ${dateLabel(selectedDate)}`;
+  elements.focusTotalTime.textContent = minutesText(state.focusMinutes);
+
+  if (tasks.length === 0) {
+    elements.homeTaskPreview.innerHTML = `
+      <div class="preview-empty">
+        <span class="preview-empty-icon" aria-hidden="true">✦</span>
+        <div><strong>ابدأ بخطوة صغيرة</strong><span>أضف مهمة واحدة، وخطتك تبدأ بالوضوح.</span></div>
+      </div>`;
+    return;
+  }
+
+  const visible = tasks.slice(0, 2);
+  const rows = visible.map((task) => `
+    <article class="preview-task${task.done ? " is-done" : ""}">
+      <span class="preview-time">${escapeHTML(task.time)}</span>
+      <span class="preview-task-copy"><strong>${escapeHTML(task.title)}</strong><small>${escapeHTML(task.subject)} · ${task.done ? "مكتملة" : "قيد الإنجاز"}</small></span>
+      <span class="preview-task-state" aria-hidden="true">${task.done ? "✓" : "•"}</span>
+    </article>`).join("");
+  const moreCount = tasks.length - visible.length;
+  elements.homeTaskPreview.innerHTML = rows + (moreCount > 0
+    ? "<p class=\"preview-more\">يوجد المزيد من المهام في المخطط.</p>"
+    : "");
+}
+
 function renderAll() {
   initializeDate();
   renderTasks();
   renderStats();
   renderSubjects();
   renderWeek();
+  renderOverviewPreview();
 }
 
 function showToast(message) {
@@ -587,6 +637,7 @@ function activateApp(profile) {
     : "بيانات الدراسة";
   elements.onboarding.hidden = true;
   elements.appShell.hidden = false;
+  setAppView(viewFromLocation(), { updateUrl: false, scroll: false });
   renderAll();
 }
 
@@ -632,7 +683,9 @@ function attachProfileEvents() {
     populateYearOptions(elements.profileCountry.value, elements.profileStage.value);
   });
   elements.profileForm.addEventListener("submit", handleProfileSubmit);
-  elements.editProfileButton.addEventListener("click", () => showOnboarding(activeProfile));
+  const editProfile = () => showOnboarding(activeProfile);
+  elements.editProfileButton.addEventListener("click", editProfile);
+  elements.mobileProfileEditButton.addEventListener("click", editProfile);
 }
 
 function openTaskDialog(task = null) {
@@ -785,26 +838,60 @@ function resetTimer() {
   showToast("تمت إعادة ضبط المؤقت.");
 }
 
+function isAppView(view) {
+  return Object.prototype.hasOwnProperty.call(APP_VIEW_LABELS, view);
+}
+
+function viewFromLocation() {
+  const requested = window.location.hash.replace(/^#/, "");
+  return isAppView(requested) ? requested : "overview";
+}
+
+function setAppView(view, { updateUrl = true, scroll = true } = {}) {
+  const nextView = isAppView(view) ? view : "overview";
+  const changed = nextView !== activeView;
+  activeView = nextView;
+
+  document.querySelectorAll(".app-view").forEach((page) => {
+    const isCurrent = page.dataset.view === nextView;
+    page.hidden = !isCurrent;
+    page.setAttribute("aria-hidden", String(!isCurrent));
+  });
+  document.querySelectorAll(".nav-link").forEach((link) => {
+    const isCurrent = link.dataset.nav === nextView;
+    link.classList.toggle("is-active", isCurrent);
+    if (isCurrent) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+  elements.currentPageName.textContent = APP_VIEW_LABELS[nextView];
+
+  if (updateUrl && window.location.hash !== `#${nextView}`) {
+    try {
+      window.history.pushState({ view: nextView }, "", `#${nextView}`);
+    } catch (error) {
+      window.location.hash = `#${nextView}`;
+    }
+  }
+  if (scroll && changed) window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function syncAppViewFromLocation() {
+  if (elements.appShell.hidden) return;
+  setAppView(viewFromLocation(), { updateUrl: false, scroll: false });
+}
+
 function attachNavigation() {
-  const navLinks = Array.from(document.querySelectorAll(".nav-link"));
-  navLinks.forEach((link) => {
-    link.addEventListener("click", () => {
-      navLinks.forEach((item) => item.classList.toggle("is-active", item === link));
+  document.querySelectorAll(".nav-link").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      setAppView(link.dataset.nav);
     });
   });
-
-  if ("IntersectionObserver" in window) {
-    const sections = ["overview", "tasks", "subjects", "focus"]
-      .map((id) => document.getElementById(id))
-      .filter(Boolean);
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (!visible) return;
-      const activeId = visible.target.id;
-      navLinks.forEach((link) => link.classList.toggle("is-active", link.dataset.nav === activeId));
-    }, { rootMargin: "-18% 0px -65% 0px", threshold: [0, .15, .35] });
-    sections.forEach((section) => observer.observe(section));
-  }
+  document.querySelectorAll("[data-view-link]").forEach((button) => {
+    button.addEventListener("click", () => setAppView(button.dataset.viewLink));
+  });
+  window.addEventListener("popstate", syncAppViewFromLocation);
+  window.addEventListener("hashchange", syncAppViewFromLocation);
 }
 
 function attachEvents() {
@@ -863,7 +950,7 @@ function attachEvents() {
   elements.timerStart.addEventListener("click", () => timerRunning ? pauseTimer() : startTimer());
   document.getElementById("timerReset").addEventListener("click", resetTimer);
   document.getElementById("heroFocusButton").addEventListener("click", () => {
-    document.getElementById("focus").scrollIntoView({ behavior: "smooth", block: "center" });
+    setAppView("focus");
     if (!timerRunning) startTimer();
   });
   attachNavigation();
