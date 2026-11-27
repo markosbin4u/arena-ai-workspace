@@ -4,13 +4,77 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f4f6f3" />
-    <meta name="description" content="دَرْب — مساحة هادئة لتنظيم الدراسة والمهام وجلسات التركيز." />
+    <meta name="color-scheme" content="light only" />
+    <meta name="description" content="دَرْب — مساحة بسيطة لتنظيم الدراسة والمهام وجلسات التركيز." />
     <title>دَرْب — خطّط لمذاكرتك بهدوء</title>
-    <link rel="stylesheet" href="styles.css" />
-    <script src="app.js" defer></script>
+    <link rel="stylesheet" href="styles.css?v=profile-1" />
+    <script src="app.js?v=profile-1" defer></script>
   </head>
   <body>
-    <div class="app-shell">
+    <section class="onboarding" id="onboarding" aria-labelledby="profileTitle">
+      <div class="onboarding-shell">
+        <a class="onboarding-brand" href="#" aria-label="دَرْب">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M8 22.5 14.2 16l4.1 4.2L25 12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M19.5 12H25v5.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span><strong>دَرْب</strong><small>مساحة دراسة مرتّبة</small></span>
+        </a>
+
+        <div class="onboarding-card">
+          <span class="onboarding-step">إعداد الملف الدراسي</span>
+          <h1 id="profileTitle">خلّينا نجهّز مساحتك</h1>
+          <p class="onboarding-description" id="profileDescription">اكتب اسمك واختر بلدك؛ بنعرض لك المراحل والسنوات المناسبة.</p>
+          <form id="profileForm" class="profile-form">
+            <label class="profile-field">
+              <span>اسمك</span>
+              <input id="profileName" name="name" type="text" maxlength="40" placeholder="مثال: ياسين" autocomplete="name" required />
+            </label>
+            <label class="profile-field">
+              <span>البلد</span>
+              <select id="profileCountry" name="country" required>
+                <option value="dz" selected>الجزائر</option>
+                <option value="ma">المغرب</option>
+                <option value="tn">تونس</option>
+                <option value="eg">مصر</option>
+                <option value="sa">السعودية</option>
+                <option value="ae">الإمارات</option>
+                <option value="jo">الأردن</option>
+                <option value="other">بلد آخر</option>
+              </select>
+            </label>
+            <div class="profile-row">
+              <label class="profile-field">
+                <span>المرحلة</span>
+                <select id="profileStage" name="stage" required disabled>
+                  <option value="">اختر المرحلة</option>
+                </select>
+              </label>
+              <label class="profile-field">
+                <span>السنة الدراسية</span>
+                <select id="profileYear" name="year" required disabled>
+                  <option value="">اختر السنة</option>
+                </select>
+              </label>
+            </div>
+            <p class="profile-error" id="profileError" role="alert" hidden></p>
+            <button class="profile-submit" id="profileSubmitButton" type="submit">
+              <span id="profileSubmitLabel">ابدأ استخدام دَرْب</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </form>
+          <p class="privacy-note">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+            ملفك محفوظ على هذا الجهاز فقط؛ ما في كلمة مرور ولا حساب حقيقي.
+          </p>
+        </div>
+        <p class="onboarding-footnote">تقدر تعدّل ملفك لاحقًا من التطبيق.</p>
+      </div>
+    </section>
+
+    <div class="app-shell" id="appShell" hidden>
       <aside class="sidebar" aria-label="القائمة الرئيسية">
         <a class="brand" href="#overview" aria-label="دَرْب، الصفحة الرئيسية">
           <span class="brand-mark" aria-hidden="true">
@@ -47,6 +111,13 @@
         </nav>
 
         <div class="sidebar-spacer"></div>
+        <div class="sidebar-user">
+          <span class="avatar" id="profileInitial" aria-hidden="true">م</span>
+          <span class="user-copy"><strong id="profileDisplayName">اسمك</strong><small id="profileEducation">مرحلتك الدراسية</small></span>
+          <button class="profile-edit" id="editProfileButton" type="button" aria-label="تعديل الملف الدراسي" title="تعديل الملف الدراسي">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12.9 4.1 3 3M4 16l3.4-.7L16.5 6.2a2.1 2.1 0 0 0-3-3L4.4 12.3z"/></svg>
+          </button>
+        </div>
         <div class="sidebar-note local-save-note">
           <span class="local-save-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="m5 12.5 4 4L19 6.5"/></svg>

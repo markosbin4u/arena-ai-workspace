@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light;
+  color-scheme: only light;
   --ink: #202822;
   --muted: #68736b;
   --muted-2: #879188;
@@ -17,8 +17,9 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { min-width: 320px; scroll-behavior: smooth; scroll-padding-top: 24px; }
+html { color-scheme: only light !important; min-width: 320px; scroll-behavior: smooth; scroll-padding-top: 24px; }
 body {
+  color-scheme: only light !important;
   margin: 0;
   min-width: 320px;
   color: var(--ink);
@@ -39,6 +40,62 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 a { color: inherit; text-decoration: none; }
 svg { display: block; }
+
+/* First-run profile setup. This is local onboarding, not password-based login. */
+.onboarding {
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  padding: 28px 16px;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 18% 16%, rgba(223, 236, 216, .56), transparent 36%),
+    radial-gradient(ellipse at 88% 84%, rgba(239, 233, 218, .44), transparent 34%),
+    #f5f7f3;
+}
+.onboarding-shell { width: min(100%, 470px); }
+.onboarding-brand { display: flex; align-items: center; justify-content: center; gap: 11px; width: fit-content; margin: 0 auto 17px; }
+.onboarding-brand > span:last-child { display: flex; flex-direction: column; gap: 3px; }
+.onboarding-brand strong { color: #28362b; font-size: 18px; }
+.onboarding-brand small { color: #7a877e; font-size: 10px; }
+.onboarding-card {
+  padding: 30px;
+  background: rgba(255,255,255,.73);
+  border: 1px solid rgba(255,255,255,.94);
+  border-radius: 23px;
+  box-shadow: 0 18px 55px rgba(55,73,56,.09);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  backdrop-filter: blur(28px) saturate(165%);
+}
+.onboarding-step { display: inline-flex; padding: 6px 9px; color: #5f7f61; background: rgba(232,241,228,.82); border: 1px solid rgba(255,255,255,.9); border-radius: 999px; font-size: 9px; font-weight: 700; }
+.onboarding-card h1 { margin: 14px 0 6px; color: #29362c; font-size: 26px; letter-spacing: -.45px; }
+.onboarding-description { margin: 0 0 21px; color: #748078; font-size: 11px; line-height: 1.8; }
+.profile-form { display: grid; gap: 12px; }
+.profile-field { display: flex; min-width: 0; flex-direction: column; gap: 6px; }
+.profile-field > span { color: #59675d; font-size: 10px; font-weight: 700; }
+.profile-field input, .profile-field select {
+  width: 100%;
+  min-height: 45px;
+  padding: 0 12px;
+  color: #36443a;
+  background: rgba(255,255,255,.76);
+  border: 1px solid rgba(65,83,69,.13);
+  border-radius: 11px;
+  font-size: 11px;
+  transition: background .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.profile-field input::placeholder { color: #a2aba4; }
+.profile-field input:focus, .profile-field select:focus { background: #fff; border-color: rgba(91,133,93,.4); box-shadow: 0 0 0 4px rgba(107,151,107,.1); outline: 0; }
+.profile-field select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2379877c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: left 13px center; }
+.profile-field select:disabled { color: #a2aaa3; background-color: rgba(244,246,243,.76); cursor: not-allowed; }
+.profile-row { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+.profile-submit { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; margin-top: 3px; color: #fff; background: #6c906d; border: 1px solid rgba(83,126,85,.14); border-radius: 12px; box-shadow: 0 6px 15px rgba(79,120,81,.13); font-size: 11px; font-weight: 750; transition: background .16s ease, transform .16s ease; }
+.profile-submit:hover { background: #587e5c; transform: translateY(-1px); }
+.profile-submit svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.profile-error { margin: 0; padding: 9px 10px; color: #a2534b; background: rgba(250,235,231,.88); border-radius: 9px; font-size: 10px; }
+.privacy-note { display: flex; align-items: flex-start; gap: 7px; margin: 15px 0 0; color: #829087; font-size: 9px; line-height: 1.7; }
+.privacy-note svg { flex: 0 0 auto; width: 15px; height: 15px; margin-top: 1px; fill: none; stroke: #829581; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.onboarding-footnote { margin: 13px 0 0; color: #8a958d; font-size: 9px; text-align: center; }
 
 .app-shell {
   display: grid;
@@ -101,6 +158,14 @@ svg { display: block; }
 .nav-count { display: inline-flex; align-items: center; justify-content: center; min-width: 23px; height: 22px; margin-inline-start: auto; padding: 0 6px; color: #718076; background: rgba(255,255,255,.74); border: 1px solid rgba(70,90,74,.07); border-radius: 8px; font-size: 10px; font-variant-numeric: tabular-nums; }
 .nav-link.is-active .nav-count { color: #426a48; background: #f7fbf5; }
 .sidebar-spacer { flex: 1; min-height: 28px; }
+.sidebar-user { display: flex; align-items: center; gap: 9px; margin: 0 2px 9px; padding: 10px; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.9); border-radius: 13px; }
+.avatar { display: grid; flex: 0 0 auto; width: 34px; height: 34px; place-items: center; color: #527454; background: rgba(228,239,223,.9); border-radius: 50%; font-size: 13px; font-weight: 750; }
+.user-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
+.user-copy strong { overflow: hidden; color: #435047; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.user-copy small { overflow: hidden; color: #849087; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.profile-edit { display: grid; flex: 0 0 auto; width: 29px; height: 29px; place-items: center; color: #7c897f; background: rgba(255,255,255,.64); border: 1px solid rgba(255,255,255,.9); border-radius: 8px; }
+.profile-edit:hover { color: #527b56; background: #edf4e9; }
+.profile-edit svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .sidebar-note {
   display: flex;
   align-items: center;
@@ -427,7 +492,7 @@ svg { display: block; }
   .brand-mark { width: 39px; height: 39px; border-radius: 12px 12px 12px 5px; }
   .brand-mark svg { width: 22px; height: 22px; }
   .brand-copy strong { font-size: 18px; }
-  .sidebar-caption, .sidebar-spacer, .sidebar-note { display: none; }
+  .sidebar-caption, .sidebar-spacer, .sidebar-note, .sidebar-user { display: none; }
   .sidebar-nav { display: flex; justify-content: flex-start; gap: 4px; min-width: 0; }
   .nav-link { justify-content: center; gap: 7px; min-height: 37px; padding: 0 9px; font-size: 10px; white-space: nowrap; }
   .nav-link svg { width: 16px; height: 16px; }
@@ -521,6 +586,19 @@ svg { display: block; }
   .duration-field { max-width: 100%; }
   .task-form { padding: 20px 16px; }
   .form-field input, .form-field select { min-height: 40px; font-size: 10px; }
+}
+@media (max-width: 560px) {
+  .onboarding { padding: 20px 13px; }
+  .onboarding-brand { margin-bottom: 13px; }
+  .onboarding-card { padding: 22px 17px; border-radius: 20px; }
+  .onboarding-card h1 { margin-top: 12px; font-size: 23px; }
+  .onboarding-description { margin-bottom: 17px; font-size: 10px; }
+  .profile-row { gap: 8px; }
+  .profile-field input, .profile-field select { min-height: 42px; font-size: 10px; }
+  .profile-submit { min-height: 43px; }
+}
+@media (prefers-color-scheme: dark) {
+  :root, html, body { color-scheme: only light !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

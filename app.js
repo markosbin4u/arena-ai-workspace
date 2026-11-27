@@ -1,4 +1,5 @@
 const STORAGE_KEY = "darb-study-planner-v1";
+const PROFILE_STORAGE_KEY = "darb-study-profile-v1";
 const FOCUS_SECONDS = 25 * 60;
 const ARABIC_NUMBER = new Intl.NumberFormat("ar-DZ");
 const SUBJECT_PALETTE = {
@@ -13,6 +14,102 @@ const SUBJECT_CARDS = [
   { key: "science", title: "العلوم", icon: "◈", color: "#7183a8", background: "#eef1f8" },
   { key: "languages", title: "اللغات", icon: "Aa", color: "#a77e5c", background: "#f8f0e9" },
 ];
+
+const FEMININE_ORDINALS = ["الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة", "السابعة", "الثامنة", "التاسعة", "العاشرة", "الحادية عشرة", "الثانية عشرة"];
+const MASCULINE_ORDINALS = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر", "الحادي عشر", "الثاني عشر"];
+
+function makeStudyStage(value, label, start, end, formatYear) {
+  return {
+    value,
+    label,
+    years: Array.from({ length: end - start + 1 }, (_, index) => {
+      const year = start + index;
+      return { value: String(year), label: formatYear(year) };
+    }),
+  };
+}
+
+function feminineOrdinal(year) {
+  return FEMININE_ORDINALS[year - 1] || String(year);
+}
+
+function masculineOrdinal(year) {
+  return MASCULINE_ORDINALS[year - 1] || String(year);
+}
+
+const EDUCATION_SYSTEMS = {
+  dz: {
+    name: "الجزائر",
+    stages: [
+      makeStudyStage("primary", "ابتدائي", 1, 5, (year) => `السنة ${feminineOrdinal(year)} ابتدائي`),
+      makeStudyStage("middle", "متوسط", 1, 4, (year) => `السنة ${feminineOrdinal(year)} متوسط`),
+      makeStudyStage("secondary", "ثانوي", 1, 3, (year) => `السنة ${feminineOrdinal(year)} ثانوي`),
+      makeStudyStage("university", "جامعة", 1, 6, (year) => `السنة الجامعية ${feminineOrdinal(year)}`),
+    ],
+  },
+  ma: {
+    name: "المغرب",
+    stages: [
+      makeStudyStage("primary", "ابتدائي", 1, 6, (year) => `السنة ${feminineOrdinal(year)} ابتدائي`),
+      makeStudyStage("middle", "إعدادي", 1, 3, (year) => `السنة ${feminineOrdinal(year)} إعدادي`),
+      makeStudyStage("secondary", "ثانوي تأهيلي", 1, 3, (year) => `السنة ${feminineOrdinal(year)} ثانوي تأهيلي`),
+      makeStudyStage("university", "جامعة", 1, 6, (year) => `السنة الجامعية ${feminineOrdinal(year)}`),
+    ],
+  },
+  tn: {
+    name: "تونس",
+    stages: [
+      makeStudyStage("primary", "ابتدائي", 1, 6, (year) => `السنة ${feminineOrdinal(year)} ابتدائي`),
+      makeStudyStage("middle", "إعدادي", 1, 3, (year) => `السنة ${feminineOrdinal(year)} إعدادي`),
+      makeStudyStage("secondary", "ثانوي", 1, 4, (year) => `السنة ${feminineOrdinal(year)} ثانوي`),
+      makeStudyStage("university", "جامعة", 1, 6, (year) => `السنة الجامعية ${feminineOrdinal(year)}`),
+    ],
+  },
+  eg: {
+    name: "مصر",
+    stages: [
+      makeStudyStage("primary", "ابتدائي", 1, 6, (year) => `الصف ${masculineOrdinal(year)} الابتدائي`),
+      makeStudyStage("middle", "إعدادي", 1, 3, (year) => `الصف ${masculineOrdinal(year)} الإعدادي`),
+      makeStudyStage("secondary", "ثانوي", 1, 3, (year) => `الصف ${masculineOrdinal(year)} الثانوي`),
+      makeStudyStage("university", "جامعة", 1, 6, (year) => `السنة الجامعية ${feminineOrdinal(year)}`),
+    ],
+  },
+  sa: {
+    name: "السعودية",
+    stages: [
+      makeStudyStage("primary", "ابتدائي", 1, 6, (year) => `الصف ${masculineOrdinal(year)} الابتدائي`),
+      makeStudyStage("middle", "متوسط", 1, 3, (year) => `الصف ${masculineOrdinal(year)} المتوسط`),
+      makeStudyStage("secondary", "ثانوي", 1, 3, (year) => `الصف ${masculineOrdinal(year)} الثانوي`),
+      makeStudyStage("university", "جامعة", 1, 6, (year) => `السنة الجامعية ${feminineOrdinal(year)}`),
+    ],
+  },
+  ae: {
+    name: "الإمارات",
+    stages: [
+      makeStudyStage("cycle1", "الحلقة الأولى", 1, 4, (year) => `الصف ${masculineOrdinal(year)}`),
+      makeStudyStage("cycle2", "الحلقة الثانية", 5, 8, (year) => `الصف ${masculineOrdinal(year)}`),
+      makeStudyStage("cycle3", "الحلقة الثالثة", 9, 12, (year) => `الصف ${masculineOrdinal(year)}`),
+      makeStudyStage("university", "جامعة", 1, 6, (year) => `السنة الجامعية ${feminineOrdinal(year)}`),
+    ],
+  },
+  jo: {
+    name: "الأردن",
+    stages: [
+      makeStudyStage("basic", "التعليم الأساسي", 1, 10, (year) => `الصف ${masculineOrdinal(year)} الأساسي`),
+      makeStudyStage("secondary", "الثانوي", 11, 12, (year) => `الصف ${masculineOrdinal(year)} الثانوي`),
+      makeStudyStage("university", "جامعة", 1, 6, (year) => `السنة الجامعية ${feminineOrdinal(year)}`),
+    ],
+  },
+  other: {
+    name: "بلد آخر",
+    stages: [
+      makeStudyStage("primary", "ابتدائي", 1, 6, (year) => `السنة ${feminineOrdinal(year)} ابتدائي`),
+      makeStudyStage("middle", "متوسط أو إعدادي", 1, 3, (year) => `السنة ${feminineOrdinal(year)}`),
+      makeStudyStage("secondary", "ثانوي", 1, 3, (year) => `السنة ${feminineOrdinal(year)} ثانوي`),
+      makeStudyStage("university", "جامعة", 1, 6, (year) => `السنة الجامعية ${feminineOrdinal(year)}`),
+    ],
+  },
+};
 
 function localDateISO(date = new Date()) {
   const year = date.getFullYear();
@@ -78,7 +175,58 @@ function loadState() {
   return { tasks: createStarterTasks(), focusMinutes: 0 };
 }
 
+function loadProfile() {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(PROFILE_STORAGE_KEY) || "null");
+    if (!saved || typeof saved.name !== "string" || !saved.name.trim()) return null;
+    const system = EDUCATION_SYSTEMS[saved.country];
+    const stage = system?.stages.find((item) => item.value === saved.stage);
+    const year = stage?.years.find((item) => item.value === String(saved.year));
+    if (!system || !stage || !year) return null;
+    return {
+      name: saved.name.trim().slice(0, 40),
+      country: saved.country,
+      countryName: system.name,
+      stage: stage.value,
+      stageLabel: stage.label,
+      year: year.value,
+      yearLabel: year.label,
+    };
+  } catch (error) {
+    console.warn("Could not load the local study profile.", error);
+    return null;
+  }
+}
+
+function createOption(value, label) {
+  const option = document.createElement("option");
+  option.value = value;
+  option.textContent = label;
+  return option;
+}
+
+function populateYearOptions(country, stageValue, selectedYear = "") {
+  const system = EDUCATION_SYSTEMS[country] || EDUCATION_SYSTEMS.other;
+  const stage = system.stages.find((item) => item.value === stageValue);
+  elements.profileYear.replaceChildren(createOption("", "اختر السنة"));
+  elements.profileYear.disabled = !stage;
+  if (!stage) return;
+  stage.years.forEach((year) => elements.profileYear.append(createOption(year.value, year.label)));
+  elements.profileYear.value = stage.years.some((year) => year.value === String(selectedYear)) ? String(selectedYear) : "";
+}
+
+function populateStageOptions(country, selectedStage = "", selectedYear = "") {
+  const system = EDUCATION_SYSTEMS[country] || EDUCATION_SYSTEMS.other;
+  elements.profileStage.replaceChildren(createOption("", "اختر المرحلة"));
+  system.stages.forEach((stage) => elements.profileStage.append(createOption(stage.value, stage.label)));
+  elements.profileStage.disabled = false;
+  const stageExists = system.stages.some((stage) => stage.value === selectedStage);
+  elements.profileStage.value = stageExists ? selectedStage : "";
+  populateYearOptions(country, stageExists ? selectedStage : "", selectedYear);
+}
+
 const state = loadState();
+let activeProfile = null;
 let selectedDate = localDateISO();
 let currentFilter = "all";
 let editingTaskId = null;
@@ -89,6 +237,22 @@ let timerInterval = null;
 let toastTimeout = null;
 
 const elements = {
+  onboarding: document.getElementById("onboarding"),
+  appShell: document.getElementById("appShell"),
+  profileForm: document.getElementById("profileForm"),
+  profileName: document.getElementById("profileName"),
+  profileCountry: document.getElementById("profileCountry"),
+  profileStage: document.getElementById("profileStage"),
+  profileYear: document.getElementById("profileYear"),
+  profileTitle: document.getElementById("profileTitle"),
+  profileDescription: document.getElementById("profileDescription"),
+  profileSubmitLabel: document.getElementById("profileSubmitLabel"),
+  profileError: document.getElementById("profileError"),
+  profileInitial: document.getElementById("profileInitial"),
+  profileDisplayName: document.getElementById("profileDisplayName"),
+  profileEducation: document.getElementById("profileEducation"),
+  editProfileButton: document.getElementById("editProfileButton"),
+  welcomeTitle: document.getElementById("welcomeTitle"),
   todayDate: document.getElementById("todayDate"),
   statTotal: document.getElementById("statTotal"),
   statDone: document.getElementById("statDone"),
@@ -392,6 +556,85 @@ function showToast(message) {
   toastTimeout = window.setTimeout(() => elements.toast.classList.remove("is-visible"), 2500);
 }
 
+function prepareProfileForm(profile = null) {
+  elements.profileForm.reset();
+  elements.profileError.hidden = true;
+  elements.profileError.textContent = "";
+  elements.profileName.value = profile?.name || "";
+  elements.profileCountry.value = profile?.country || "dz";
+  populateStageOptions(elements.profileCountry.value, profile?.stage || "", profile?.year || "");
+  elements.profileTitle.textContent = profile ? "عدّل ملفك الدراسي" : "خلّينا نجهّز مساحتك";
+  elements.profileDescription.textContent = profile
+    ? "حدّث بلدك أو مرحلتك الدراسية، وستظهر المعلومات في ملفك."
+    : "اكتب اسمك واختر بلدك؛ بنعرض لك المراحل والسنوات المناسبة.";
+  elements.profileSubmitLabel.textContent = profile ? "حفظ التغييرات" : "ابدأ استخدام دَرْب";
+}
+
+function showOnboarding(profile = null) {
+  prepareProfileForm(profile);
+  elements.appShell.hidden = true;
+  elements.onboarding.hidden = false;
+  window.setTimeout(() => elements.profileName.focus(), 50);
+}
+
+function activateApp(profile) {
+  activeProfile = profile;
+  elements.welcomeTitle.textContent = profile?.name ? `أهلًا، ${profile.name}` : "أهلًا بك في دَرْب";
+  elements.profileInitial.textContent = Array.from(profile?.name || "د")[0];
+  elements.profileDisplayName.textContent = profile?.name || "ملفي الدراسي";
+  elements.profileEducation.textContent = profile
+    ? `${profile.countryName} · ${profile.stageLabel} · ${profile.yearLabel}`
+    : "بيانات الدراسة";
+  elements.onboarding.hidden = true;
+  elements.appShell.hidden = false;
+  renderAll();
+}
+
+function handleProfileSubmit(event) {
+  event.preventDefault();
+  const name = elements.profileName.value.trim().slice(0, 40);
+  const country = elements.profileCountry.value;
+  const system = EDUCATION_SYSTEMS[country];
+  const stage = system?.stages.find((item) => item.value === elements.profileStage.value);
+  const year = stage?.years.find((item) => item.value === elements.profileYear.value);
+
+  if (!name || !system || !stage || !year) {
+    elements.profileError.textContent = "تأكد من الاسم والبلد والمرحلة والسنة الدراسية.";
+    elements.profileError.hidden = false;
+    return;
+  }
+
+  const profile = {
+    name,
+    country,
+    countryName: system.name,
+    stage: stage.value,
+    stageLabel: stage.label,
+    year: year.value,
+    yearLabel: year.label,
+  };
+  let saved = true;
+  try {
+    window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+  } catch (error) {
+    saved = false;
+    console.warn("Could not save the local study profile.", error);
+  }
+  activateApp(profile);
+  showToast(saved ? `أهلًا ${name}، ملفك الدراسي جاهز.` : "تعذّر حفظ الملف، لكن تقدر تتابع استخدام دَرْب.");
+}
+
+function attachProfileEvents() {
+  elements.profileCountry.addEventListener("change", () => {
+    populateStageOptions(elements.profileCountry.value);
+  });
+  elements.profileStage.addEventListener("change", () => {
+    populateYearOptions(elements.profileCountry.value, elements.profileStage.value);
+  });
+  elements.profileForm.addEventListener("submit", handleProfileSubmit);
+  elements.editProfileButton.addEventListener("click", () => showOnboarding(activeProfile));
+}
+
 function openTaskDialog(task = null) {
   editingTaskId = task ? task.id : null;
   elements.taskId.value = editingTaskId || "";
@@ -626,6 +869,13 @@ function attachEvents() {
   attachNavigation();
 }
 
-renderAll();
-updateTimerDisplay();
 attachEvents();
+attachProfileEvents();
+updateTimerDisplay();
+
+const savedProfile = loadProfile();
+if (savedProfile) {
+  activateApp(savedProfile);
+} else {
+  showOnboarding();
+}
