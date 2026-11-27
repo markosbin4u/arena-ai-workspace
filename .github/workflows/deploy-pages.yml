@@ -25,11 +25,14 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
 
+      - name: Validate curriculum files
+        run: node scripts/validate-curriculum.mjs
+
       - name: Prepare the static site
         run: |
           mkdir -p _site
-          cp index.html styles.css app.js curriculum-data.js _site/
-          cp -R assets _site/assets
+          cp index.html styles.css app.js _site/
+          cp -R assets content _site/
 
       - name: Upload the site artifact
         uses: actions/upload-pages-artifact@v5

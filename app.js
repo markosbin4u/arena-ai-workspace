@@ -17,6 +17,14 @@ const SUBJECT_CARDS = [
 
 const FEMININE_ORDINALS = ["الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة", "السابعة", "الثامنة", "التاسعة", "العاشرة", "الحادية عشرة", "الثانية عشرة"];
 const MASCULINE_ORDINALS = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر", "الحادي عشر", "الثاني عشر"];
+const CURRICULUM_CATALOG_URL = "content/catalog.json";
+const curriculumSourcesByCountry = new Map();
+const curriculumSourceRequests = new Map();
+const curriculumSourceErrors = new Map();
+const lessonContentCache = new Map();
+const lessonContentRequests = new Map();
+let curriculumCatalog = null;
+let curriculumLoadState = "loading";
 
 function makeStudyStage(value, label, start, end, formatYear) {
   return {
@@ -1152,9 +1160,74 @@ function attachNavigation() {
   window.addEventListener("hashchange", syncAppViewFromLocation);
 }
 
-function getLibraryStageLabel(country, stageValue) {
-  return (EDUCATION_SYSTEMS[country] || EDUCATION_SYSTEMS.other).stages
-    .find((stage) => stage.value === stageValue)?.label || "";
+async function fetchCurriculumJSON(relativePath) {
+  const response = await window.fetch(new URL(relativePath, document.baseURI), {
+    headers: { Accept: "application/json" },
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status} while loading ${relativePath}`);
+  return response.json();
+}
+
+function reinitializeVisibleLibrary() {
+  if (elements.appShell.hidden) return;
+  const country = elements.libraryCountry.value || activeProfile?.country || "dz";
+  const stage = elements.libraryStage.value;
+  const year = elements.libraryYear.value;
+  const branch = elements.libraryBranch.value;
+  const subject = elements.librarySubject.value;
+  elements.libraryBranch.dataset.selected = branch || "";
+  populateLibraryFilters({ country, stage, year, subject });
+}
+
+async function initializeCurriculum() {
+  try {
+    const catalog = await fetchCurriculumJSON(CURRICULUM_CATALOG_URL);
+    if (!catalog || catalog.schemaVersion !== 1 || !Array.isArray(catalog.lessons)
+      || !Array.isArray(catalog.countriesWithContent) || !Array.isArray(catalog.sourceCountries)) {
+      throw new Error("The curriculum catalog has an unsupported shape.");
+    }
+    curriculumCatalog = catalog;
+    curriculumLoadState = "ready";
+    reinitializeVisibleLibrary();
+  } catch (error) {
+    curriculumLoadState = "error";
+    console.error("Could not load the curriculum catalog.", error);
+    renderLibrary();
+  }
+}
+
+function loadCountrySources(country) {
+  if (!curriculumCatalog?.sourceCountries?.includes(country)) return Promise.resolve(null);
+  if (curriculumSourcesByCountry.has(country)) return Promise.resolve(curriculumSourcesByCountry.get(country));
+  if (curriculumSourceRequests.has(country)) return curriculumSourceRequests.get(country);
+  if (curriculumSourceErrors.has(country)) return Promise.resolve(null);
+
+  const request = fetchCurriculumJSON(`content/${country}/sources.json`)
+    .then((registry) => {
+      if (registry?.schemaVersion !== 1 || registry.country !== country || !Array.isArray(registry.sources)) {
+        throw new Error(`Invalid source registry for ${country}.`);
+      }
+      curriculumSourcesByCountry.set(country, registry);
+      curriculumSourceErrors.delete(country);
+      return registry;
+    })
+    .catch((error) => {
+      curriculumSourceErrors.set(country, error);
+      console.error(`Could not load sources for ${country}.`, error);
+      return null;
+    })
+    .finally(() => curriculumSourceRequests.delete(country));
+  curriculumSourceRequests.set(country, request);
+  return request;
+}
+
+function retryCountrySources(country) {
+  curriculumSourceErrors.delete(country);
+  const request = loadCountrySources(country);
+  renderLibrary();
+  request.then(() => {
+    if (elements.libraryCountry.value === country) renderLibrary();
+  });
 }
 
 function populateLibraryFilters({ country, stage = "", year = "", subject = "" } = {}) {
@@ -1173,24 +1246,28 @@ function populateLibraryFilters({ country, stage = "", year = "", subject = "" }
   const validYear = stageInfo?.years.some((item) => item.value === String(year)) ? String(year) : "";
   elements.libraryYear.value = validYear;
 
-  const branches = selectedCountry === "dz" && validStage === "secondary"
-    ? (window.DARB_CURRICULUM.secondaryBranches[validYear] || [])
+  const branchesByYear = curriculumCatalog?.secondaryBranchesByCountry?.[selectedCountry] || {};
+  const branches = selectedCountry && validStage === "secondary"
+    ? (branchesByYear[validYear] || [])
     : [];
+  const previousBranch = elements.libraryBranch.dataset.selected || "";
   elements.libraryBranchField.hidden = branches.length === 0;
   elements.libraryBranch.replaceChildren(createOption("", branches.length ? "كل الجذوع والشعب" : "غير متاح"));
   branches.forEach((item) => elements.libraryBranch.append(createOption(item.value, item.label)));
-  if (branches.some((item) => item.value === elements.libraryBranch.dataset.selected)) {
-    elements.libraryBranch.value = elements.libraryBranch.dataset.selected;
-  } else {
-    elements.libraryBranch.value = "";
-  }
+  elements.libraryBranch.value = branches.some((item) => item.value === previousBranch) ? previousBranch : "";
+  elements.libraryBranch.dataset.selected = elements.libraryBranch.value;
 
-  const hasCountryContent = selectedCountry === "dz";
+  const hasCountryContent = Boolean(curriculumCatalog?.countriesWithContent?.includes(selectedCountry));
   const subjects = hasCountryContent && validStage && validYear
-    ? (window.DARB_CURRICULUM.stageSubjects[validStage] || [])
+    ? (curriculumCatalog.subjectsByCountry?.[selectedCountry]?.[validStage] || [])
       .filter((item) => !item.fromYear || Number(validYear) >= item.fromYear)
     : [];
-  elements.librarySubject.replaceChildren(createOption("", subjects.length ? "اختر المادة" : hasCountryContent ? "لا توجد مواد لهذا المستوى بعد" : "المواد قيد الإضافة لهذا البلد"));
+  const subjectPlaceholder = curriculumLoadState === "loading"
+    ? "جار تحميل فهرس المواد..."
+    : hasCountryContent
+      ? subjects.length ? "اختر المادة" : "لا توجد مواد لهذا المستوى بعد"
+      : "المواد قيد الإضافة لهذا البلد";
+  elements.librarySubject.replaceChildren(createOption("", subjectPlaceholder));
   subjects.forEach((item) => elements.librarySubject.append(createOption(item.value, item.label)));
   elements.librarySubject.disabled = subjects.length === 0;
   elements.librarySubject.value = subjects.some((item) => item.value === subject) ? subject : "";
@@ -1216,33 +1293,93 @@ function selectedLibraryProfile() {
 
 function lessonMatchesQuery(lesson, query) {
   if (!query) return true;
-  const content = [
-    lesson.title,
-    lesson.summary,
-    ...(lesson.sections || []).flatMap((item) => [item.heading, item.text]),
-    ...(lesson.examples || []).flatMap((item) => [item.expression, ...(item.steps || [])]),
-    ...(lesson.exercises || []).map((item) => item.question),
-  ].join(" ").toLocaleLowerCase("ar");
-  return content.includes(query);
+  const searchable = [lesson.title, lesson.summary, ...(lesson.searchTerms || [])]
+    .filter(Boolean)
+    .join(" ")
+    .toLocaleLowerCase("ar");
+  return searchable.includes(query);
 }
 
 function lessonCardHTML(lesson) {
-  const title = escapeHTML(lesson.title);
-  const sourceTitle = escapeHTML(lesson.source?.title || "المصدر التعليمي");
-  const sourceProvider = escapeHTML(lesson.source?.provider || "مصدر مفتوح");
-  const sourceUrl = escapeHTML(lesson.source?.url || "#");
-  const sections = (lesson.sections || []).map((section) => `
+  return `
+    <details class="lesson-card" data-lesson-id="${escapeHTML(lesson.id)}" data-content-state="idle">
+      <summary class="lesson-card-summary">
+        <span class="lesson-card-icon" aria-hidden="true">✦</span>
+        <span class="lesson-card-copy">
+          <span class="lesson-card-title">${escapeHTML(lesson.title)}</span>
+          <span class="lesson-card-meta">${escapeHTML(lesson.kind || "درس")} · ${numberText(lesson.minutes || 10)} دقيقة · ${numberText(lesson.exerciseCount || 0)} تمارين</span>
+          <span class="lesson-card-description">${escapeHTML(lesson.summary || "")}</span>
+        </span>
+        <span class="lesson-open-label">افتح الدرس <span aria-hidden="true">⌄</span></span>
+      </summary>
+      <div class="lesson-card-content" data-lesson-content>
+        <p class="lesson-load-hint">يُحمّل الشرح والتمارين عند فتح هذا الدرس.</p>
+      </div>
+    </details>`;
+}
+
+function curriculumEditionLabel(status) {
+  return status === "verified"
+    ? "نسخة متحققة"
+    : status === "archived"
+      ? "نسخة أرشيفية"
+      : "غير مؤكدة";
+}
+
+function sourceVerificationLabel(status) {
+  const labels = {
+    "search-index-only": "مقتطف الفهرسة فقط؛ لم يُتحقق من الملف مباشرة",
+    "search-index-checked": "نتيجة فهرسة رسمية؛ لم يُتحقق من الملف مباشرة",
+    "page-checked": "فُحصت الصفحة مباشرة",
+    "document-checked": "فُحصت الوثيقة مباشرة",
+  };
+  return labels[status] || "حالة التحقق موضّحة في ملاحظة المصدر";
+}
+
+function sourceLicenseLabel(status) {
+  return status === "verified-open-license"
+    ? "ترخيص مفتوح متحقق"
+    : status === "permission-verified"
+      ? "إذن الاستخدام متحقق"
+      : status === "public-domain-verified"
+        ? "ملك عام متحقق"
+        : "غير متحقق";
+}
+
+function sourceReuseLabel(policy) {
+  return policy === "open-license"
+    ? "وفق شروط الترخيص المبيّن"
+    : policy === "permission-verified"
+      ? "ضمن حدود الإذن المسجل"
+      : "رابط فقط؛ لا نسخ دون تحقق من الإذن";
+}
+
+function sourceCardHTML(source) {
+  return `
+    <article class="source-card">
+      <span class="source-type">${escapeHTML(source.type || "مصدر")}</span>
+      <h3>${escapeHTML(source.title || "مصدر رسمي")}</h3>
+      <p>${escapeHTML(source.description || "")}</p>
+      <div class="source-meta"><span>${escapeHTML(source.provider || "")}</span><span>الطبعة أو التاريخ: ${escapeHTML(source.editionDate || "غير ظاهر")}</span></div>
+      <small class="source-verification">${escapeHTML(source.verificationNote || sourceVerificationLabel(source.verificationStatus))} · آخر تحقق: ${escapeHTML(source.checkedAt || "غير مسجل")}.</small>
+      <small class="source-licensing">الترخيص: ${sourceLicenseLabel(source.licenseStatus)} · ${sourceReuseLabel(source.reusePolicy)}</small>
+      <a class="source-link" href="${escapeHTML(source.url || "#")}" target="_blank" rel="noopener noreferrer">زيارة المصدر <span aria-hidden="true">↗</span></a>
+    </article>`;
+}
+
+function lessonContentHTML(lesson, content, source) {
+  const sections = (content.sections || []).map((section) => `
     <section class="lesson-reading-section">
       <h4>${escapeHTML(section.heading)}</h4>
       <p>${escapeHTML(section.text)}</p>
     </section>`).join("");
-  const examples = (lesson.examples || []).map((example, index) => `
+  const examples = (content.examples || []).map((example, index) => `
     <article class="lesson-example">
       <span class="lesson-part-label">مثال ${numberText(index + 1)}</span>
       <strong class="lesson-expression">${escapeHTML(example.expression)}</strong>
       <ol>${(example.steps || []).map((step) => `<li>${escapeHTML(step)}</li>`).join("")}</ol>
     </article>`).join("");
-  const exercises = (lesson.exercises || []).map((exercise, index) => `
+  const exercises = (content.exercises || []).map((exercise, index) => `
     <article class="lesson-exercise">
       <p><strong>${numberText(index + 1)}.</strong> ${escapeHTML(exercise.question)}</p>
       <details class="exercise-answer">
@@ -1250,96 +1387,194 @@ function lessonCardHTML(lesson) {
         <ol>${(exercise.answer || []).map((step) => `<li>${escapeHTML(step)}</li>`).join("")}</ol>
       </details>
     </article>`).join("");
+  const sourceTitle = source?.title || "مرجع البرنامج الرسمي";
+  const sourceProvider = source?.provider || "الجهة الرسمية";
+  const editionNote = lesson.curriculumEdition?.note || source?.editionNote || "تاريخ إصدار وثيقة المنهاج غير مؤكد؛ طابق الدرس مع كتابك المدرسي.";
+  const sourceLink = source?.url
+    ? `<a href="${escapeHTML(source.url)}" target="_blank" rel="noopener noreferrer">افتح المصدر الرسمي ↗</a>`
+    : "<span>تعذر تحميل رابط المصدر الآن.</span>";
+  const sourceDate = source?.publicationDate || source?.editionDate || "غير ظاهر";
+  const checkedAt = source?.checkedAt || lesson.lastCurriculumCheck || "غير مسجل";
+  const sourceVerification = sourceVerificationLabel(source?.verificationStatus);
+  const sourceLicense = sourceLicenseLabel(source?.licenseStatus);
+  const sourceReuse = sourceReuseLabel(source?.reusePolicy);
+  const reviewStatus = lesson.reviewStatus === "teacher-review-required" ? "بانتظار مراجعة معلّم" : lesson.reviewStatus;
+
   return `
-    <details class="lesson-card">
-      <summary class="lesson-card-summary">
-        <span class="lesson-card-icon" aria-hidden="true">✦</span>
-        <span class="lesson-card-copy">
-          <span class="lesson-card-title">${title}</span>
-          <span class="lesson-card-meta">${escapeHTML(lesson.kind || "درس")} · ${numberText(lesson.minutes || 10)} دقيقة · ${numberText((lesson.exercises || []).length)} تمارين</span>
-          <span class="lesson-card-description">${escapeHTML(lesson.summary || "")}</span>
-        </span>
-        <span class="lesson-open-label">افتح الدرس <span aria-hidden="true">⌄</span></span>
-      </summary>
-      <div class="lesson-card-content">
-        ${sections ? `<div class="lesson-reading">${sections}</div>` : ""}
-        ${examples ? `<section class="lesson-worked-examples"><h3>أمثلة محلولة</h3>${examples}</section>` : ""}
-        ${exercises ? `<section class="lesson-exercises"><h3>جرّب بنفسك</h3>${exercises}</section>` : ""}
-        ${lesson.safetyNote ? `<p class="lesson-safety-note">${escapeHTML(lesson.safetyNote)}</p>` : ""}
-        <footer class="lesson-citation">
-          <span><strong>مرجع المنهاج:</strong> ${sourceProvider} · ${sourceTitle}</span>
-          <a href="${sourceUrl}" target="_blank" rel="noopener noreferrer">افتح المصدر الرسمي ↗</a>
-          <small>${escapeHTML(lesson.source?.editionNote || "تاريخ إصدار الوثيقة غير ظاهر؛ يُرجى مطابقة الدرس مع الكتاب المدرسي الحالي.")}</small>
-        </footer>
-      </div>
-    </details>`;
+    ${sections ? `<div class="lesson-reading">${sections}</div>` : ""}
+    ${examples ? `<section class="lesson-worked-examples"><h3>أمثلة محلولة</h3>${examples}</section>` : ""}
+    ${exercises ? `<section class="lesson-exercises"><h3>جرّب بنفسك</h3>${exercises}</section>` : ""}
+    ${content.safetyNote ? `<p class="lesson-safety-note">${escapeHTML(content.safetyNote)}</p>` : ""}
+    <footer class="lesson-citation">
+      <span><strong>مرجع المنهاج:</strong> ${escapeHTML(sourceProvider)} · ${escapeHTML(sourceTitle)}</span>
+      ${sourceLink}
+      <small>حالة نسخة المنهاج: ${curriculumEditionLabel(lesson.curriculumEdition?.status)} · بيانات الإصدار: ${escapeHTML(String(sourceDate))}. ${escapeHTML(editionNote)}</small>
+      <small>آخر تحقق: ${escapeHTML(String(checkedAt))} · ${escapeHTML(sourceVerification)}.</small>
+      <small>ترخيص المصدر: ${escapeHTML(sourceLicense)} · ${escapeHTML(sourceReuse)}.</small>
+      <small>الشرح والتمارين صياغة أصلية من دَرْب؛ ترخيص محتوى دَرْب غير محدد، وحالة المراجعة: ${escapeHTML(String(reviewStatus))}.</small>
+    </footer>`;
 }
 
-function sourceCardHTML(source) {
-  return `
-    <article class="source-card">
-      <span class="source-type">${escapeHTML(source.type || "مصدر")}</span>
-      <h3>${escapeHTML(source.title)}</h3>
-      <p>${escapeHTML(source.description)}</p>
-      <div class="source-meta"><span>${escapeHTML(source.provider)}</span><span>${escapeHTML(source.editionDate || "التاريخ غير ظاهر")}</span></div>
-      <small class="source-verification">${escapeHTML(source.verificationNote || "آخر تحقق من الفهرس: ٢٧ نوفمبر ٢٠٢٦")}</small>
-      <a class="source-link" href="${escapeHTML(source.url)}" target="_blank" rel="noopener noreferrer">زيارة المصدر <span aria-hidden="true">↗</span></a>
-    </article>`;
+async function fetchLessonContent(lesson) {
+  if (lessonContentCache.has(lesson.contentPath)) return lessonContentCache.get(lesson.contentPath);
+  if (lessonContentRequests.has(lesson.contentPath)) return lessonContentRequests.get(lesson.contentPath);
+  if (typeof lesson.contentPath !== "string" || !lesson.contentPath.startsWith("content/") || lesson.contentPath.split("/").includes("..")) {
+    throw new Error("Invalid lesson content path.");
+  }
+
+  const request = fetchCurriculumJSON(lesson.contentPath)
+    .then((content) => {
+      if (!content || content.schemaVersion !== 1 || content.id !== lesson.id
+        || !Array.isArray(content.sections) || !Array.isArray(content.examples) || !Array.isArray(content.exercises)) {
+        throw new Error(`Invalid lesson content for ${lesson.id}.`);
+      }
+      lessonContentCache.set(lesson.contentPath, content);
+      return content;
+    })
+    .finally(() => lessonContentRequests.delete(lesson.contentPath));
+  lessonContentRequests.set(lesson.contentPath, request);
+  return request;
+}
+
+async function loadLessonIntoCard(card) {
+  if (card.dataset.contentState === "loading" || card.dataset.contentState === "loaded") return;
+  const lesson = curriculumCatalog?.lessons.find((item) => item.id === card.dataset.lessonId);
+  const contentElement = card.querySelector("[data-lesson-content]");
+  if (!lesson || !contentElement) return;
+
+  card.dataset.contentState = "loading";
+  contentElement.innerHTML = '<p class="lesson-load-hint" role="status">جارٍ تحميل محتوى هذا الدرس...</p>';
+  try {
+    const [content, sourceRegistry] = await Promise.all([
+      fetchLessonContent(lesson),
+      loadCountrySources(lesson.country),
+    ]);
+    if (!card.isConnected) return;
+    const source = sourceRegistry?.sources.find((item) => item.id === lesson.sourceId) || null;
+    contentElement.innerHTML = lessonContentHTML(lesson, content, source);
+    card.dataset.contentState = "loaded";
+  } catch (error) {
+    console.error(`Could not load lesson ${lesson.id}.`, error);
+    if (!card.isConnected) return;
+    contentElement.innerHTML = `
+      <div class="lesson-load-error" role="status">
+        <p>تعذر تحميل ملف هذا الدرس. تحقق من الاتصال ثم أعد المحاولة.</p>
+        <button class="source-retry-button" type="button" data-retry-lesson="${escapeHTML(lesson.id)}">أعد تحميل الدرس</button>
+      </div>`;
+    card.dataset.contentState = "error";
+  }
 }
 
 function renderLibrary() {
   const filters = selectedLibraryProfile();
-  const sources = window.DARB_CURRICULUM?.sources || [];
-  const lessons = window.DARB_CURRICULUM?.lessons || [];
-  const stageSources = filters.country === "dz"
-    ? sources.filter((source) => !source.stages || source.stages.includes(filters.stage))
-    : [];
   elements.libraryProfileBadge.textContent = filters.stage && filters.year
     ? `${filters.countryName} · ${filters.yearLabel}`
     : filters.countryName;
-  elements.librarySources.innerHTML = stageSources.map(sourceCardHTML).join("") || `
-    <div class="library-empty library-source-empty">
-      <span class="library-empty-icon" aria-hidden="true">↗</span>
-      <strong>${filters.country === "dz" ? "اختر مرحلة لعرض مراجعها" : "المراجع المحلية قيد الإضافة"}</strong>
-      <p>${filters.country === "dz" ? "ستظهر هنا مصادر المنهاج والكتب لهذه المرحلة." : "لم نضف بعد مصادر رسمية لهذا البلد. اختر الجزائر لعرض أول دفعة من المكتبة."}</p>
-    </div>`;
+
+  if (curriculumLoadState === "loading") {
+    elements.libraryLessonCount.textContent = "…";
+    elements.librarySources.innerHTML = '<div class="library-empty library-source-empty"><strong>جار تحميل فهرس المكتبة</strong><p>الفهرس الصغير يحمّل أولًا، ثم تظهر المراجع والمواد المتاحة.</p></div>';
+    elements.libraryLessonList.innerHTML = '<div class="library-empty"><strong>جار تحميل فهرس المكتبة</strong><p>سيتم جلب ملف الدرس عند فتحه فقط.</p></div>';
+    elements.libraryNotice.textContent = "جار تحميل فهرس المكتبة. يُحمّل شرح كل درس على حدة عند فتحه.";
+    return;
+  }
+  if (curriculumLoadState === "error" || !curriculumCatalog) {
+    elements.libraryLessonCount.textContent = "—";
+    elements.librarySources.innerHTML = '<div class="library-empty library-source-empty"><strong>تعذر تحميل فهرس المكتبة</strong><p>تحقق من اتصالك ثم أعد تحميل الصفحة.</p></div>';
+    elements.libraryLessonList.innerHTML = '<div class="library-empty"><strong>المكتبة غير متاحة الآن</strong><p>لم نتمكن من قراءة فهرس المحتوى الثابت.</p></div>';
+    elements.libraryNotice.textContent = "تعذر تحميل فهرس المكتبة. شغّل الموقع عبر خادم HTTP أو أعد المحاولة عند استعادة الاتصال.";
+    return;
+  }
+
+  const sourceRegistry = curriculumSourcesByCountry.get(filters.country);
+  const sourceError = curriculumSourceErrors.has(filters.country);
+  if (curriculumCatalog.sourceCountries?.includes(filters.country) && !sourceRegistry && !sourceError) {
+    const request = loadCountrySources(filters.country);
+    request.then(() => {
+      if (elements.libraryCountry.value === filters.country) renderLibrary();
+    });
+  }
+  const stageSources = sourceRegistry?.sources.filter((source) => !filters.stage || !source.stages || source.stages.includes(filters.stage)) || [];
+  if (sourceRegistry) {
+    elements.librarySources.innerHTML = stageSources.map(sourceCardHTML).join("") || `
+      <div class="library-empty library-source-empty">
+        <span class="library-empty-icon" aria-hidden="true">↗</span>
+        <strong>${filters.stage ? "لا توجد مراجع مسجلة لهذه المرحلة" : "لا توجد مراجع مسجلة بعد"}</strong>
+        <p>نضيف المراجع بعد تحديد الجهة الرسمية والإصدار وحالة الترخيص.</p>
+      </div>`;
+  } else if (sourceError) {
+    elements.librarySources.innerHTML = `
+      <div class="library-empty library-source-empty">
+        <span class="library-empty-icon" aria-hidden="true">↗</span>
+        <strong>تعذر تحميل سجل المصادر</strong>
+        <p>لم يتمكن المتصفح من قراءة مراجع هذا البلد.</p>
+        <button class="source-retry-button" type="button" data-retry-country="${escapeHTML(filters.country)}">أعد المحاولة</button>
+      </div>`;
+  } else if (curriculumCatalog.sourceCountries?.includes(filters.country)) {
+    elements.librarySources.innerHTML = '<div class="library-empty library-source-empty"><strong>جار تحميل المصادر</strong><p>تُحمّل مراجع البلد المختار فقط.</p></div>';
+  } else {
+    elements.librarySources.innerHTML = `
+      <div class="library-empty library-source-empty">
+        <span class="library-empty-icon" aria-hidden="true">↗</span>
+        <strong>${filters.country === "dz" ? "اختر مرحلة لعرض مراجعها" : "المراجع المحلية قيد الإضافة"}</strong>
+        <p>${filters.country === "dz" ? "ستظهر هنا مصادر المنهاج والكتب لهذه المرحلة." : "لم نضف بعد مصادر رسمية لهذا البلد. لن نعرض مصدر بلد آخر على أنه مناسب لك."}</p>
+      </div>`;
+  }
 
   const query = elements.librarySearch.value.trim().toLocaleLowerCase("ar");
-  const matching = lessons.filter((lesson) => lesson.country === filters.country
+  const matching = curriculumCatalog.lessons.filter((lesson) => lesson.country === filters.country
     && lesson.stage === filters.stage
     && lesson.year === filters.year
     && (!lesson.branch || !filters.branch || lesson.branch === filters.branch)
     && lesson.subject === filters.subject
     && lessonMatchesQuery(lesson, query));
   elements.libraryLessonCount.textContent = matching.length === 1 ? "درس واحد" : `${numberText(matching.length)} دروس`;
-  elements.libraryLessonList.innerHTML = matching.length
-    ? matching.map(lessonCardHTML).join("")
-    : `<div class="library-empty">
+  if (matching.length) {
+    elements.libraryLessonList.innerHTML = matching.map(lessonCardHTML).join("");
+    elements.libraryLessonList.querySelectorAll("details.lesson-card").forEach((card) => {
+      card.addEventListener("toggle", () => {
+        if (card.open) loadLessonIntoCard(card);
+      });
+    });
+  } else {
+    let emptyTitle;
+    let emptyText;
+    if (!curriculumCatalog.countriesWithContent.includes(filters.country)) {
+      emptyTitle = "هذه المكتبة تبدأ بالجزائر";
+      emptyText = "يمكنك اختيار البلد والمرحلة والسنة، لكننا لن نعرض محتوىً غير موثّق. نضيف بلدانًا أخرى بعد مراجعة مناهجها ومصادرها.";
+    } else if (!filters.stage || !filters.year) {
+      emptyTitle = "اختر المرحلة والسنة";
+      emptyText = "حدّد مرحلتك وسنتك الدراسية لعرض المواد والدروس المتاحة.";
+    } else if (!filters.subject) {
+      emptyTitle = "اختر المادة لعرض الدروس";
+      emptyText = "اختر مادة من القائمة لعرض الدروس والتمارين التي أُعدّت لها.";
+    } else if (query) {
+      emptyTitle = "لا توجد نتائج مطابقة";
+      emptyText = "جرّب عبارة أخرى، أو امسح مربع البحث لعرض الدروس المتاحة لهذه المادة.";
+    } else {
+      emptyTitle = "هذه الدفعة قيد الإعداد";
+      emptyText = "المكتبة تُبنى على دفعات. سنضيف محتوى كل سنة ومادة بعد مراجعة المصدر وإصداره؛ المحتوى الظاهر الآن لا يدّعي تغطية المنهج كاملًا.";
+    }
+    elements.libraryLessonList.innerHTML = `
+      <div class="library-empty">
         <span class="library-empty-icon" aria-hidden="true">✎</span>
-        <strong>${filters.country !== "dz" ? "هذه المكتبة تبدأ بالجزائر" : !filters.stage || !filters.year ? "اختر المرحلة والسنة" : !filters.subject ? "اختر المادة لعرض الدروس" : query ? "لا توجد نتائج مطابقة" : "هذه الدفعة قيد الإعداد"}</strong>
-        <p>${filters.country !== "dz"
-          ? "يمكنك اختيار البلد والمرحلة والسنة، لكننا لن نعرض محتوىً غير موثّق. نضيف بلدانًا أخرى بعد التحقق من مناهجها ومصادرها."
-          : !filters.stage || !filters.year
-            ? "حدّد مرحلتك وسنتك الدراسية لعرض المواد والدروس المتاحة."
-            : !filters.subject
-              ? "اختر مادة من القائمة لعرض الدروس والتمارين والحلول التي أُعدّت لها."
-              : query
-                ? "جرّب عبارة أخرى، أو امسح مربع البحث لعرض الدروس المتاحة."
-                : "المكتبة تُبنى على دفعات. سنضيف محتوى كل سنة ومادة بعد مراجعة المصدر وإصداره؛ المحتوى الظاهر الآن ليس ادعاءً بتغطية المنهج كاملًا."}</p>
+        <strong>${emptyTitle}</strong>
+        <p>${emptyText}</p>
       </div>`;
+  }
 
   if (filters.country !== "dz") {
-    elements.libraryNotice.textContent = `تغطية ${filters.countryName}: قيد البناء. اختيارات المراحل والسنوات موجودة، لكن لم تُضف دروس أو مصادر لهذا البلد بعد.`;
+    elements.libraryNotice.textContent = `تغطية ${filters.countryName}: قيد البناء. اختيارات المراحل والسنوات موجودة، لكن لم تُضف دروس أو مصادر موثقة لهذا البلد بعد.`;
   } else if (filters.stage === "primary" && filters.year) {
-    elements.libraryNotice.textContent = "ترتيبات 2026–2027: أعلنَت الوزارة تدريس الإنجليزية ابتداءً من الثالثة ابتدائي والفرنسية من الرابعة. بقية قائمة المواد هنا فهرس استكشافي وليست جدولًا رسميًا مكتملًا لكل سنة؛ طابقها مع برنامج صفّك.";
+    elements.libraryNotice.textContent = "ترتيبات 2026–2027: أعلنت الوزارة تدريس الإنجليزية ابتداءً من الثالثة ابتدائي والفرنسية من الرابعة. بقية قائمة المواد استكشافية وليست جدولًا رسميًا مكتملًا لكل سنة؛ طابقها مع برنامج صفّك.";
   } else if (filters.stage === "secondary" && filters.year) {
-    elements.libraryNotice.textContent = "أعلنت الوزارة ترتيبات جديدة للثانوي في 2026–2027 وإعادة برمجة مواد؛ اختيار الشعبة والمواد هنا استكشافي، وليس جدولًا رسميًا نهائيًا. نعرض تواريخ المصادر ونضيف المحتوى بعد مطابقته مع النسخة النافذة.";
+    elements.libraryNotice.textContent = "أعلنت الوزارة ترتيبات جديدة للثانوي في 2026–2027؛ اختيار الشعبة والمواد هنا استكشافي وليس جدولًا رسميًا نهائيًا. نضيف المحتوى بعد مطابقته مع النسخة النافذة.";
   } else if (filters.stage === "middle" && filters.year) {
-    elements.libraryNotice.textContent = "المصادر الرسمية الظاهرة في الفهرس ليست كلها حديثة؛ يظهر بعض برامج المتوسط بعناوين 2013 والوثائق المرافقة بين 2016 و2017. محتوى الدرس أدناه من إعداد دَرْب، ويرتبط بمرجع المنهاج مع بيان تاريخ الإصدار المتاح؛ طابقه مع كتابك المدرسي.";
+    elements.libraryNotice.textContent = "الدفعة الحالية تجريبية للأولى متوسط في الرياضيات والعلوم الفيزيائية. بعض المراجع غير مؤرخة أو لم تُفحص ملفاتها مباشرة؛ لا ندّعي أن المحتوى يطابق أحدث إصدار أو يغطي المنهج كاملًا. شروح دَرْب أصلية، والترخيص الخارجي غير متحقق، لذا نعرض الروابط فقط.";
   } else if (filters.stage && filters.year) {
     elements.libraryNotice.textContent = "لم تُضف بعد مصادر موثقة لهذه المرحلة في مكتبة دَرْب؛ لن نعرض محتوىً من بلد أو مستوى مختلف على أنه مناسب لك.";
   } else {
-    elements.libraryNotice.textContent = "ابدأ بالجزائر. نعرض تواريخ الإصدارات المتاحة وملاحظات التحقق بدل وصف ملف قديم بأنه المنهاج الحالي.";
+    elements.libraryNotice.textContent = "ابدأ بالجزائر. نعرض بيانات الإصدار والتحقق والترخيص المتاحة بدل وصف ملف غير مؤكد بأنه المنهاج الحالي.";
   }
 }
 
@@ -1372,6 +1607,18 @@ function attachLibraryEvents() {
   });
   elements.librarySubject.addEventListener("change", renderLibrary);
   elements.librarySearch.addEventListener("input", renderLibrary);
+  elements.librarySources.addEventListener("click", (event) => {
+    const retryButton = event.target.closest?.("[data-retry-country]");
+    if (retryButton) retryCountrySources(retryButton.dataset.retryCountry);
+  });
+  elements.libraryLessonList.addEventListener("click", (event) => {
+    const retryButton = event.target.closest?.("[data-retry-lesson]");
+    if (!retryButton) return;
+    const card = retryButton.closest("details.lesson-card");
+    if (!card) return;
+    card.dataset.contentState = "idle";
+    loadLessonIntoCard(card);
+  });
 }
 
 function attachEvents() {
@@ -1501,6 +1748,7 @@ function attachEvents() {
 attachEvents();
 attachProfileEvents();
 updateTimerDisplay();
+initializeCurriculum();
 
 const savedProfile = loadProfile();
 if (savedProfile) {

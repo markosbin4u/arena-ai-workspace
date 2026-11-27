@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "id": "dz-middle-1-math-equations",
+  "placement": {
+    "country": "dz",
+    "stage": "middle",
+    "year": "1",
+    "branch": null,
+    "subject": "math"
+  },
+  "academicYear": "2026-2027",
+  "provenance": {
+    "curriculumSourceId": "onefd-1am-math",
+    "curriculumEdition": {
+      "status": "unknown",
+      "note": "الوثيقة على نطاق ONEFD؛ تاريخ الإصدار غير ظاهر في الفهرس. هي مرجع لمحاور البرنامج وليست إثباتًا مستقلًا لنسخة 2026–2027. طابق الحلول مع كتابك المدرسي."
+    },
+    "sourceCheckedAt": "2026-11-27",
+    "sourceVerificationStatus": "search-index-only",
+    "sourceLicenseStatus": "not-verified",
+    "sourceReusePolicy": "link-only",
+    "contentOrigin": "darb-editorial-draft",
+    "contentLicense": "not-assigned",
+    "reviewStatus": "teacher-review-required"
+  },
+  "sections": [
+    {
+      "heading": "الفكرة الأساسية",
+      "text": "المعادلة مساواة تحتوي على عدد مجهول نرمز له غالبًا بالحرف س. حلّ المعادلة هو العدد الذي يجعل طرفي المساواة متساويين."
+    },
+    {
+      "heading": "قاعدة التوازن",
+      "text": "لإبقاء المساواة صحيحة، نجري العملية نفسها على الطرفين. إذا أضفنا عددًا أو طرحناه من طرف، نفعل الشيء نفسه في الطرف الآخر."
+    }
+  ],
+  "examples": [
+    {
+      "expression": "س + 7 = 19",
+      "steps": [
+        "نطرح 7 من الطرفين.",
+        "س = 19 − 7",
+        "إذن س = 12، والتحقق: 12 + 7 = 19."
+      ]
+    },
+    {
+      "expression": "2س + 3 = 17",
+      "steps": [
+        "نطرح 3 من الطرفين: 2س = 14.",
+        "نقسم الطرفين على 2.",
+        "إذن س = 7، والتحقق: 2 × 7 + 3 = 17."
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "question": "حلّ: س + 8 = 15",
+      "answer": [
+        "نطرح 8 من الطرفين.",
+        "س = 15 − 8 = 7.",
+        "التحقق: 7 + 8 = 15."
+      ]
+    },
+    {
+      "question": "حلّ: س − 6 = 9",
+      "answer": [
+        "نضيف 6 إلى الطرفين.",
+        "س = 9 + 6 = 15.",
+        "التحقق: 15 − 6 = 9."
+      ]
+    },
+    {
+      "question": "حلّ: 4س = 28",
+      "answer": [
+        "نقسم الطرفين على 4.",
+        "س = 28 ÷ 4 = 7.",
+        "التحقق: 4 × 7 = 28."
+      ]
+    },
+    {
+      "question": "حلّ: 2س + 3 = 17",
+      "answer": [
+        "نطرح 3: 2س = 14.",
+        "نقسم على 2: س = 7.",
+        "التحقق: 2 × 7 + 3 = 17."
+      ]
+    }
+  ]
+}

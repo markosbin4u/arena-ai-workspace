@@ -586,6 +586,8 @@ svg { display: block; }
 .lesson-open-label span { font-size: 18px; transition: transform .18s ease; }
 .lesson-card[open] .lesson-open-label span { transform: rotate(180deg); }
 .lesson-card-content { padding: 0 17px 16px; animation: rise-in .2s ease both; }
+.lesson-load-hint, .lesson-load-error p { margin: 0; padding: 11px 12px; color: #65736a; background: rgba(245,248,243,.88); border-radius: 10px; font-size: 11px; line-height: 1.7; }
+.lesson-load-error { display: grid; justify-items: start; gap: 9px; }
 .lesson-reading { display: grid; gap: 10px; padding-top: 3px; }
 .lesson-reading-section { padding: 12px 13px; background: rgba(245,248,243,.88); border-radius: 11px; }
 .lesson-reading-section h4 { margin: 0 0 5px; color: #43584a; font-size: 13px; }
@@ -612,8 +614,11 @@ svg { display: block; }
 .source-card h3 { margin: 8px 0 5px; color: #38473d; font-size: 13px; }
 .source-card p { margin: 0; color: #5e6c62; font-size: 11px; line-height: 1.7; }
 .source-meta { display: grid; gap: 3px; margin-top: 9px; color: #5c6c60; font-size: 10px; line-height: 1.6; }
-.source-verification { display: block; margin-top: 7px; color: #66746a; font-size: 10px; line-height: 1.65; }
+.source-verification, .source-licensing { display: block; margin-top: 7px; color: #66746a; font-size: 10px; line-height: 1.65; }
+.source-licensing { color: #815d3e; }
 .source-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 9px; font-size: 11px; }
+.source-retry-button { min-height: 34px; padding: 0 11px; color: #506b53; background: #edf4e9; border: 1px solid rgba(80,112,82,.15); border-radius: 9px; font-size: 11px; font-weight: 750; cursor: pointer; }
+.source-retry-button:hover { background: #e4eee0; }
 .source-link:hover, .lesson-citation > a:hover { color: #315a38; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Recurring study items, exam countdown, and portable local backups. */

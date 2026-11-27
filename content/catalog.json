@@ -1,0 +1,384 @@
+{
+  "schemaVersion": 1,
+  "schoolYear": "2026-2027",
+  "countriesWithContent": [
+    "dz"
+  ],
+  "sourceCountries": [
+    "dz"
+  ],
+  "subjectsByCountry": {
+    "dz": {
+      "primary": [
+        {
+          "value": "arabic",
+          "label": "اللغة العربية"
+        },
+        {
+          "value": "math",
+          "label": "الرياضيات"
+        },
+        {
+          "value": "science",
+          "label": "التربية العلمية والتكنولوجية"
+        },
+        {
+          "value": "islamic",
+          "label": "التربية الإسلامية"
+        },
+        {
+          "value": "civic",
+          "label": "التربية المدنية"
+        },
+        {
+          "value": "social",
+          "label": "التاريخ والجغرافيا",
+          "fromYear": 3
+        },
+        {
+          "value": "physical",
+          "label": "التربية البدنية والرياضية"
+        },
+        {
+          "value": "arts",
+          "label": "التربية الفنية والموسيقية"
+        },
+        {
+          "value": "english",
+          "label": "اللغة الإنجليزية",
+          "fromYear": 3
+        },
+        {
+          "value": "french",
+          "label": "اللغة الفرنسية",
+          "fromYear": 4
+        },
+        {
+          "value": "tamazight",
+          "label": "اللغة الأمازيغية",
+          "optional": true
+        }
+      ],
+      "middle": [
+        {
+          "value": "arabic",
+          "label": "اللغة العربية"
+        },
+        {
+          "value": "math",
+          "label": "الرياضيات"
+        },
+        {
+          "value": "natural-sciences",
+          "label": "علوم الطبيعة والحياة"
+        },
+        {
+          "value": "physics",
+          "label": "العلوم الفيزيائية والتكنولوجيا"
+        },
+        {
+          "value": "islamic",
+          "label": "التربية الإسلامية"
+        },
+        {
+          "value": "social",
+          "label": "التاريخ والجغرافيا والتربية المدنية"
+        },
+        {
+          "value": "french",
+          "label": "اللغة الفرنسية"
+        },
+        {
+          "value": "english",
+          "label": "اللغة الإنجليزية"
+        },
+        {
+          "value": "computer",
+          "label": "الإعلام الآلي"
+        },
+        {
+          "value": "arts",
+          "label": "التربية الفنية والموسيقية"
+        },
+        {
+          "value": "physical",
+          "label": "التربية البدنية والرياضية"
+        },
+        {
+          "value": "tamazight",
+          "label": "اللغة الأمازيغية",
+          "optional": true
+        }
+      ],
+      "secondary": [
+        {
+          "value": "arabic",
+          "label": "اللغة العربية وآدابها"
+        },
+        {
+          "value": "math",
+          "label": "الرياضيات"
+        },
+        {
+          "value": "physics",
+          "label": "العلوم الفيزيائية"
+        },
+        {
+          "value": "natural-sciences",
+          "label": "علوم الطبيعة والحياة"
+        },
+        {
+          "value": "technology",
+          "label": "التكنولوجيا"
+        },
+        {
+          "value": "islamic",
+          "label": "العلوم الإسلامية"
+        },
+        {
+          "value": "history-geography",
+          "label": "التاريخ والجغرافيا"
+        },
+        {
+          "value": "philosophy",
+          "label": "الفلسفة"
+        },
+        {
+          "value": "management",
+          "label": "التسيير والاقتصاد"
+        },
+        {
+          "value": "english",
+          "label": "اللغة الإنجليزية"
+        },
+        {
+          "value": "french",
+          "label": "اللغة الفرنسية"
+        },
+        {
+          "value": "third-language",
+          "label": "لغة أجنبية ثالثة"
+        },
+        {
+          "value": "computer",
+          "label": "الإعلام الآلي"
+        },
+        {
+          "value": "physical",
+          "label": "التربية البدنية والرياضية"
+        }
+      ]
+    }
+  },
+  "secondaryBranchesByCountry": {
+    "dz": {
+      "1": [
+        {
+          "value": "common-science",
+          "label": "جذع مشترك علوم وتكنولوجيا"
+        },
+        {
+          "value": "common-arts",
+          "label": "جذع مشترك آداب"
+        }
+      ],
+      "2": [
+        {
+          "value": "experimental-sciences",
+          "label": "علوم تجريبية"
+        },
+        {
+          "value": "mathematics",
+          "label": "رياضيات"
+        },
+        {
+          "value": "technical-mathematics",
+          "label": "تقني رياضي"
+        },
+        {
+          "value": "management-economics",
+          "label": "تسيير واقتصاد"
+        },
+        {
+          "value": "literature-philosophy",
+          "label": "آداب وفلسفة"
+        },
+        {
+          "value": "foreign-languages",
+          "label": "لغات أجنبية"
+        }
+      ],
+      "3": [
+        {
+          "value": "experimental-sciences",
+          "label": "علوم تجريبية"
+        },
+        {
+          "value": "mathematics",
+          "label": "رياضيات"
+        },
+        {
+          "value": "technical-mathematics",
+          "label": "تقني رياضي"
+        },
+        {
+          "value": "management-economics",
+          "label": "تسيير واقتصاد"
+        },
+        {
+          "value": "literature-philosophy",
+          "label": "آداب وفلسفة"
+        },
+        {
+          "value": "foreign-languages",
+          "label": "لغات أجنبية"
+        }
+      ]
+    }
+  },
+  "lessons": [
+    {
+      "id": "dz-middle-1-math-equations",
+      "country": "dz",
+      "stage": "middle",
+      "year": "1",
+      "branch": null,
+      "subject": "math",
+      "title": "المعادلات البسيطة بمجهول واحد",
+      "kind": "شرح مبسّط من دَرْب",
+      "minutes": 15,
+      "summary": "نتعلّم كيف نحافظ على توازن المساواة ونجد قيمة المجهول، ثم نتحقق بالتعويض.",
+      "exerciseCount": 4,
+      "searchTerms": [
+        "المعادلات البسيطة بمجهول واحد",
+        "نتعلّم كيف نحافظ على توازن المساواة ونجد قيمة المجهول، ثم نتحقق بالتعويض.",
+        "الفكرة الأساسية",
+        "قاعدة التوازن",
+        "س + 7 = 19",
+        "2س + 3 = 17",
+        "حلّ: س + 8 = 15",
+        "حلّ: س − 6 = 9",
+        "حلّ: 4س = 28",
+        "حلّ: 2س + 3 = 17"
+      ],
+      "sourceId": "onefd-1am-math",
+      "contentPath": "content/dz/middle/1/common/math/equations.json",
+      "academicYear": "2026-2027",
+      "curriculumEdition": {
+        "status": "unknown",
+        "note": "الوثيقة على نطاق ONEFD؛ تاريخ الإصدار غير ظاهر في الفهرس. هي مرجع لمحاور البرنامج وليست إثباتًا مستقلًا لنسخة 2026–2027. طابق الحلول مع كتابك المدرسي."
+      },
+      "contentOrigin": "darb-editorial-draft",
+      "contentLicense": "not-assigned",
+      "reviewStatus": "teacher-review-required",
+      "lastCurriculumCheck": "2026-11-27"
+    },
+    {
+      "id": "dz-middle-1-math-decimals",
+      "country": "dz",
+      "stage": "middle",
+      "year": "1",
+      "branch": null,
+      "subject": "math",
+      "title": "العمليات على الأعداد العشرية",
+      "kind": "شرح مبسّط من دَرْب",
+      "minutes": 18,
+      "summary": "نرتّب الفاصلة في الجمع والطرح، ونفهم الضرب والقسمة باستعمال القيمة المكانية والتحقق من معقولية الناتج.",
+      "exerciseCount": 4,
+      "searchTerms": [
+        "العمليات على الأعداد العشرية",
+        "نرتّب الفاصلة في الجمع والطرح، ونفهم الضرب والقسمة باستعمال القيمة المكانية والتحقق من معقولية الناتج.",
+        "قيمة الأرقام بعد الفاصلة",
+        "الجمع والطرح",
+        "الضرب والقسمة",
+        "5,4 + 2,37",
+        "6,4 ÷ 0,8",
+        "احسب: 3,25 + 0,7",
+        "احسب: 8,4 − 2,75",
+        "احسب: 1,2 × 0,3",
+        "احسب: 6,4 ÷ 0,8"
+      ],
+      "sourceId": "onefd-1am-math",
+      "contentPath": "content/dz/middle/1/common/math/decimal-operations.json",
+      "academicYear": "2026-2027",
+      "curriculumEdition": {
+        "status": "unknown",
+        "note": "تعرض الوثيقة العمليات على الأعداد العشرية والقسمة في برنامج السنة الأولى متوسط؛ تاريخ إصدارها غير ظاهر في الفهرس، لذا طابقها مع كتابك المدرسي الحالي."
+      },
+      "contentOrigin": "darb-editorial-draft",
+      "contentLicense": "not-assigned",
+      "reviewStatus": "teacher-review-required",
+      "lastCurriculumCheck": "2026-11-27"
+    },
+    {
+      "id": "dz-middle-1-physics-electric-circuit",
+      "country": "dz",
+      "stage": "middle",
+      "year": "1",
+      "branch": null,
+      "subject": "physics",
+      "title": "الدارة الكهربائية البسيطة",
+      "kind": "شرح مبسّط من دَرْب",
+      "minutes": 12,
+      "summary": "نفهم مكوّنات الدارة الكهربائية، والفرق بين المسار المغلق والمسار المفتوح.",
+      "exerciseCount": 3,
+      "searchTerms": [
+        "الدارة الكهربائية البسيطة",
+        "نفهم مكوّنات الدارة الكهربائية، والفرق بين المسار المغلق والمسار المفتوح.",
+        "مكوّنات الدارة",
+        "متى يضيء المصباح؟",
+        "سلامتك أولًا",
+        "قاطع مغلق ← دارة مغلقة ← المصباح يضيء",
+        "ما وظيفة القاطع في الدارة؟",
+        "ماذا يحدث للمصباح إذا انقطع أحد أسلاك الدارة؟",
+        "أيّ المادتين موصل للكهرباء غالبًا: النحاس أم البلاستيك؟"
+      ],
+      "sourceId": "onefd-1am-physics",
+      "contentPath": "content/dz/middle/1/common/physics/electric-circuit.json",
+      "academicYear": "2026-2027",
+      "curriculumEdition": {
+        "status": "unknown",
+        "note": "الوثيقة على نطاق ONEFD؛ تاريخ الإصدار غير ظاهر في الفهرس. طابق الدرس مع الكتاب المدرسي الحالي وإرشادات السلامة، ولا تستخدم كهرباء المنزل."
+      },
+      "contentOrigin": "darb-editorial-draft",
+      "contentLicense": "not-assigned",
+      "reviewStatus": "teacher-review-required",
+      "lastCurriculumCheck": "2026-11-27"
+    },
+    {
+      "id": "dz-middle-1-physics-states-of-matter",
+      "country": "dz",
+      "stage": "middle",
+      "year": "1",
+      "branch": null,
+      "subject": "physics",
+      "title": "حالات المادة والتحولات الفيزيائية",
+      "kind": "شرح مبسّط من دَرْب",
+      "minutes": 14,
+      "summary": "نميّز بين الصلب والسائل والغاز، ونتتبع الانصهار والتجمد والتبخر والتكاثف من ملاحظات يومية.",
+      "exerciseCount": 3,
+      "searchTerms": [
+        "حالات المادة والتحولات الفيزيائية",
+        "نميّز بين الصلب والسائل والغاز، ونتتبع الانصهار والتجمد والتبخر والتكاثف من ملاحظات يومية.",
+        "المادة وحالاتها",
+        "تحولات الحالة",
+        "تحول فيزيائي أم مادة جديدة؟",
+        "جليد ←(تسخين) ماء سائل ←(تسخين) بخار ماء",
+        "ما اسم التحول من سائل إلى صلب؟",
+        "ظهرت قطرات ماء على السطح الخارجي لكأس بارد. ما التحول الذي حدث لبخار الماء؟",
+        "هل ذوبان الجليد تحول فيزيائي أم تتكوّن مادة جديدة؟"
+      ],
+      "sourceId": "onefd-1am-physics",
+      "contentPath": "content/dz/middle/1/common/physics/states-of-matter.json",
+      "academicYear": "2026-2027",
+      "curriculumEdition": {
+        "status": "unknown",
+        "note": "تتضمن الوثيقة مجال المادة وتحولاتها؛ تاريخ إصدارها غير ظاهر في الفهرس. راجع الدرس المقابل في الكتاب المدرسي الحالي."
+      },
+      "contentOrigin": "darb-editorial-draft",
+      "contentLicense": "not-assigned",
+      "reviewStatus": "teacher-review-required",
+      "lastCurriculumCheck": "2026-11-27"
+    }
+  ]
+}

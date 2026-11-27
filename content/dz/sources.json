@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "country": "dz",
+  "checkedAt": "2026-11-27",
+  "sources": [
+    {
+      "id": "ministry-programs",
+      "title": "البرامج والوثائق البيداغوجية",
+      "provider": "وزارة التربية الوطنية",
+      "type": "رسمي · يحتاج مطابقة الإصدار",
+      "description": "مرجع البرامج والمناهج والوثائق حسب الأطوار التعليمية؛ لا يُفترض أن كل ملف فيه هو أحدث نسخة.",
+      "editionDate": "تاريخ الفهرس الظاهر: 13 أكتوبر 2016؛ بعض البرامج بعناوين 2013–2017",
+      "verificationNote": "فُحصت نتيجة الفهرس في ٢٧ نوفمبر ٢٠٢٦؛ تعذّر فتح الصفحة للتحقق من ملفات كل سنة ومادة.",
+      "url": "https://www.education.gov.dz/fr/ressources-pedagogique-et-didactiques/",
+      "stages": [
+        "primary",
+        "middle",
+        "secondary"
+      ],
+      "country": "dz",
+      "sourceKind": "official-reference",
+      "publicationDate": null,
+      "dateStatus": "page-or-document-date-not-equivalent",
+      "checkedAt": "2026-11-27",
+      "verificationStatus": "search-index-only",
+      "licenseStatus": "not-verified",
+      "reusePolicy": "link-only"
+    },
+    {
+      "id": "school-books",
+      "title": "عناوين الكتب المدرسية",
+      "provider": "وزارة التربية الوطنية",
+      "type": "رسمي · فهرس كتب",
+      "description": "فهرس الكتب المدرسية للابتدائي والمتوسط والثانوي؛ ينبغي مطابقة رقم الطبعة على الكتاب نفسه.",
+      "editionDate": "نتيجة البحث تشير إلى تحديث الصفحة في 10 أبريل 2025",
+      "verificationNote": "فُحص مقتطف الوزارة في ٢٧ نوفمبر ٢٠٢٦؛ لم تُفتح الصفحة مباشرة، ولا يثبت تاريخ الصفحة طبعة كل كتاب.",
+      "url": "https://www.education.gov.dz/2016/02/24/%D8%B9%D9%86%D8%A7%D9%88%D9%8A%D9%86-%D8%A7%D9%84%D9%83%D8%AA%D8%A8-%D8%A7%D9%84%D9%85%D8%AF%D8%B1%D8%B3%D9%8A%D8%A9/",
+      "stages": [
+        "primary",
+        "middle",
+        "secondary"
+      ],
+      "country": "dz",
+      "sourceKind": "official-reference",
+      "publicationDate": null,
+      "dateStatus": "page-or-document-date-not-equivalent",
+      "checkedAt": "2026-11-27",
+      "verificationStatus": "search-index-only",
+      "licenseStatus": "not-verified",
+      "reusePolicy": "link-only"
+    },
+    {
+      "id": "ministry-courses",
+      "title": "دروس وتمارين مصححة",
+      "provider": "وزارة التربية الوطنية",
+      "type": "بوابة رسمية",
+      "description": "بوابة الوزارة تحيل إلى موارد الدروس والتمارين المصححة لدى الديوان الوطني للتعليم والتكوين عن بعد.",
+      "editionDate": "نتيجة البحث تشير إلى تحديث الصفحة في 10 أبريل 2025",
+      "verificationNote": "الفهرس يذكر الدروس والتمارين المصححة؛ تعذّر جلب الرابط المباشر في هذا التحقق.",
+      "url": "https://www.education.gov.dz/2016/03/03/%D8%AF%D8%B1%D9%88%D8%B3-%D9%88%D8%AA%D9%85%D8%A7%D8%B1%D9%8A%D9%86/",
+      "stages": [
+        "primary",
+        "middle",
+        "secondary"
+      ],
+      "country": "dz",
+      "sourceKind": "official-reference",
+      "publicationDate": null,
+      "dateStatus": "page-or-document-date-not-equivalent",
+      "checkedAt": "2026-11-27",
+      "verificationStatus": "search-index-only",
+      "licenseStatus": "not-verified",
+      "reusePolicy": "link-only"
+    },
+    {
+      "id": "onefd-support",
+      "title": "الدعم المدرسي والموارد التعليمية",
+      "provider": "ONEFD",
+      "type": "رسمي · الترخيص غير متحقق",
+      "description": "صفحة دعم تعرض قنوات ودروسًا للمراحل التعليمية؛ يلزم مراجعة تاريخ كل مورد على حدة.",
+      "editionDate": "لا يظهر تاريخ تحديث واضح في نتيجة الفهرسة",
+      "verificationNote": "الصفحة على نطاق ONEFD الرسمي؛ تعذّر جلبها مباشرة، لذلك لا ندّعي أن كل محتواها محدث.",
+      "url": "http://www.onefd.edu.dz/soutien-scolaire/",
+      "stages": [
+        "primary",
+        "middle",
+        "secondary"
+      ],
+      "country": "dz",
+      "sourceKind": "official-learning-resources",
+      "publicationDate": null,
+      "dateStatus": "page-or-document-date-not-equivalent",
+      "checkedAt": "2026-11-27",
+      "verificationStatus": "search-index-only",
+      "licenseStatus": "not-verified",
+      "reusePolicy": "link-only"
+    },
+    {
+      "id": "primary-reform-2027",
+      "title": "ترتيبات البرامج للعام 2026–2027",
+      "provider": "وزارة التربية الوطنية",
+      "type": "تحديث رسمي",
+      "description": "إعلان الوزارة عن ترتيبات الدخول المدرسي 2026–2027، ومنها الإنجليزية من الثالثة ابتدائي والفرنسية من الرابعة.",
+      "editionDate": "30 يوليو 2026 · ساري للدخول المدرسي 2026–2027",
+      "verificationNote": "إعلان رسمي حديث؛ لا يغني عن مطابقة برنامج كل سنة ومادة أو مراجعة أي تحديث لاحق.",
+      "url": "https://education.gov.dz/2026/07/30/%D9%88%D8%B2%D9%8A%D8%B1-%D8%A7%D9%84%D8%AA%D8%B1%D8%A8%D9%8A%D8%A9-%D8%A7%D9%84%D9%88%D8%B7%D9%86%D9%8A%D8%A9-%D9%8A%D9%86%D8%B4%D9%91%D8%B7-%D9%86%D8%AF%D9%88%D8%A9-%D8%B5%D8%AD%D9%81%D9%8A%D8%A9",
+      "stages": [
+        "primary",
+        "secondary"
+      ],
+      "country": "dz",
+      "sourceKind": "official-reference",
+      "publicationDate": "2026-07-30",
+      "dateStatus": "dated-announcement",
+      "checkedAt": "2026-11-27",
+      "verificationStatus": "search-index-checked",
+      "licenseStatus": "not-verified",
+      "reusePolicy": "link-only"
+    },
+    {
+      "id": "onefd-1am-math",
+      "title": "مرجع برنامج الرياضيات للسنة الأولى متوسط",
+      "description": "وثيقة برنامج رياضيات السنة الأولى متوسط على نطاق ONEFD؛ تاريخ إصدار الملف غير ظاهر.",
+      "url": "http://www.onefd.edu.dz/pdf/affaires-educatives/affaires-educatives2/affaires-educatives2-4/MOYEN/MOYEN/1AM/Maths.htm",
+      "editionNote": "الوثيقة على نطاق ONEFD؛ تاريخ الإصدار غير ظاهر في الفهرس. طابق محتوى الدرس مع الكتاب المدرسي الحالي.",
+      "editionDate": "تاريخ الإصدار غير ظاهر",
+      "verificationNote": "فُحص مقتطف نتيجة البحث في ٢٧ نوفمبر ٢٠٢٦؛ تعذّر التحقق المباشر من تاريخ الملف.",
+      "provider": "ONEFD / وزارة التربية الوطنية",
+      "type": "مرجع برنامج رسمي · الإصدار غير مؤكد",
+      "country": "dz",
+      "stages": [
+        "middle"
+      ],
+      "publicationDate": null,
+      "dateStatus": "unknown",
+      "checkedAt": "2026-11-27",
+      "verificationStatus": "search-index-only",
+      "licenseStatus": "not-verified",
+      "reusePolicy": "link-only"
+    },
+    {
+      "id": "onefd-1am-physics",
+      "title": "مرجع برنامج العلوم الفيزيائية للسنة الأولى متوسط",
+      "description": "وثيقة برنامج العلوم الفيزيائية للسنة الأولى متوسط على نطاق ONEFD؛ تاريخ إصدار الملف غير ظاهر.",
+      "url": "http://www.onefd.edu.dz/pdf/affaires-educatives/affaires-educatives2/affaires-educatives2-4/MOYEN/PROGR.1AM/PROG.SCIENT/Physique.htm",
+      "editionNote": "الوثيقة على نطاق ONEFD؛ تاريخ الإصدار غير ظاهر في الفهرس. طابق محتوى الدرس مع الكتاب المدرسي الحالي وإرشادات السلامة.",
+      "editionDate": "تاريخ الإصدار غير ظاهر",
+      "verificationNote": "فُحص مقتطف نتيجة البحث في ٢٧ نوفمبر ٢٠٢٦؛ تعذّر التحقق المباشر من تاريخ الملف.",
+      "provider": "ONEFD / وزارة التربية الوطنية",
+      "type": "مرجع برنامج رسمي · الإصدار غير مؤكد",
+      "country": "dz",
+      "stages": [
+        "middle"
+      ],
+      "publicationDate": null,
+      "dateStatus": "unknown",
+      "checkedAt": "2026-11-27",
+      "verificationStatus": "search-index-only",
+      "licenseStatus": "not-verified",
+      "reusePolicy": "link-only"
+    }
+  ]
+}
