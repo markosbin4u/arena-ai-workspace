@@ -143,11 +143,27 @@ function makeId() {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
+function isValidDateISO(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = parseLocalDate(value);
+  return !Number.isNaN(date.getTime()) && localDateISO(date) === value;
+}
+
 function normalizeTask(task) {
   if (!task || typeof task !== "object" || typeof task.title !== "string" || !task.title.trim()) return null;
-  const validDate = typeof task.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(task.date);
+  const validDate = isValidDateISO(task.date);
   const validTime = typeof task.time === "string" && /^\d{2}:\d{2}$/.test(task.time);
   const priorities = ["high", "normal", "low"];
+  const recurrence = task.recurrence && typeof task.recurrence === "object"
+    && typeof task.recurrence.seriesId === "string"
+    && ["daily", "weekly"].includes(task.recurrence.frequency)
+    && isValidDateISO(task.recurrence.endsOn)
+    ? {
+      seriesId: task.recurrence.seriesId.slice(0, 80),
+      frequency: task.recurrence.frequency,
+      endsOn: task.recurrence.endsOn,
+    }
+    : null;
   return {
     id: String(task.id || makeId()),
     title: task.title.trim().slice(0, 90),
@@ -157,6 +173,19 @@ function normalizeTask(task) {
     priority: priorities.includes(task.priority) ? task.priority : "normal",
     done: Boolean(task.done),
     date: validDate ? task.date : localDateISO(),
+    recurrence,
+  };
+}
+
+function normalizeExam(exam) {
+  if (!exam || typeof exam !== "object" || typeof exam.title !== "string" || !exam.title.trim()) return null;
+  const validDate = isValidDateISO(exam.date);
+  return {
+    id: String(exam.id || makeId()),
+    title: exam.title.trim().slice(0, 90),
+    subject: String(exam.subject || "أخرى").slice(0, 40),
+    date: validDate ? exam.date : localDateISO(),
+    done: Boolean(exam.done),
   };
 }
 
@@ -166,13 +195,14 @@ function loadState() {
     if (saved && Array.isArray(saved.tasks)) {
       return {
         tasks: saved.tasks.map(normalizeTask).filter(Boolean),
+        exams: Array.isArray(saved.exams) ? saved.exams.map(normalizeExam).filter(Boolean) : [],
         focusMinutes: Math.max(0, Math.floor(Number(saved.focusMinutes) || 0)),
       };
     }
   } catch (error) {
     console.warn("Could not load the saved study plan.", error);
   }
-  return { tasks: createStarterTasks(), focusMinutes: 0 };
+  return { tasks: createStarterTasks(), exams: [], focusMinutes: 0 };
 }
 
 function loadProfile() {
@@ -229,6 +259,7 @@ const state = loadState();
 const APP_VIEW_LABELS = Object.freeze({
   overview: "الرئيسية",
   tasks: "مهامي",
+  lessons: "الدروس",
   subjects: "موادي",
   focus: "جلسة تركيز",
 });
@@ -237,6 +268,7 @@ let activeView = "overview";
 let selectedDate = localDateISO();
 let currentFilter = "all";
 let editingTaskId = null;
+let editingExamId = null;
 let remainingSeconds = FOCUS_SECONDS;
 let timerRunning = false;
 let timerDeadline = null;
@@ -251,6 +283,18 @@ const elements = {
   homeTaskPreview: document.getElementById("homeTaskPreview"),
   subjectsPlanDate: document.getElementById("subjectsPlanDate"),
   focusTotalTime: document.getElementById("focusTotalTime"),
+  libraryCountry: document.getElementById("libraryCountry"),
+  libraryStage: document.getElementById("libraryStage"),
+  libraryYear: document.getElementById("libraryYear"),
+  libraryBranchField: document.getElementById("libraryBranchField"),
+  libraryBranch: document.getElementById("libraryBranch"),
+  librarySubject: document.getElementById("librarySubject"),
+  librarySearch: document.getElementById("librarySearch"),
+  libraryNotice: document.getElementById("libraryNotice"),
+  libraryLessonCount: document.getElementById("libraryLessonCount"),
+  libraryLessonList: document.getElementById("libraryLessonList"),
+  librarySources: document.getElementById("librarySources"),
+  libraryProfileBadge: document.getElementById("libraryProfileBadge"),
   profileForm: document.getElementById("profileForm"),
   profileName: document.getElementById("profileName"),
   profileCountry: document.getElementById("profileCountry"),
@@ -303,8 +347,22 @@ const elements = {
   taskDate: document.getElementById("taskDate"),
   taskTime: document.getElementById("taskTime"),
   taskDuration: document.getElementById("taskDuration"),
+  taskRepeat: document.getElementById("taskRepeat"),
+  repeatUntilField: document.getElementById("repeatUntilField"),
+  repeatUntil: document.getElementById("repeatUntil"),
+  repeatHint: document.getElementById("repeatHint"),
   dialogTitle: document.getElementById("dialogTitle"),
   saveTaskLabel: document.getElementById("saveTaskLabel"),
+  examCount: document.getElementById("examCount"),
+  examList: document.getElementById("examList"),
+  examDialog: document.getElementById("examDialog"),
+  examForm: document.getElementById("examForm"),
+  examTitle: document.getElementById("examTitle"),
+  examSubject: document.getElementById("examSubject"),
+  examDate: document.getElementById("examDate"),
+  examDialogTitle: document.getElementById("examDialogTitle"),
+  saveExamLabel: document.getElementById("saveExamLabel"),
+  restorePlanFile: document.getElementById("restorePlanFile"),
   toast: document.getElementById("toast"),
   timerRing: document.getElementById("timerRing"),
   timerDisplay: document.getElementById("timerDisplay"),
@@ -316,9 +374,11 @@ const elements = {
 function saveState() {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
   } catch (error) {
     console.warn("Could not save the study plan.", error);
     showToast("تعذّر الحفظ على هذا الجهاز.");
+    return false;
   }
 }
 
@@ -405,6 +465,9 @@ function taskRowHTML(task, index) {
   const priorityText = PRIORITY_LABELS[priority];
   const toggleLabel = task.done ? `إعادة فتح المهمة: ${title}` : `تحديد المهمة كمكتملة: ${title}`;
   const durationText = task.duration === 60 ? "ساعة" : `${numberText(task.duration)} د`;
+  const recurrenceBadge = task.recurrence
+    ? `<span class="recurrence-chip" title="موعد مستقل ضمن سلسلة متكررة">↻ ${task.recurrence.frequency === "daily" ? "يومي" : "أسبوعي"}</span>`
+    : "";
   return `
     <article class="task-row${task.done ? " is-done" : ""}" style="animation-delay:${Math.min(index, 5) * 35}ms">
       <button class="complete-button" type="button" data-action="toggle" data-id="${id}" aria-label="${toggleLabel}" aria-pressed="${task.done}">
@@ -415,6 +478,7 @@ function taskRowHTML(task, index) {
         <span class="task-detail-line">
           <span class="task-subject"><i class="subject-dot" style="--task-color:${color}"></i>${subject}</span>
           <span class="priority-chip priority-${priority}"><i></i>أولوية ${priorityText}</span>
+          ${recurrenceBadge}
         </span>
       </div>
       <div class="task-meta">
@@ -590,6 +654,159 @@ function renderOverviewPreview() {
     : "");
 }
 
+function examCountdown(examDate, today = localDateISO()) {
+  return Math.round((parseLocalDate(examDate) - parseLocalDate(today)) / 86400000);
+}
+
+function examCountdownLabel(exam) {
+  if (exam.done) return "تم إنجازه";
+  const days = examCountdown(exam.date);
+  if (days < 0) return `فات الموعد منذ ${numberText(Math.abs(days))} يوم`;
+  if (days === 0) return "اليوم";
+  if (days === 1) return "غدًا";
+  return `بعد ${numberText(days)} يوم`;
+}
+
+function examCardHTML(exam) {
+  const title = escapeHTML(exam.title);
+  const id = escapeHTML(exam.id);
+  const days = examCountdown(exam.date);
+  const overdue = !exam.done && days < 0;
+  const today = !exam.done && days === 0;
+  return `
+    <article class="exam-card${exam.done ? " is-done" : ""}${overdue ? " is-overdue" : ""}${today ? " is-today" : ""}">
+      <button class="exam-complete" type="button" data-exam-action="toggle" data-id="${id}" aria-label="${exam.done ? "إعادة فتح" : "تحديد كمكتمل"}: ${title}" aria-pressed="${exam.done}">${exam.done ? "✓" : "○"}</button>
+      <div class="exam-card-copy">
+        <strong>${title}</strong>
+        <span>${escapeHTML(exam.subject)} · ${escapeHTML(dateLabel(exam.date))}</span>
+      </div>
+      <span class="exam-countdown${overdue ? " is-overdue" : ""}${today ? " is-today" : ""}">${examCountdownLabel(exam)}</span>
+      <div class="exam-actions">
+        <button type="button" data-exam-action="edit" data-id="${id}" aria-label="تعديل موعد ${title}" title="تعديل الموعد">✎</button>
+        <button type="button" data-exam-action="delete" data-id="${id}" aria-label="حذف موعد ${title}" title="حذف الموعد">×</button>
+      </div>
+    </article>`;
+}
+
+function renderExams() {
+  const today = localDateISO();
+  const upcoming = state.exams.filter((exam) => !exam.done && exam.date >= today).length;
+  elements.examCount.textContent = upcoming === 1 ? "امتحان واحد قادم" : `${numberText(upcoming)} امتحانات قادمة`;
+  const exams = state.exams.slice().sort((a, b) => Number(a.done) - Number(b.done) || a.date.localeCompare(b.date) || a.title.localeCompare(b.title, "ar"));
+  elements.examList.innerHTML = exams.length
+    ? exams.map(examCardHTML).join("")
+    : `<div class="exam-empty"><span aria-hidden="true">◷</span><div><strong>لا توجد مواعيد بعد</strong><p>أضف امتحانًا، وسيظهر العدّ التنازلي هنا.</p></div></div>`;
+}
+
+function openExamDialog(exam = null) {
+  editingExamId = exam ? exam.id : null;
+  elements.examDialogTitle.textContent = exam ? "عدّل موعد الامتحان" : "أضف امتحانًا";
+  elements.saveExamLabel.textContent = exam ? "احفظ التعديلات" : "احفظ الموعد";
+  elements.examTitle.value = exam ? exam.title : "";
+  elements.examSubject.value = exam ? exam.subject : "الرياضيات";
+  elements.examDate.value = exam ? exam.date : selectedDate >= localDateISO() ? selectedDate : localDateISO();
+  if (typeof elements.examDialog.showModal === "function") {
+    elements.examDialog.showModal();
+    window.setTimeout(() => elements.examTitle.focus(), 40);
+  }
+}
+
+function closeExamDialog() {
+  if (elements.examDialog.open) elements.examDialog.close();
+}
+
+function resetExamForm() {
+  elements.examForm.reset();
+  editingExamId = null;
+  elements.examDialogTitle.textContent = "أضف امتحانًا";
+  elements.saveExamLabel.textContent = "احفظ الموعد";
+  elements.examSubject.value = "الرياضيات";
+  elements.examDate.value = localDateISO();
+}
+
+function handleExamAction(event) {
+  const button = event.target.closest("button[data-exam-action]");
+  if (!button) return;
+  const exam = state.exams.find((item) => item.id === button.dataset.id);
+  if (!exam) return;
+  if (button.dataset.examAction === "edit") {
+    openExamDialog(exam);
+  } else if (button.dataset.examAction === "toggle") {
+    exam.done = !exam.done;
+    saveState();
+    renderExams();
+    showToast(exam.done ? "تم تسجيل الامتحان كمكتمل." : "أُعيد الامتحان إلى العدّاد.");
+  } else if (button.dataset.examAction === "delete") {
+    state.exams = state.exams.filter((item) => item.id !== exam.id);
+    saveState();
+    renderExams();
+    showToast("تم حذف موعد الامتحان.");
+  }
+}
+
+function exportPlanBackup() {
+  const backup = {
+    format: "darb-plan-backup",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    data: {
+      tasks: state.tasks,
+      exams: state.exams,
+      focusMinutes: state.focusMinutes,
+    },
+  };
+  try {
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `darb-plan-${localDateISO()}.json`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast("تم تنزيل نسخة خطتك والامتحانات.");
+  } catch (error) {
+    console.warn("Could not export the study plan.", error);
+    showToast("تعذّر إنشاء ملف النسخة الاحتياطية.");
+  }
+}
+
+async function importPlanBackup(file) {
+  if (!file) return;
+  if (file.size > 5_000_000) {
+    showToast("حجم النسخة كبير؛ الحد الأقصى ٥ ميغابايت.");
+    elements.restorePlanFile.value = "";
+    return;
+  }
+  try {
+    const backup = JSON.parse(await file.text());
+    if (backup?.format !== "darb-plan-backup" || backup?.version !== 1
+      || !Array.isArray(backup?.data?.tasks)
+      || (backup.data.exams !== undefined && !Array.isArray(backup.data.exams))) {
+      throw new Error("Unsupported backup format");
+    }
+    const tasks = backup.data.tasks.map(normalizeTask).filter(Boolean);
+    const exams = (backup.data.exams || []).map(normalizeExam).filter(Boolean);
+    if (tasks.length > 5000 || exams.length > 1000) throw new Error("Backup contains too many items");
+    const focusMinutes = Math.max(0, Math.floor(Number(backup.data.focusMinutes) || 0));
+    if (!window.confirm("ستُستبدل المهام والامتحانات الحالية بمحتوى هذه النسخة. هل تريد المتابعة؟")) return;
+    state.tasks = tasks;
+    state.exams = exams;
+    state.focusMinutes = focusMinutes;
+    const saved = saveState();
+    renderAll();
+    showToast(saved
+      ? `تمت استعادة ${numberText(tasks.length)} مهام و${numberText(exams.length)} امتحانات.`
+      : "استُعيدت الخطة لهذه الجلسة، لكن تعذّر حفظها على الجهاز.");
+  } catch (error) {
+    console.warn("Could not restore the study plan.", error);
+    showToast("تعذّرت استعادة الملف. اختر نسخة دَرْب بصيغة JSON صحيحة.");
+  } finally {
+    elements.restorePlanFile.value = "";
+  }
+}
+
 function renderAll() {
   initializeDate();
   renderTasks();
@@ -597,6 +814,7 @@ function renderAll() {
   renderSubjects();
   renderWeek();
   renderOverviewPreview();
+  renderExams();
 }
 
 function showToast(message) {
@@ -637,6 +855,7 @@ function activateApp(profile) {
     : "بيانات الدراسة";
   elements.onboarding.hidden = true;
   elements.appShell.hidden = false;
+  initializeLibraryFromProfile(profile);
   setAppView(viewFromLocation(), { updateUrl: false, scroll: false });
   renderAll();
 }
@@ -688,6 +907,31 @@ function attachProfileEvents() {
   elements.mobileProfileEditButton.addEventListener("click", editProfile);
 }
 
+function updateRepeatControls() {
+  const repeatEnabled = elements.taskRepeat.value !== "none" && !elements.taskRepeat.disabled;
+  elements.repeatUntilField.hidden = !repeatEnabled;
+  elements.repeatHint.hidden = !repeatEnabled;
+  elements.repeatUntil.disabled = !repeatEnabled;
+  elements.repeatUntil.required = repeatEnabled;
+  if (!repeatEnabled) return;
+  const startDate = elements.taskDate.value || localDateISO();
+  elements.repeatUntil.min = startDate;
+  if (!elements.repeatUntil.value || elements.repeatUntil.value < startDate) {
+    elements.repeatUntil.value = shiftDate(startDate, 28);
+  }
+}
+
+function buildRecurrenceDates(startDate, endsOn, frequency, maxOccurrences = 90) {
+  const dates = [];
+  let date = startDate;
+  const step = frequency === "daily" ? 1 : 7;
+  while (date <= endsOn && dates.length < maxOccurrences) {
+    dates.push(date);
+    date = shiftDate(date, step);
+  }
+  return dates;
+}
+
 function openTaskDialog(task = null) {
   editingTaskId = task ? task.id : null;
   elements.taskId.value = editingTaskId || "";
@@ -699,6 +943,13 @@ function openTaskDialog(task = null) {
   elements.taskDate.value = task ? task.date : selectedDate;
   elements.taskTime.value = task ? task.time : "17:00";
   elements.taskDuration.value = String(task ? task.duration : 25);
+  elements.taskRepeat.disabled = Boolean(task);
+  elements.taskRepeat.value = "none";
+  elements.repeatUntil.value = "";
+  elements.repeatUntil.disabled = true;
+  elements.repeatUntilField.hidden = true;
+  elements.repeatHint.hidden = true;
+  updateRepeatControls();
   if (typeof elements.taskDialog.showModal === "function") {
     elements.taskDialog.showModal();
     window.setTimeout(() => elements.taskTitle.focus(), 40);
@@ -720,6 +971,13 @@ function resetTaskForm() {
   elements.taskDate.value = selectedDate;
   elements.taskTime.value = "17:00";
   elements.taskDuration.value = "25";
+  elements.taskRepeat.disabled = false;
+  elements.taskRepeat.value = "none";
+  elements.repeatUntil.value = "";
+  elements.repeatUntil.disabled = true;
+  elements.repeatUntil.required = false;
+  elements.repeatUntilField.hidden = true;
+  elements.repeatHint.hidden = true;
 }
 
 function setFilter(filter) {
@@ -894,6 +1152,228 @@ function attachNavigation() {
   window.addEventListener("hashchange", syncAppViewFromLocation);
 }
 
+function getLibraryStageLabel(country, stageValue) {
+  return (EDUCATION_SYSTEMS[country] || EDUCATION_SYSTEMS.other).stages
+    .find((stage) => stage.value === stageValue)?.label || "";
+}
+
+function populateLibraryFilters({ country, stage = "", year = "", subject = "" } = {}) {
+  const selectedCountry = country || elements.libraryCountry.value || activeProfile?.country || "dz";
+  const system = EDUCATION_SYSTEMS[selectedCountry] || EDUCATION_SYSTEMS.other;
+  elements.libraryCountry.value = selectedCountry;
+  elements.libraryStage.replaceChildren(createOption("", "اختر المرحلة"));
+  system.stages.forEach((item) => elements.libraryStage.append(createOption(item.value, item.label)));
+  const validStage = system.stages.some((item) => item.value === stage) ? stage : "";
+  elements.libraryStage.value = validStage;
+
+  const stageInfo = system.stages.find((item) => item.value === validStage);
+  elements.libraryYear.replaceChildren(createOption("", "اختر السنة"));
+  if (stageInfo) stageInfo.years.forEach((item) => elements.libraryYear.append(createOption(item.value, item.label)));
+  elements.libraryYear.disabled = !stageInfo;
+  const validYear = stageInfo?.years.some((item) => item.value === String(year)) ? String(year) : "";
+  elements.libraryYear.value = validYear;
+
+  const branches = selectedCountry === "dz" && validStage === "secondary"
+    ? (window.DARB_CURRICULUM.secondaryBranches[validYear] || [])
+    : [];
+  elements.libraryBranchField.hidden = branches.length === 0;
+  elements.libraryBranch.replaceChildren(createOption("", branches.length ? "كل الجذوع والشعب" : "غير متاح"));
+  branches.forEach((item) => elements.libraryBranch.append(createOption(item.value, item.label)));
+  if (branches.some((item) => item.value === elements.libraryBranch.dataset.selected)) {
+    elements.libraryBranch.value = elements.libraryBranch.dataset.selected;
+  } else {
+    elements.libraryBranch.value = "";
+  }
+
+  const hasCountryContent = selectedCountry === "dz";
+  const subjects = hasCountryContent && validStage && validYear
+    ? (window.DARB_CURRICULUM.stageSubjects[validStage] || [])
+      .filter((item) => !item.fromYear || Number(validYear) >= item.fromYear)
+    : [];
+  elements.librarySubject.replaceChildren(createOption("", subjects.length ? "اختر المادة" : hasCountryContent ? "لا توجد مواد لهذا المستوى بعد" : "المواد قيد الإضافة لهذا البلد"));
+  subjects.forEach((item) => elements.librarySubject.append(createOption(item.value, item.label)));
+  elements.librarySubject.disabled = subjects.length === 0;
+  elements.librarySubject.value = subjects.some((item) => item.value === subject) ? subject : "";
+  renderLibrary();
+}
+
+function selectedLibraryProfile() {
+  const country = elements.libraryCountry.value;
+  const system = EDUCATION_SYSTEMS[country] || EDUCATION_SYSTEMS.other;
+  const stage = system.stages.find((item) => item.value === elements.libraryStage.value);
+  const year = stage?.years.find((item) => item.value === elements.libraryYear.value);
+  return {
+    country,
+    countryName: system.name,
+    stage: stage?.value || "",
+    stageLabel: stage?.label || "",
+    year: year?.value || "",
+    yearLabel: year?.label || "",
+    branch: elements.libraryBranch.value,
+    subject: elements.librarySubject.value,
+  };
+}
+
+function lessonMatchesQuery(lesson, query) {
+  if (!query) return true;
+  const content = [
+    lesson.title,
+    lesson.summary,
+    ...(lesson.sections || []).flatMap((item) => [item.heading, item.text]),
+    ...(lesson.examples || []).flatMap((item) => [item.expression, ...(item.steps || [])]),
+    ...(lesson.exercises || []).map((item) => item.question),
+  ].join(" ").toLocaleLowerCase("ar");
+  return content.includes(query);
+}
+
+function lessonCardHTML(lesson) {
+  const title = escapeHTML(lesson.title);
+  const sourceTitle = escapeHTML(lesson.source?.title || "المصدر التعليمي");
+  const sourceProvider = escapeHTML(lesson.source?.provider || "مصدر مفتوح");
+  const sourceUrl = escapeHTML(lesson.source?.url || "#");
+  const sections = (lesson.sections || []).map((section) => `
+    <section class="lesson-reading-section">
+      <h4>${escapeHTML(section.heading)}</h4>
+      <p>${escapeHTML(section.text)}</p>
+    </section>`).join("");
+  const examples = (lesson.examples || []).map((example, index) => `
+    <article class="lesson-example">
+      <span class="lesson-part-label">مثال ${numberText(index + 1)}</span>
+      <strong class="lesson-expression">${escapeHTML(example.expression)}</strong>
+      <ol>${(example.steps || []).map((step) => `<li>${escapeHTML(step)}</li>`).join("")}</ol>
+    </article>`).join("");
+  const exercises = (lesson.exercises || []).map((exercise, index) => `
+    <article class="lesson-exercise">
+      <p><strong>${numberText(index + 1)}.</strong> ${escapeHTML(exercise.question)}</p>
+      <details class="exercise-answer">
+        <summary>اعرض الحل خطوة بخطوة</summary>
+        <ol>${(exercise.answer || []).map((step) => `<li>${escapeHTML(step)}</li>`).join("")}</ol>
+      </details>
+    </article>`).join("");
+  return `
+    <details class="lesson-card">
+      <summary class="lesson-card-summary">
+        <span class="lesson-card-icon" aria-hidden="true">✦</span>
+        <span class="lesson-card-copy">
+          <span class="lesson-card-title">${title}</span>
+          <span class="lesson-card-meta">${escapeHTML(lesson.kind || "درس")} · ${numberText(lesson.minutes || 10)} دقيقة · ${numberText((lesson.exercises || []).length)} تمارين</span>
+          <span class="lesson-card-description">${escapeHTML(lesson.summary || "")}</span>
+        </span>
+        <span class="lesson-open-label">افتح الدرس <span aria-hidden="true">⌄</span></span>
+      </summary>
+      <div class="lesson-card-content">
+        ${sections ? `<div class="lesson-reading">${sections}</div>` : ""}
+        ${examples ? `<section class="lesson-worked-examples"><h3>أمثلة محلولة</h3>${examples}</section>` : ""}
+        ${exercises ? `<section class="lesson-exercises"><h3>جرّب بنفسك</h3>${exercises}</section>` : ""}
+        ${lesson.safetyNote ? `<p class="lesson-safety-note">${escapeHTML(lesson.safetyNote)}</p>` : ""}
+        <footer class="lesson-citation">
+          <span><strong>مرجع المنهاج:</strong> ${sourceProvider} · ${sourceTitle}</span>
+          <a href="${sourceUrl}" target="_blank" rel="noopener noreferrer">افتح المصدر الرسمي ↗</a>
+          <small>${escapeHTML(lesson.source?.editionNote || "تاريخ إصدار الوثيقة غير ظاهر؛ يُرجى مطابقة الدرس مع الكتاب المدرسي الحالي.")}</small>
+        </footer>
+      </div>
+    </details>`;
+}
+
+function sourceCardHTML(source) {
+  return `
+    <article class="source-card">
+      <span class="source-type">${escapeHTML(source.type || "مصدر")}</span>
+      <h3>${escapeHTML(source.title)}</h3>
+      <p>${escapeHTML(source.description)}</p>
+      <div class="source-meta"><span>${escapeHTML(source.provider)}</span><span>${escapeHTML(source.editionDate || "التاريخ غير ظاهر")}</span></div>
+      <small class="source-verification">${escapeHTML(source.verificationNote || "آخر تحقق من الفهرس: ٢٧ نوفمبر ٢٠٢٦")}</small>
+      <a class="source-link" href="${escapeHTML(source.url)}" target="_blank" rel="noopener noreferrer">زيارة المصدر <span aria-hidden="true">↗</span></a>
+    </article>`;
+}
+
+function renderLibrary() {
+  const filters = selectedLibraryProfile();
+  const sources = window.DARB_CURRICULUM?.sources || [];
+  const lessons = window.DARB_CURRICULUM?.lessons || [];
+  const stageSources = filters.country === "dz"
+    ? sources.filter((source) => !source.stages || source.stages.includes(filters.stage))
+    : [];
+  elements.libraryProfileBadge.textContent = filters.stage && filters.year
+    ? `${filters.countryName} · ${filters.yearLabel}`
+    : filters.countryName;
+  elements.librarySources.innerHTML = stageSources.map(sourceCardHTML).join("") || `
+    <div class="library-empty library-source-empty">
+      <span class="library-empty-icon" aria-hidden="true">↗</span>
+      <strong>${filters.country === "dz" ? "اختر مرحلة لعرض مراجعها" : "المراجع المحلية قيد الإضافة"}</strong>
+      <p>${filters.country === "dz" ? "ستظهر هنا مصادر المنهاج والكتب لهذه المرحلة." : "لم نضف بعد مصادر رسمية لهذا البلد. اختر الجزائر لعرض أول دفعة من المكتبة."}</p>
+    </div>`;
+
+  const query = elements.librarySearch.value.trim().toLocaleLowerCase("ar");
+  const matching = lessons.filter((lesson) => lesson.country === filters.country
+    && lesson.stage === filters.stage
+    && lesson.year === filters.year
+    && (!lesson.branch || !filters.branch || lesson.branch === filters.branch)
+    && lesson.subject === filters.subject
+    && lessonMatchesQuery(lesson, query));
+  elements.libraryLessonCount.textContent = matching.length === 1 ? "درس واحد" : `${numberText(matching.length)} دروس`;
+  elements.libraryLessonList.innerHTML = matching.length
+    ? matching.map(lessonCardHTML).join("")
+    : `<div class="library-empty">
+        <span class="library-empty-icon" aria-hidden="true">✎</span>
+        <strong>${filters.country !== "dz" ? "هذه المكتبة تبدأ بالجزائر" : !filters.stage || !filters.year ? "اختر المرحلة والسنة" : !filters.subject ? "اختر المادة لعرض الدروس" : query ? "لا توجد نتائج مطابقة" : "هذه الدفعة قيد الإعداد"}</strong>
+        <p>${filters.country !== "dz"
+          ? "يمكنك اختيار البلد والمرحلة والسنة، لكننا لن نعرض محتوىً غير موثّق. نضيف بلدانًا أخرى بعد التحقق من مناهجها ومصادرها."
+          : !filters.stage || !filters.year
+            ? "حدّد مرحلتك وسنتك الدراسية لعرض المواد والدروس المتاحة."
+            : !filters.subject
+              ? "اختر مادة من القائمة لعرض الدروس والتمارين والحلول التي أُعدّت لها."
+              : query
+                ? "جرّب عبارة أخرى، أو امسح مربع البحث لعرض الدروس المتاحة."
+                : "المكتبة تُبنى على دفعات. سنضيف محتوى كل سنة ومادة بعد مراجعة المصدر وإصداره؛ المحتوى الظاهر الآن ليس ادعاءً بتغطية المنهج كاملًا."}</p>
+      </div>`;
+
+  if (filters.country !== "dz") {
+    elements.libraryNotice.textContent = `تغطية ${filters.countryName}: قيد البناء. اختيارات المراحل والسنوات موجودة، لكن لم تُضف دروس أو مصادر لهذا البلد بعد.`;
+  } else if (filters.stage === "primary" && filters.year) {
+    elements.libraryNotice.textContent = "ترتيبات 2026–2027: أعلنَت الوزارة تدريس الإنجليزية ابتداءً من الثالثة ابتدائي والفرنسية من الرابعة. بقية قائمة المواد هنا فهرس استكشافي وليست جدولًا رسميًا مكتملًا لكل سنة؛ طابقها مع برنامج صفّك.";
+  } else if (filters.stage === "secondary" && filters.year) {
+    elements.libraryNotice.textContent = "أعلنت الوزارة ترتيبات جديدة للثانوي في 2026–2027 وإعادة برمجة مواد؛ اختيار الشعبة والمواد هنا استكشافي، وليس جدولًا رسميًا نهائيًا. نعرض تواريخ المصادر ونضيف المحتوى بعد مطابقته مع النسخة النافذة.";
+  } else if (filters.stage === "middle" && filters.year) {
+    elements.libraryNotice.textContent = "المصادر الرسمية الظاهرة في الفهرس ليست كلها حديثة؛ يظهر بعض برامج المتوسط بعناوين 2013 والوثائق المرافقة بين 2016 و2017. محتوى الدرس أدناه من إعداد دَرْب، ويرتبط بمرجع المنهاج مع بيان تاريخ الإصدار المتاح؛ طابقه مع كتابك المدرسي.";
+  } else if (filters.stage && filters.year) {
+    elements.libraryNotice.textContent = "لم تُضف بعد مصادر موثقة لهذه المرحلة في مكتبة دَرْب؛ لن نعرض محتوىً من بلد أو مستوى مختلف على أنه مناسب لك.";
+  } else {
+    elements.libraryNotice.textContent = "ابدأ بالجزائر. نعرض تواريخ الإصدارات المتاحة وملاحظات التحقق بدل وصف ملف قديم بأنه المنهاج الحالي.";
+  }
+}
+
+function initializeLibraryFromProfile(profile) {
+  elements.librarySearch.value = "";
+  elements.libraryBranch.dataset.selected = "";
+  populateLibraryFilters({
+    country: profile?.country || "dz",
+    stage: profile?.stage || "",
+    year: profile?.year || "",
+  });
+}
+
+function attachLibraryEvents() {
+  elements.libraryCountry.addEventListener("change", () => {
+    elements.libraryBranch.dataset.selected = "";
+    populateLibraryFilters({ country: elements.libraryCountry.value });
+  });
+  elements.libraryStage.addEventListener("change", () => {
+    elements.libraryBranch.dataset.selected = "";
+    populateLibraryFilters({ country: elements.libraryCountry.value, stage: elements.libraryStage.value });
+  });
+  elements.libraryYear.addEventListener("change", () => {
+    elements.libraryBranch.dataset.selected = "";
+    populateLibraryFilters({ country: elements.libraryCountry.value, stage: elements.libraryStage.value, year: elements.libraryYear.value });
+  });
+  elements.libraryBranch.addEventListener("change", () => {
+    elements.libraryBranch.dataset.selected = elements.libraryBranch.value;
+    renderLibrary();
+  });
+  elements.librarySubject.addEventListener("change", renderLibrary);
+  elements.librarySearch.addEventListener("input", renderLibrary);
+}
+
 function attachEvents() {
   document.getElementById("openTaskDialog").addEventListener("click", () => openTaskDialog());
   document.getElementById("panelAddTask").addEventListener("click", () => openTaskDialog());
@@ -904,6 +1384,43 @@ function attachEvents() {
   document.getElementById("nextDay").addEventListener("click", () => setSelectedDate(shiftDate(selectedDate, 1)));
   document.getElementById("goToToday").addEventListener("click", () => setSelectedDate(localDateISO()));
   elements.selectedDate.addEventListener("change", () => setSelectedDate(elements.selectedDate.value));
+  elements.taskRepeat.addEventListener("change", updateRepeatControls);
+  elements.taskDate.addEventListener("change", updateRepeatControls);
+  elements.repeatUntil.addEventListener("change", () => {
+    if (elements.repeatUntil.value < elements.taskDate.value) elements.repeatUntil.value = elements.taskDate.value;
+  });
+
+  document.getElementById("exportPlan").addEventListener("click", exportPlanBackup);
+  elements.restorePlanFile.addEventListener("change", () => {
+    const [file] = elements.restorePlanFile.files || [];
+    importPlanBackup(file);
+  });
+  document.getElementById("addExamButton").addEventListener("click", () => openExamDialog());
+  document.getElementById("closeExamDialog").addEventListener("click", closeExamDialog);
+  document.getElementById("cancelExam").addEventListener("click", closeExamDialog);
+  elements.examDialog.addEventListener("click", (event) => {
+    if (event.target === elements.examDialog) closeExamDialog();
+  });
+  elements.examDialog.addEventListener("close", resetExamForm);
+  elements.examForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const title = elements.examTitle.value.trim();
+    const date = elements.examDate.value;
+    if (!title || !date) return;
+    const examDetails = { title, subject: elements.examSubject.value, date };
+    if (editingExamId) {
+      const exam = state.exams.find((item) => item.id === editingExamId);
+      if (exam) Object.assign(exam, examDetails);
+      showToast("تم تحديث موعد الامتحان.");
+    } else {
+      state.exams.push({ id: makeId(), ...examDetails, done: false });
+      showToast("أُضيف موعد الامتحان إلى العدّاد.");
+    }
+    saveState();
+    renderExams();
+    closeExamDialog();
+  });
+  elements.examList.addEventListener("click", handleExamAction);
 
   elements.taskDialog.addEventListener("click", (event) => {
     if (event.target === elements.taskDialog) closeTaskDialog();
@@ -926,11 +1443,35 @@ function attachEvents() {
     };
     if (editingTaskId) {
       const task = state.tasks.find((item) => item.id === editingTaskId);
-      if (task) Object.assign(task, details);
-      showToast("تم تحديث المهمة.");
+      if (task) Object.assign(task, details, { recurrence: null });
+      showToast("تم تحديث هذا الموعد فقط.");
     } else {
-      state.tasks.push({ id: makeId(), ...details, done: false });
-      showToast("أُضيفت المهمة إلى خطتك.");
+      const frequency = elements.taskRepeat.value;
+      if (frequency === "none") {
+        state.tasks.push({ id: makeId(), ...details, done: false, recurrence: null });
+        showToast("أُضيفت المهمة إلى خطتك.");
+      } else {
+        const endsOn = elements.repeatUntil.value;
+        if (!endsOn || endsOn < details.date) {
+          elements.repeatUntil.reportValidity();
+          return;
+        }
+        const dates = buildRecurrenceDates(details.date, endsOn, frequency);
+        const seriesId = makeId();
+        dates.forEach((date) => {
+          state.tasks.push({
+            id: makeId(),
+            ...details,
+            date,
+            done: false,
+            recurrence: { seriesId, frequency, endsOn },
+          });
+        });
+        const capped = dates.length === 90 && dates.at(-1) < endsOn;
+        showToast(capped
+          ? `أُضيفت ${numberText(dates.length)} مواعيد؛ حد السلسلة ٩٠ موعدًا.`
+          : `أُضيف ${numberText(dates.length)} مواعيد متكررة إلى خطتك.`);
+      }
     }
     selectedDate = details.date;
     saveState();
@@ -953,6 +1494,7 @@ function attachEvents() {
     setAppView("focus");
     if (!timerRunning) startTimer();
   });
+  attachLibraryEvents();
   attachNavigation();
 }
 

@@ -546,6 +546,114 @@ svg { display: block; }
 
 @keyframes rise-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
 
+/* Curriculum library: local lesson content, expandable worked examples, and traceable references. */
+.library-filter-panel { margin-bottom: 13px; padding: 19px 20px; }
+.library-filters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.library-field { display: flex; min-width: 0; flex-direction: column; gap: 7px; }
+.library-field > span, .library-search-field > span { color: #536158; font-size: 12px; font-weight: 750; }
+.library-field select, .library-search-field input {
+  width: 100%; min-width: 0; min-height: 44px; padding: 0 12px; color: #36443a;
+  background: rgba(255,255,255,.8); border: 1px solid rgba(65,83,69,.14); border-radius: 11px;
+  font-size: 13px; transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+}
+.library-field select:focus, .library-search-field input:focus { background: #fff; border-color: rgba(91,133,93,.42); box-shadow: 0 0 0 4px rgba(107,151,107,.1); outline: 0; }
+.library-field select:disabled { color: #7d8980; background: #f2f4f1; }
+.library-search-field { display: flex; max-width: 500px; flex-direction: column; gap: 7px; margin-top: 14px; }
+.library-search-field input { min-height: 43px; }
+.library-notice { margin: 0 0 14px; padding: 11px 14px; color: #526b55; background: rgba(232,241,228,.82); border: 1px solid rgba(255,255,255,.9); border-radius: 12px; font-size: 12px; line-height: 1.8; }
+.library-layout { display: grid; grid-template-columns: minmax(0, 1.618fr) minmax(250px, .85fr); align-items: start; gap: 16px; }
+.library-lessons-panel, .library-sources-panel { min-height: 250px; padding: 20px; }
+.library-panel-heading { margin-bottom: 15px; }
+.library-panel-heading h2 { display: block; font-size: 18px; }
+.library-count { flex: 0 0 auto; padding: 7px 10px; color: #536f56; background: #edf4e9; border-radius: 999px; font-size: 11px; font-weight: 750; }
+.sources-mark { display: grid; width: 32px; height: 32px; place-items: center; color: #557958; background: #edf4e9; border-radius: 10px; font-size: 18px; }
+.library-lesson-list, .library-source-list { display: grid; gap: 11px; }
+.library-empty { display: flex; min-height: 190px; flex-direction: column; align-items: center; justify-content: center; padding: 22px 18px; text-align: center; background: rgba(248,250,247,.72); border: 1px dashed rgba(86,116,88,.21); border-radius: 14px; }
+.library-empty-icon { display: grid; width: 43px; height: 43px; margin-bottom: 12px; place-items: center; color: #5b805d; background: #edf4e9; border-radius: 14px; font-size: 20px; }
+.library-empty strong { color: #435248; font-size: 14px; }
+.library-empty p { max-width: 520px; margin: 7px 0 0; color: #66746a; font-size: 12px; line-height: 1.8; }
+.library-source-empty { min-height: 160px; }
+.lesson-card { overflow: hidden; background: rgba(255,255,255,.68); border: 1px solid rgba(80,104,82,.11); border-radius: 14px; transition: border-color .16s ease, box-shadow .16s ease; }
+.lesson-card[open] { border-color: rgba(91,132,94,.26); box-shadow: 0 7px 18px rgba(46,64,49,.055); }
+.lesson-card-summary { display: grid; grid-template-columns: 40px minmax(0,1fr) auto; align-items: center; gap: 12px; padding: 15px; cursor: pointer; list-style: none; }
+.lesson-card-summary::-webkit-details-marker { display: none; }
+.lesson-card-icon { display: grid; width: 39px; height: 39px; place-items: center; color: #577d59; background: #edf4e9; border: 1px solid rgba(255,255,255,.95); border-radius: 12px; font-size: 18px; }
+.lesson-card-copy { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+.lesson-card-title { color: #324137; font-size: 15px; font-weight: 800; line-height: 1.5; }
+.lesson-card-meta { color: #58765b; font-size: 11px; font-weight: 700; }
+.lesson-card-description { color: #647269; font-size: 12px; line-height: 1.65; }
+.lesson-open-label { display: inline-flex; align-items: center; gap: 5px; color: #5a795c; font-size: 11px; font-weight: 750; white-space: nowrap; }
+.lesson-open-label span { font-size: 18px; transition: transform .18s ease; }
+.lesson-card[open] .lesson-open-label span { transform: rotate(180deg); }
+.lesson-card-content { padding: 0 17px 16px; animation: rise-in .2s ease both; }
+.lesson-reading { display: grid; gap: 10px; padding-top: 3px; }
+.lesson-reading-section { padding: 12px 13px; background: rgba(245,248,243,.88); border-radius: 11px; }
+.lesson-reading-section h4 { margin: 0 0 5px; color: #43584a; font-size: 13px; }
+.lesson-reading-section p { margin: 0; color: #3f4d43; font-size: 13px; line-height: 1.9; }
+.lesson-worked-examples, .lesson-exercises { margin-top: 16px; }
+.lesson-worked-examples > h3, .lesson-exercises > h3 { margin: 0 0 9px; color: #334439; font-size: 15px; }
+.lesson-example { margin-top: 8px; padding: 13px; background: #f2f6ef; border: 1px solid rgba(82,116,83,.09); border-radius: 11px; }
+.lesson-part-label { display: block; margin-bottom: 5px; color: #56765a; font-size: 10px; font-weight: 800; }
+.lesson-expression { display: block; color: #2e4034; font-size: 15px; line-height: 1.8; }
+.lesson-example ol, .exercise-answer ol { display: grid; gap: 5px; margin: 8px 0 0; padding-inline-start: 23px; color: #435148; font-size: 12px; line-height: 1.75; }
+.lesson-exercise { padding: 11px 0; border-top: 1px solid rgba(64,82,68,.09); }
+.lesson-exercise > p { margin: 0 0 8px; color: #39483e; font-size: 13px; line-height: 1.75; }
+.lesson-exercise > p strong { color: #547657; }
+.exercise-answer { width: fit-content; max-width: 100%; padding: 7px 10px; color: #547257; background: #eff5ec; border-radius: 9px; font-size: 11px; }
+.exercise-answer summary { cursor: pointer; font-weight: 750; }
+.exercise-answer ol { margin-top: 7px; }
+.lesson-safety-note { margin: 13px 0 0; padding: 10px 12px; color: #765637; background: #fbf3e8; border-radius: 10px; font-size: 12px; line-height: 1.75; }
+.lesson-citation { display: grid; gap: 6px; margin-top: 15px; padding-top: 12px; border-top: 1px solid rgba(64,82,68,.1); }
+.lesson-citation > span { color: #56645a; font-size: 11px; line-height: 1.7; }
+.lesson-citation > a, .source-link { width: fit-content; color: #4c7551; font-size: 11px; font-weight: 800; }
+.lesson-citation > small { color: #66746a; font-size: 10px; line-height: 1.7; }
+.source-card { padding: 14px; background: rgba(255,255,255,.65); border: 1px solid rgba(80,104,82,.1); border-radius: 13px; }
+.source-type { display: inline-flex; max-width: 100%; padding: 4px 7px; color: #557858; background: #edf4e9; border-radius: 999px; font-size: 9px; font-weight: 800; }
+.source-card h3 { margin: 8px 0 5px; color: #38473d; font-size: 13px; }
+.source-card p { margin: 0; color: #5e6c62; font-size: 11px; line-height: 1.7; }
+.source-meta { display: grid; gap: 3px; margin-top: 9px; color: #5c6c60; font-size: 10px; line-height: 1.6; }
+.source-verification { display: block; margin-top: 7px; color: #66746a; font-size: 10px; line-height: 1.65; }
+.source-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 9px; font-size: 11px; }
+.source-link:hover, .lesson-citation > a:hover { color: #315a38; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Recurring study items, exam countdown, and portable local backups. */
+.planner-actions { display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 7px; }
+.tool-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 43px; padding: 0 11px; color: #536a56; background: rgba(255,255,255,.68); border: 1px solid rgba(71,94,74,.1); border-radius: 11px; font-size: 11px; font-weight: 750; cursor: pointer; transition: background .16s ease, transform .16s ease, box-shadow .16s ease; }
+.tool-button:hover { color: #3f6745; background: #fff; box-shadow: 0 5px 13px rgba(46,64,49,.07); transform: translateY(-1px); }
+.tool-button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.restore-button { margin: 0; }
+.recurring-row { margin-bottom: 0; }
+.repeat-hint { margin: -4px 0 14px; padding: 9px 11px; color: #5d735f; background: #f1f6ee; border-radius: 9px; font-size: 10px; line-height: 1.7; }
+.recurrence-chip { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; color: #577958; background: #edf4e9; border-radius: 999px; font-size: 9px; font-weight: 750; }
+.exams-panel { margin-top: 17px; padding: 20px 22px; }
+.exams-heading { margin-bottom: 14px; }
+.exams-heading h2 { margin: 0; color: #2d3b32; font-size: 18px; }
+.exam-heading-actions { display: flex; align-items: center; gap: 9px; }
+.exam-count { padding: 7px 10px; color: #526e54; background: #edf4e9; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.add-exam-button { min-height: 37px; padding-inline: 11px; font-size: 11px; }
+.exam-list { display: grid; gap: 7px; }
+.exam-card { display: grid; grid-template-columns: 24px minmax(0,1fr) auto auto; align-items: center; gap: 11px; min-height: 63px; padding: 9px 11px; background: rgba(248,250,247,.76); border: 1px solid rgba(72,94,74,.08); border-radius: 12px; animation: rise-in .22s ease both; }
+.exam-card.is-overdue { background: #fbf2ef; border-color: rgba(165,93,80,.13); }
+.exam-card.is-today { background: #f7f3e8; border-color: rgba(155,125,66,.14); }
+.exam-card.is-done { opacity: .72; }
+.exam-complete { display: grid; width: 23px; height: 23px; place-items: center; color: #648167; background: #fff; border: 1px solid #c7d3c7; border-radius: 7px; font-size: 15px; line-height: 1; }
+.exam-card.is-done .exam-complete { color: #fff; background: #789979; border-color: #789979; font-size: 13px; }
+.exam-card-copy { display: grid; min-width: 0; gap: 4px; }
+.exam-card-copy strong { overflow: hidden; color: #3b493f; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.exam-card-copy span { color: #637167; font-size: 11px; }
+.exam-card.is-done .exam-card-copy strong { text-decoration: line-through; text-decoration-color: #aab4aa; }
+.exam-countdown { padding: 6px 9px; color: #536f56; background: #edf4e9; border-radius: 9px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.exam-countdown.is-overdue { color: #935c51; background: #f8e9e5; }
+.exam-countdown.is-today { color: #846d37; background: #f7efd8; }
+.exam-actions { display: flex; gap: 4px; }
+.exam-actions button { display: grid; width: 29px; height: 29px; place-items: center; color: #728076; background: #fff; border: 1px solid rgba(71,94,74,.1); border-radius: 8px; font-size: 17px; }
+.exam-actions button:hover { color: #527956; background: #eff5ec; }
+.exam-actions button:last-child:hover { color: #a95d55; background: #fbefec; }
+.exam-empty { display: flex; align-items: center; gap: 12px; min-height: 70px; padding: 12px 14px; color: #627167; background: rgba(248,250,247,.72); border: 1px dashed rgba(86,116,88,.2); border-radius: 12px; }
+.exam-empty > span { display: grid; width: 39px; height: 39px; place-items: center; color: #5a7c5c; background: #edf4e9; border-radius: 12px; font-size: 21px; }
+.exam-empty strong { color: #3e4e43; font-size: 12px; }
+.exam-empty p { margin: 4px 0 0; color: #66746a; font-size: 11px; }
+
 @media (min-width: 1500px) {
   .main-content { padding-inline: 56px; }
 }
@@ -623,7 +731,7 @@ svg { display: block; }
     backdrop-filter: blur(24px) saturate(155%);
   }
   .brand, .sidebar-caption, .sidebar-spacer, .sidebar-note, .sidebar-user { display: none; }
-  .sidebar-nav { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; width: 100%; overflow: visible; }
+  .sidebar-nav { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 4px; width: 100%; overflow: visible; }
   .nav-link {
     position: relative;
     display: flex;
@@ -806,6 +914,69 @@ svg { display: block; }
   .date-navigation-controls { gap: 4px; }
   .day-arrow { width: 37px; }
   .week-legend { font-size: 9px; }
+}
+@media (max-width: 1120px) {
+  .library-filters { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .library-layout { grid-template-columns: minmax(0,1.25fr) minmax(235px,.9fr); gap: 12px; }
+  .library-lessons-panel, .library-sources-panel { padding: 17px; }
+  .exam-card { gap: 8px; }
+}
+@media (max-width: 760px) {
+  .library-filters { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+  .library-layout { grid-template-columns: 1fr; }
+  .library-search-field { max-width: none; }
+  .library-source-list { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .planner-actions { gap: 6px; }
+  .tool-button { min-height: 40px; padding-inline: 9px; font-size: 10px; }
+}
+@media (max-width: 560px) {
+  .sidebar-nav { grid-template-columns: repeat(5, minmax(0,1fr)); gap: 2px; }
+  .nav-link { gap: 3px; padding-inline: 1px; font-size: 9px; }
+  .nav-link svg { width: 20px; height: 20px; }
+  .tasks-view .view-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .planner-actions { width: 100%; }
+  .tool-button { flex: 1; min-width: 0; min-height: 42px; gap: 5px; padding-inline: 6px; font-size: 10px; }
+  .planner-actions .page-add { margin-inline-start: auto; }
+  .tasks-view-grid .week-panel { position: static; }
+  .exams-panel { padding: 16px 13px; }
+  .exams-heading { align-items: flex-start; gap: 9px; }
+  .exams-heading h2 { font-size: 16px; }
+  .exam-heading-actions { justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
+  .exam-count { padding: 6px 8px; font-size: 10px; }
+  .add-exam-button { min-height: 34px; padding-inline: 8px; font-size: 10px; }
+  .exam-card { grid-template-columns: 24px minmax(0,1fr) auto; gap: 6px; padding: 9px; }
+  .exam-complete { grid-column: 1; grid-row: 1; }
+  .exam-card-copy { grid-column: 2; grid-row: 1; }
+  .exam-card-copy strong { font-size: 12px; }
+  .exam-card-copy span { font-size: 10px; }
+  .exam-countdown { grid-column: 3; grid-row: 1; padding: 5px 7px; font-size: 9px; }
+  .exam-actions { grid-column: 2 / 4; grid-row: 2; }
+  .exam-actions button { width: 32px; height: 30px; }
+  .library-filter-panel { padding: 14px 12px; }
+  .library-field > span, .library-search-field > span { font-size: 12px; }
+  .library-field select, .library-search-field input { min-height: 45px; font-size: 15px; }
+  .library-notice { padding: 10px 11px; font-size: 11px; }
+  .library-lessons-panel, .library-sources-panel { padding: 15px 12px; }
+  .library-source-list { grid-template-columns: 1fr; }
+  .lesson-card-summary { grid-template-columns: 36px minmax(0,1fr); gap: 9px; padding: 12px; }
+  .lesson-card-icon { width: 36px; height: 36px; }
+  .lesson-card-title { font-size: 14px; }
+  .lesson-card-meta { font-size: 10px; }
+  .lesson-card-description { font-size: 11px; }
+  .lesson-open-label { grid-column: 2; justify-self: start; font-size: 10px; }
+  .lesson-card-content { padding-inline: 12px; }
+  .lesson-reading-section p, .lesson-example ol, .exercise-answer ol { font-size: 12px; }
+  .lesson-expression { font-size: 14px; }
+  .source-card { padding: 13px; }
+}
+@media (max-width: 440px) {
+  .sidebar-nav { gap: 1px; }
+  .nav-link { font-size: 8.5px; }
+  .tool-button { font-size: 9px; }
+  .planner-actions { gap: 5px; }
+  .library-filters { gap: 8px; }
+  .exam-card { grid-template-columns: 22px minmax(0,1fr) auto; }
+  .exam-countdown { max-width: 104px; overflow: hidden; text-overflow: ellipsis; }
 }
 @media (prefers-color-scheme: dark) {
   :root, html, body { color-scheme: only light !important; }

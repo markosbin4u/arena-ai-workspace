@@ -28,7 +28,7 @@ jobs:
       - name: Prepare the static site
         run: |
           mkdir -p _site
-          cp index.html styles.css app.js _site/
+          cp index.html styles.css app.js curriculum-data.js _site/
           cp -R assets _site/assets
 
       - name: Upload the site artifact

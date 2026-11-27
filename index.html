@@ -8,8 +8,9 @@
     <meta name="description" content="دَرْب — مساحة بسيطة لتنظيم الدراسة والمهام وجلسات التركيز." />
     <title>دَرْب — خطّط لمذاكرتك بهدوء</title>
     <link rel="icon" type="image/svg+xml" href="assets/darb-logo.svg" />
-    <link rel="stylesheet" href="styles.css?v=pages-logo-2" />
-    <script src="app.js?v=pages-logo-2" defer></script>
+    <link rel="stylesheet" href="styles.css?v=library-2" />
+    <script src="curriculum-data.js?v=library-2" defer></script>
+    <script src="app.js?v=library-2" defer></script>
   </head>
   <body>
     <section class="onboarding" id="onboarding" aria-labelledby="profileTitle">
@@ -90,6 +91,10 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.5h12M8.5 12h12M8.5 17.5h12"/><path d="m3 6.5 1.2 1.2L6.5 5M3 12l1.2 1.2L6.5 10.5M3 17.5l1.2 1.2 2.3-2.7"/></svg>
             <span>مهامي</span>
             <span class="nav-count" id="navTaskCount">0</span>
+          </a>
+          <a class="nav-link" href="#lessons" data-nav="lessons">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 10h6M12 3v13"/></svg>
+            <span>الدروس</span>
           </a>
           <a class="nav-link" href="#subjects" data-nav="subjects">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 10h6"/></svg>
@@ -221,9 +226,20 @@
               <h1 id="tasksPageTitle">مخطط المهام</h1>
               <p class="view-description">اختر يومًا، أضف مهامك، وتابع تقدّم الأسبوع.</p>
             </div>
-            <button class="quick-add page-add" id="panelAddTask" type="button">
-              <span class="plus-icon" aria-hidden="true">+</span><span>مهمة جديدة</span>
-            </button>
+            <div class="planner-actions">
+              <button class="tool-button" id="exportPlan" type="button" aria-label="تنزيل نسخة احتياطية للخطة" title="تنزيل نسخة احتياطية">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>
+                <span>نسخ احتياطي</span>
+              </button>
+              <label class="tool-button restore-button" for="restorePlanFile" aria-label="استعادة نسخة احتياطية" title="استعادة نسخة احتياطية">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4.5 9A8 8 0 1 1 4 13"/><path d="M12 8v8m-3-3 3 3 3-3"/></svg>
+                <span>استعادة</span>
+                <input id="restorePlanFile" type="file" accept=".json,application/json" hidden />
+              </label>
+              <button class="quick-add page-add" id="panelAddTask" type="button">
+                <span class="plus-icon" aria-hidden="true">+</span><span>مهمة جديدة</span>
+              </button>
+            </div>
           </div>
           <div class="tasks-view-grid">
             <section class="panel tasks-panel" aria-labelledby="tasksTitle">
@@ -271,6 +287,92 @@
               <div class="week-chart" id="weekChart" aria-label="المهام المكتملة خلال أيام الأسبوع"></div>
               <div class="week-footer"><span class="week-legend"><i class="chart-legend"></i> مخططة <i class="chart-legend chart-legend-complete"></i> مكتملة</span><span id="weekFooterText">خطتك تكبر بإنجازاتك</span></div>
             </section>
+          </div>
+          <section class="panel exams-panel" aria-labelledby="examsTitle">
+            <div class="panel-heading exams-heading">
+              <div>
+                <span class="section-kicker">موعدك القادم</span>
+                <h2 id="examsTitle">عداد الامتحانات</h2>
+              </div>
+              <div class="exam-heading-actions">
+                <span class="exam-count" id="examCount">٠ قادمة</span>
+                <button class="secondary-button add-exam-button" id="addExamButton" type="button">+ أضف امتحانًا</button>
+              </div>
+            </div>
+            <div class="exam-list" id="examList"></div>
+          </section>
+        </section>
+
+        <section class="app-view lessons-view" id="lessons" data-view="lessons" hidden aria-labelledby="lessonsPageTitle">
+          <div class="view-heading">
+            <div>
+              <p class="eyebrow">دروس مع مراجع وتواريخ تحقق واضحة</p>
+              <h1 id="lessonsPageTitle">مكتبة الدروس</h1>
+              <p class="view-description">اختر بلدك ومرحلتك ومادتك، ثم افتح الشرح والتمارين أو المصدر الدراسي.</p>
+            </div>
+            <span class="page-date" id="libraryProfileBadge">ملفي الدراسي</span>
+          </div>
+
+          <section class="panel library-filter-panel" aria-label="تصفية مكتبة الدروس">
+            <div class="library-filters">
+              <label class="library-field">
+                <span>البلد</span>
+                <select id="libraryCountry">
+                  <option value="dz">الجزائر</option>
+                  <option value="ma">المغرب</option>
+                  <option value="tn">تونس</option>
+                  <option value="eg">مصر</option>
+                  <option value="sa">السعودية</option>
+                  <option value="ae">الإمارات</option>
+                  <option value="jo">الأردن</option>
+                  <option value="other">بلد آخر</option>
+                </select>
+              </label>
+              <label class="library-field">
+                <span>المرحلة</span>
+                <select id="libraryStage"></select>
+              </label>
+              <label class="library-field">
+                <span>السنة</span>
+                <select id="libraryYear"></select>
+              </label>
+              <label class="library-field library-branch-field" id="libraryBranchField" hidden>
+                <span>الجذع أو الشعبة</span>
+                <select id="libraryBranch"></select>
+              </label>
+              <label class="library-field">
+                <span>المادة</span>
+                <select id="librarySubject"></select>
+              </label>
+            </div>
+            <label class="library-search-field">
+              <span>ابحث عن درس أو تمرين</span>
+              <input id="librarySearch" type="search" placeholder="مثال: معادلة، دارة كهربائية..." autocomplete="off" />
+            </label>
+          </section>
+
+          <p class="library-notice" id="libraryNotice" role="status" aria-live="polite"></p>
+          <div class="library-layout">
+            <section class="panel library-lessons-panel" aria-labelledby="libraryResultsTitle">
+              <div class="panel-heading library-panel-heading">
+                <div>
+                  <span class="section-kicker">حسب اختيارك</span>
+                  <h2 id="libraryResultsTitle">الدروس والتمارين</h2>
+                </div>
+                <span class="library-count" id="libraryLessonCount">٠ دروس</span>
+              </div>
+              <div class="library-lesson-list" id="libraryLessonList"></div>
+            </section>
+            <aside class="panel library-sources-panel" aria-labelledby="librarySourcesTitle">
+              <div class="panel-heading library-panel-heading">
+                <div>
+                  <span class="section-kicker">للرجوع والتوسع</span>
+                  <h2 id="librarySourcesTitle">المصادر والمناهج</h2>
+                </div>
+                <span class="sources-mark" aria-hidden="true">↗</span>
+              </div>
+              <div class="library-source-list" id="librarySources"></div>
+            </aside>
           </div>
         </section>
 
@@ -411,9 +513,60 @@
             <option value="60">ساعة</option>
           </select>
         </label>
+        <div class="form-row recurring-row">
+          <label class="form-field">
+            <span>تكرار المهمة</span>
+            <select id="taskRepeat" name="repeat">
+              <option value="none">لا يتكرر</option>
+              <option value="daily">يوميًا</option>
+              <option value="weekly">أسبوعيًا</option>
+            </select>
+          </label>
+          <label class="form-field" id="repeatUntilField" hidden>
+            <span>يستمر حتى</span>
+            <input id="repeatUntil" name="repeatUntil" type="date" />
+          </label>
+        </div>
+        <p class="repeat-hint" id="repeatHint" hidden>سيُنشأ موعد مستقل لكل تكرار حتى التاريخ المحدد؛ يمكن تعديل كل موعد لاحقًا من دون تغيير البقية.</p>
         <div class="dialog-actions">
           <button class="cancel-button" id="cancelTask" type="button">إلغاء</button>
           <button class="save-task-button" type="submit"><span id="saveTaskLabel">أضف إلى خطتي</span><span aria-hidden="true">←</span></button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="task-dialog exam-dialog" id="examDialog" aria-labelledby="examDialogTitle">
+      <form class="task-form" id="examForm">
+        <div class="dialog-heading">
+          <div>
+            <span class="section-kicker">خطّط لموعدك</span>
+            <h2 id="examDialogTitle">أضف امتحانًا</h2>
+          </div>
+          <button class="dialog-close" id="closeExamDialog" type="button" aria-label="إغلاق">×</button>
+        </div>
+        <label class="form-field">
+          <span>اسم الامتحان</span>
+          <input id="examTitle" name="title" type="text" maxlength="90" placeholder="مثال: اختبار الرياضيات" required autocomplete="off" />
+        </label>
+        <label class="form-field">
+          <span>المادة</span>
+          <select id="examSubject" name="subject">
+            <option value="الرياضيات">الرياضيات</option>
+            <option value="الفيزياء">الفيزياء</option>
+            <option value="العلوم">العلوم</option>
+            <option value="اللغة العربية">اللغة العربية</option>
+            <option value="الإنجليزية">الإنجليزية</option>
+            <option value="الفرنسية">الفرنسية</option>
+            <option value="أخرى">أخرى</option>
+          </select>
+        </label>
+        <label class="form-field">
+          <span>تاريخ الامتحان</span>
+          <input id="examDate" name="date" type="date" required />
+        </label>
+        <div class="dialog-actions">
+          <button class="cancel-button" id="cancelExam" type="button">إلغاء</button>
+          <button class="save-task-button" type="submit"><span id="saveExamLabel">احفظ الموعد</span><span aria-hidden="true">←</span></button>
         </div>
       </form>
     </dialog>
