@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f6f3" />
+    <meta name="description" content="دَرْب — مساحة هادئة لتنظيم الدراسة والمهام وجلسات التركيز." />
+    <title>دَرْب — خطّط لمذاكرتك بهدوء</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="القائمة الرئيسية">
+        <a class="brand" href="#overview" aria-label="دَرْب، الصفحة الرئيسية">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M8 22.5 14.2 16l4.1 4.2L25 12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M19.5 12H25v5.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <strong>دَرْب</strong>
+            <small>خطوتك نحو هدفك</small>
+          </span>
+        </a>
+
+        <div class="sidebar-caption">مساحتك الدراسية</div>
+        <nav class="sidebar-nav">
+          <a class="nav-link is-active" href="#overview" data-nav="overview">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7v9a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 3.5 19z"/><path d="M9 20.5v-7h6v7"/></svg>
+            <span>الرئيسية</span>
+          </a>
+          <a class="nav-link" href="#tasks" data-nav="tasks">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.5h12M8.5 12h12M8.5 17.5h12"/><path d="m3 6.5 1.2 1.2L6.5 5M3 12l1.2 1.2L6.5 10.5M3 17.5l1.2 1.2 2.3-2.7"/></svg>
+            <span>مهامي</span>
+            <span class="nav-count" id="navTaskCount">0</span>
+          </a>
+          <a class="nav-link" href="#subjects" data-nav="subjects">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 10h6"/></svg>
+            <span>موادي</span>
+          </a>
+          <a class="nav-link" href="#focus" data-nav="focus">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2M12 2v2M22 12h-2"/></svg>
+            <span>جلسة تركيز</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+        <div class="sidebar-note">
+          <span class="note-spark" aria-hidden="true">✳</span>
+          <p>كل إنجاز كبير<br />يبدأ بخطوة صغيرة.</p>
+          <span class="note-credit">— تذكيرك اليومي</span>
+        </div>
+        <div class="sidebar-user">
+          <span class="avatar" aria-hidden="true">م</span>
+          <span class="user-copy"><strong>مساحتي</strong><small>تقدّمك محفوظ عندك</small></span>
+          <span class="user-status" title="الحفظ محلي على جهازك"></span>
+        </div>
+      </aside>
+
+      <main class="main-content" id="overview">
+        <header class="topbar">
+          <div class="breadcrumb"><span>مساحتي</span><span class="breadcrumb-slash">/</span><strong>نظرة عامة</strong></div>
+          <div class="topbar-tools">
+            <div class="today-pill">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17"/></svg>
+              <span id="todayDate">اليوم</span>
+            </div>
+            <span class="topbar-avatar" aria-label="ملفك الشخصي">م</span>
+          </div>
+        </header>
+
+        <section class="welcome-row" aria-labelledby="welcomeTitle">
+          <div>
+            <p class="eyebrow">مساحة هادئة، إنجاز أوضح</p>
+            <h1 id="welcomeTitle">أهلًا بك في دَرْب <span aria-hidden="true">👋</span></h1>
+            <p class="welcome-subtitle">خطّط ليومك على راحتك، وخذ كل مهمة خطوة بخطوة.</p>
+          </div>
+          <button class="quick-add" id="openTaskDialog" type="button">
+            <span class="plus-icon" aria-hidden="true">+</span>
+            <span>مهمة جديدة</span>
+          </button>
+        </section>
+
+        <section class="hero" aria-label="رسالة تحفيزية وتقدّم اليوم">
+          <div class="hero-copy">
+            <span class="hero-kicker"><span class="kicker-dot"></span> خطوتك الصغيرة تصنع فرقًا</span>
+            <h2>رتّب أفكارك،<br /><em>وخلّي تركيزك يقودك.</em></h2>
+            <p>ابدأ بما تستطيع اليوم. دَرْب يساعدك تحوّل أهدافك الكبيرة إلى خطوات واضحة.</p>
+            <button class="hero-button" id="heroFocusButton" type="button">
+              ابدأ جلسة تركيز
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+          <div class="hero-progress-card">
+            <div class="hero-card-top">
+              <span class="hero-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19.5 6.5"/></svg>
+              </span>
+              <span class="hero-card-label">تقدّمك اليوم</span>
+              <span class="hero-card-spark" aria-hidden="true">✳</span>
+            </div>
+            <div class="hero-progress-numbers"><strong id="heroProgressValue">0٪</strong><span id="heroProgressText">ابدأ بأول مهمة</span></div>
+            <div class="hero-progress-track"><span id="heroProgressBar"></span></div>
+            <div class="hero-card-foot"><span>خطتك اليومية</span><span id="heroTaskCount">٠ مهام</span></div>
+          </div>
+          <span class="hero-orb hero-orb-one" aria-hidden="true"></span>
+          <span class="hero-orb hero-orb-two" aria-hidden="true"></span>
+        </section>
+
+        <section class="stats-grid" aria-label="ملخص يومك">
+          <article class="stat-card">
+            <span class="stat-icon stat-icon-sage" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2.5v3M16 2.5v3M4 9h16M8 13h3M8 17h6"/></svg>
+            </span>
+            <div class="stat-copy"><span>مهام اليوم</span><strong id="statTotal">٠</strong></div>
+            <span class="stat-caption">ضمن خطتك</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon stat-icon-lilac" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7"/><circle cx="12" cy="12" r="9"/></svg>
+            </span>
+            <div class="stat-copy"><span>أُنجزت</span><strong id="statDone">٠</strong></div>
+            <span class="stat-caption" id="statDoneCaption">بداية موفقة</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon stat-icon-peach" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+            </span>
+            <div class="stat-copy"><span>وقت التركيز</span><strong id="statFocus">٠ د</strong></div>
+            <span class="stat-caption">إجمالي جلساتك</span>
+          </article>
+        </section>
+
+        <div class="workspace-grid">
+          <section class="panel tasks-panel" id="tasks" aria-labelledby="tasksTitle">
+            <div class="panel-heading tasks-heading">
+              <div>
+                <span class="section-kicker">خطتك الدراسية</span>
+                <h2 id="tasksTitle">مهام اليوم <span class="heading-count" id="tasksHeadingCount">٠</span></h2>
+              </div>
+              <button class="text-button" id="panelAddTask" type="button"><span aria-hidden="true">+</span> أضف مهمة</button>
+            </div>
+            <div class="task-toolbar">
+              <p>ابدأ بالأهم، والباقي يجي بالتدريج.</p>
+              <div class="filters" role="group" aria-label="تصفية المهام">
+                <button class="filter-button is-selected" type="button" data-filter="all" aria-pressed="true">الكل</button>
+                <button class="filter-button" type="button" data-filter="pending" aria-pressed="false">قيد الإنجاز</button>
+                <button class="filter-button" type="button" data-filter="done" aria-pressed="false">مكتملة</button>
+              </div>
+            </div>
+            <div class="tasks-list" id="tasksList"></div>
+            <div class="empty-state" id="emptyState" hidden>
+              <span class="empty-illustration" aria-hidden="true">✳</span>
+              <strong id="emptyTitle">ما في مهام هنا بعد</strong>
+              <p id="emptyText">أضف أول مهمة وخلي خطتك تبدأ بخطوة بسيطة.</p>
+              <button class="empty-add" id="emptyAddTask" type="button">+ أضف مهمة</button>
+            </div>
+            <div class="tasks-footer"><span class="tiny-check" aria-hidden="true">✓</span><span id="tasksFooterText">أنجز مهامك بوتيرتك الخاصة.</span></div>
+          </section>
+
+          <div class="right-column">
+            <section class="panel focus-panel" id="focus" aria-labelledby="focusTitle">
+              <div class="panel-heading focus-heading">
+                <div>
+                  <span class="section-kicker">وقت لنفسك</span>
+                  <h2 id="focusTitle">جلسة تركيز</h2>
+                </div>
+                <span class="focus-badge"><span></span> بومودورو</span>
+              </div>
+              <div class="timer-ring" id="timerRing" style="--timer-angle: 0deg" aria-label="مؤقت جلسة التركيز">
+                <div class="timer-center">
+                  <span class="timer-label" id="timerLabel">وقت التركيز</span>
+                  <strong id="timerDisplay">25:00</strong>
+                  <span class="timer-subtitle" id="timerSubtitle">جلسة واحدة كافية لتبدأ</span>
+                </div>
+              </div>
+              <div class="timer-buttons">
+                <button class="timer-start" id="timerStart" type="button">ابدأ الجلسة</button>
+                <button class="timer-reset" id="timerReset" type="button" aria-label="إعادة ضبط المؤقت" title="إعادة ضبط">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8V3.5M4.5 8H9M5.2 8.2A8 8 0 1 1 4 13"/></svg>
+                </button>
+              </div>
+              <p class="focus-tip"><span aria-hidden="true">✦</span> أبعد المشتتات، وخذ نفسًا عميقًا.</p>
+            </section>
+
+            <section class="panel week-panel" aria-labelledby="weekTitle">
+              <div class="panel-heading week-heading">
+                <div>
+                  <span class="section-kicker">خطوة وراء خطوة</span>
+                  <h2 id="weekTitle">هذا الأسبوع</h2>
+                </div>
+                <span class="week-total" id="weekTotal">٠ مهام</span>
+              </div>
+              <div class="week-chart" id="weekChart" aria-label="المهام المكتملة خلال أيام الأسبوع"></div>
+              <div class="week-footer"><span><i class="chart-legend"></i> مهام مكتملة</span><span id="weekFooterText">خطتك تكبر بإنجازاتك</span></div>
+            </section>
+          </div>
+        </div>
+
+        <section class="subjects-section" id="subjects" aria-labelledby="subjectsTitle">
+          <div class="section-header">
+            <div>
+              <span class="section-kicker">قسّم وقتك بذكاء</span>
+              <h2 id="subjectsTitle">موادي</h2>
+            </div>
+            <span class="section-note">نظرة سريعة على خطتك</span>
+          </div>
+          <div class="subjects-grid" id="subjectsGrid"></div>
+        </section>
+
+        <footer class="app-footer"><span class="footer-mark">دَرْب</span><span>خطة بسيطة، يوم أهدأ. <span aria-hidden="true">✦</span></span></footer>
+      </main>
+    </div>
+
+    <dialog class="task-dialog" id="taskDialog" aria-labelledby="dialogTitle">
+      <form class="task-form" id="taskForm">
+        <div class="dialog-heading">
+          <div>
+            <span class="section-kicker">خطوة جديدة</span>
+            <h2 id="dialogTitle">أضف مهمة دراسية</h2>
+          </div>
+          <button class="dialog-close" id="closeTaskDialog" type="button" aria-label="إغلاق">×</button>
+        </div>
+        <label class="form-field">
+          <span>اسم المهمة</span>
+          <input id="taskTitle" name="title" type="text" maxlength="90" placeholder="مثال: حل تمارين الوحدة الأولى" required autocomplete="off" />
+        </label>
+        <div class="form-row">
+          <label class="form-field">
+            <span>المادة</span>
+            <select id="taskSubject" name="subject">
+              <option value="الرياضيات">الرياضيات</option>
+              <option value="الفيزياء">الفيزياء</option>
+              <option value="العلوم">العلوم</option>
+              <option value="اللغة العربية">اللغة العربية</option>
+              <option value="الإنجليزية">الإنجليزية</option>
+              <option value="الفرنسية">الفرنسية</option>
+              <option value="أخرى">أخرى</option>
+            </select>
+          </label>
+          <label class="form-field">
+            <span>وقت مناسب</span>
+            <input id="taskTime" name="time" type="time" value="17:00" />
+          </label>
+        </div>
+        <label class="form-field duration-field">
+          <span>المدة المتوقعة</span>
+          <select id="taskDuration" name="duration">
+            <option value="15">١٥ دقيقة</option>
+            <option value="25" selected>٢٥ دقيقة</option>
+            <option value="40">٤٠ دقيقة</option>
+            <option value="50">٥٠ دقيقة</option>
+            <option value="60">ساعة</option>
+          </select>
+        </label>
+        <div class="dialog-actions">
+          <button class="cancel-button" id="cancelTask" type="button">إلغاء</button>
+          <button class="save-task-button" type="submit">أضف إلى خطتي <span aria-hidden="true">←</span></button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
