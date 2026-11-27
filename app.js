@@ -2,12 +2,12 @@ const STORAGE_KEY = "darb-study-planner-v1";
 const FOCUS_SECONDS = 25 * 60;
 const ARABIC_NUMBER = new Intl.NumberFormat("ar-DZ");
 const SUBJECT_PALETTE = {
-  math: "#88a977",
-  science: "#8999bd",
-  languages: "#bf9973",
-  other: "#a58bb4",
+  math: "#658b56",
+  science: "#7889b0",
+  languages: "#b48762",
+  other: "#9878a5",
 };
-
+const PRIORITY_LABELS = { high: "عالية", normal: "عادية", low: "منخفضة" };
 const SUBJECT_CARDS = [
   { key: "math", title: "الرياضيات", icon: "∑", color: "#668652", background: "#edf4e8" },
   { key: "science", title: "العلوم", icon: "◈", color: "#7183a8", background: "#eef1f8" },
@@ -21,26 +21,43 @@ function localDateISO(date = new Date()) {
   return `${year}-${month}-${day}`;
 }
 
+function parseLocalDate(iso) {
+  return new Date(`${iso}T12:00:00`);
+}
+
+function shiftDate(iso, amount) {
+  const date = parseLocalDate(iso);
+  date.setDate(date.getDate() + amount);
+  return localDateISO(date);
+}
+
 function createStarterTasks() {
   const today = localDateISO();
   return [
-    { id: "starter-physics", title: "مراجعة قوانين نيوتن", subject: "الفيزياء", time: "09:00", duration: 40, done: false, date: today },
-    { id: "starter-math-1", title: "حل تمارين المعادلات", subject: "الرياضيات", time: "10:30", duration: 50, done: true, date: today },
-    { id: "starter-english", title: "تلخيص قواعد الدرس الثالث", subject: "الإنجليزية", time: "13:00", duration: 30, done: false, date: today },
-    { id: "starter-math-2", title: "مراجعة الوحدة الأولى", subject: "الرياضيات", time: "16:00", duration: 25, done: false, date: today },
+    { id: "starter-physics", title: "مراجعة قوانين نيوتن", subject: "الفيزياء", time: "09:00", duration: 40, priority: "high", done: false, date: today },
+    { id: "starter-math-1", title: "حل تمارين المعادلات", subject: "الرياضيات", time: "10:30", duration: 50, priority: "normal", done: true, date: today },
+    { id: "starter-english", title: "تلخيص قواعد الدرس الثالث", subject: "الإنجليزية", time: "13:00", duration: 30, priority: "low", done: false, date: today },
+    { id: "starter-math-2", title: "مراجعة الوحدة الأولى", subject: "الرياضيات", time: "16:00", duration: 25, priority: "normal", done: false, date: today },
   ];
+}
+
+function makeId() {
+  if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
 function normalizeTask(task) {
   if (!task || typeof task !== "object" || typeof task.title !== "string" || !task.title.trim()) return null;
   const validDate = typeof task.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(task.date);
   const validTime = typeof task.time === "string" && /^\d{2}:\d{2}$/.test(task.time);
+  const priorities = ["high", "normal", "low"];
   return {
     id: String(task.id || makeId()),
     title: task.title.trim().slice(0, 90),
     subject: String(task.subject || "أخرى").slice(0, 40),
     time: validTime ? task.time : "17:00",
-    duration: Math.min(240, Math.max(5, Number(task.duration) || 25)),
+    duration: Math.min(240, Math.max(5, Math.floor(Number(task.duration) || 25))),
+    priority: priorities.includes(task.priority) ? task.priority : "normal",
     done: Boolean(task.done),
     date: validDate ? task.date : localDateISO(),
   };
@@ -62,7 +79,9 @@ function loadState() {
 }
 
 const state = loadState();
+let selectedDate = localDateISO();
 let currentFilter = "all";
+let editingTaskId = null;
 let remainingSeconds = FOCUS_SECONDS;
 let timerRunning = false;
 let timerDeadline = null;
@@ -80,6 +99,7 @@ const elements = {
   heroProgressText: document.getElementById("heroProgressText"),
   heroProgressBar: document.getElementById("heroProgressBar"),
   heroTaskCount: document.getElementById("heroTaskCount"),
+  tasksTitleText: document.getElementById("tasksTitleText"),
   tasksHeadingCount: document.getElementById("tasksHeadingCount"),
   tasksList: document.getElementById("tasksList"),
   emptyState: document.getElementById("emptyState"),
@@ -87,16 +107,24 @@ const elements = {
   emptyText: document.getElementById("emptyText"),
   emptyAddTask: document.getElementById("emptyAddTask"),
   tasksFooterText: document.getElementById("tasksFooterText"),
+  selectedDate: document.getElementById("selectedDate"),
+  selectedDateLabel: document.getElementById("selectedDateLabel"),
   weekChart: document.getElementById("weekChart"),
+  weekTitle: document.getElementById("weekTitle"),
   weekTotal: document.getElementById("weekTotal"),
   weekFooterText: document.getElementById("weekFooterText"),
   subjectsGrid: document.getElementById("subjectsGrid"),
   taskDialog: document.getElementById("taskDialog"),
   taskForm: document.getElementById("taskForm"),
+  taskId: document.getElementById("taskId"),
   taskTitle: document.getElementById("taskTitle"),
   taskSubject: document.getElementById("taskSubject"),
+  taskPriority: document.getElementById("taskPriority"),
+  taskDate: document.getElementById("taskDate"),
   taskTime: document.getElementById("taskTime"),
   taskDuration: document.getElementById("taskDuration"),
+  dialogTitle: document.getElementById("dialogTitle"),
+  saveTaskLabel: document.getElementById("saveTaskLabel"),
   toast: document.getElementById("toast"),
   timerRing: document.getElementById("timerRing"),
   timerDisplay: document.getElementById("timerDisplay"),
@@ -104,11 +132,6 @@ const elements = {
   timerSubtitle: document.getElementById("timerSubtitle"),
   timerStart: document.getElementById("timerStart"),
 };
-
-function makeId() {
-  if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
-}
 
 function saveState() {
   try {
@@ -158,19 +181,37 @@ function subjectGroup(subject) {
   return "other";
 }
 
-function todayTasks() {
-  const today = localDateISO();
-  return state.tasks.filter((task) => task.date === today);
+function selectedDayTasks() {
+  return state.tasks.filter((task) => task.date === selectedDate);
 }
 
-function initializeDate() {
-  const now = new Date();
-  const formatted = new Intl.DateTimeFormat("ar-DZ", {
+function dateLabel(iso) {
+  return new Intl.DateTimeFormat("ar-DZ", {
     weekday: "long",
     day: "numeric",
     month: "long",
-  }).format(now);
-  elements.todayDate.textContent = formatted;
+  }).format(parseLocalDate(iso));
+}
+
+function updateDateNavigator() {
+  const today = localDateISO();
+  const tomorrow = shiftDate(today, 1);
+  const yesterday = shiftDate(today, -1);
+  const formatted = dateLabel(selectedDate);
+  let relative = "";
+  if (selectedDate === today) relative = "اليوم";
+  else if (selectedDate === tomorrow) relative = "غدًا";
+  else if (selectedDate === yesterday) relative = "أمس";
+
+  elements.tasksTitleText.textContent = relative ? `مهام ${relative}` : `مهام ${new Intl.DateTimeFormat("ar-DZ", { weekday: "long" }).format(parseLocalDate(selectedDate))}`;
+  elements.selectedDateLabel.textContent = relative ? `${relative} · ${formatted}` : formatted;
+  elements.selectedDate.value = selectedDate;
+  elements.taskDate.value = selectedDate;
+}
+
+function initializeDate() {
+  elements.todayDate.textContent = dateLabel(localDateISO());
+  updateDateNavigator();
 }
 
 function taskRowHTML(task, index) {
@@ -179,6 +220,8 @@ function taskRowHTML(task, index) {
   const subject = escapeHTML(task.subject);
   const group = subjectGroup(task.subject);
   const color = SUBJECT_PALETTE[group] || SUBJECT_PALETTE.other;
+  const priority = ["high", "normal", "low"].includes(task.priority) ? task.priority : "normal";
+  const priorityText = PRIORITY_LABELS[priority];
   const toggleLabel = task.done ? `إعادة فتح المهمة: ${title}` : `تحديد المهمة كمكتملة: ${title}`;
   const durationText = task.duration === 60 ? "ساعة" : `${numberText(task.duration)} د`;
   return `
@@ -188,56 +231,66 @@ function taskRowHTML(task, index) {
       </button>
       <div class="task-main">
         <span class="task-title">${title}</span>
-        <span class="task-subject"><i class="subject-dot" style="--task-color:${color}"></i>${subject}</span>
+        <span class="task-detail-line">
+          <span class="task-subject"><i class="subject-dot" style="--task-color:${color}"></i>${subject}</span>
+          <span class="priority-chip priority-${priority}"><i></i>أولوية ${priorityText}</span>
+        </span>
       </div>
       <div class="task-meta">
         <span class="task-time"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M8 4.5v3.8l2.3 1.4"/></svg>${escapeHTML(task.time)}</span>
         <span class="task-duration"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M8 4.8v3.5l2 1.2"/></svg>${durationText}</span>
       </div>
-      <button class="delete-task" type="button" data-action="delete" data-id="${id}" aria-label="حذف المهمة: ${title}" title="حذف المهمة">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 6h11M8 6V4.5h4V6m2.5 0-.7 9.5H6.2L5.5 6m3 3v4m3-4v4"/></svg>
-      </button>
+      <div class="task-actions">
+        <button class="edit-task" type="button" data-action="edit" data-id="${id}" aria-label="تعديل المهمة: ${title}" title="تعديل المهمة">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12.9 4.1 3 3M4 16l3.4-.7L16.5 6.2a2.1 2.1 0 0 0-3-3L4.4 12.3z"/><path d="M11.8 4.9 15 8.1"/></svg>
+        </button>
+        <button class="delete-task" type="button" data-action="delete" data-id="${id}" aria-label="حذف المهمة: ${title}" title="حذف المهمة">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 6h11M8 6V4.5h4V6m2.5 0-.7 9.5H6.2L5.5 6m3 3v4m3-4v4"/></svg>
+        </button>
+      </div>
     </article>`;
 }
 
 function renderTasks() {
-  const allToday = todayTasks();
-  const visible = allToday.filter((task) => {
-    if (currentFilter === "pending") return !task.done;
-    if (currentFilter === "done") return task.done;
-    return true;
-  });
+  const allForDay = selectedDayTasks();
+  const visible = allForDay
+    .filter((task) => {
+      if (currentFilter === "pending") return !task.done;
+      if (currentFilter === "done") return task.done;
+      return true;
+    })
+    .sort((a, b) => Number(a.done) - Number(b.done) || a.time.localeCompare(b.time));
 
   elements.tasksList.innerHTML = visible.map(taskRowHTML).join("");
   elements.emptyState.hidden = visible.length > 0;
-  elements.emptyAddTask.hidden = allToday.length > 0;
+  elements.emptyAddTask.hidden = allForDay.length > 0;
 
-  if (allToday.length === 0) {
-    elements.emptyTitle.textContent = "ما في مهام لليوم بعد";
-    elements.emptyText.textContent = "أضف أول مهمة وخلي خطتك تبدأ بخطوة بسيطة.";
+  if (allForDay.length === 0) {
+    elements.emptyTitle.textContent = selectedDate === localDateISO() ? "ما في مهام لليوم بعد" : `ما في مهام بتاريخ ${dateLabel(selectedDate)} بعد`;
+    elements.emptyText.textContent = "أضف مهمة وحدد لها وقتًا وأولوية؛ خطتك صارت أوضح.";
   } else if (currentFilter === "done" && visible.length === 0) {
     elements.emptyTitle.textContent = "لسّه ما اكتملت أي مهمة";
-    elements.emptyText.textContent = "كل بداية صغيرة تُحسب. اختر مهمة وابدأ فيها.";
+    elements.emptyText.textContent = "ابدأ بمهمة واحدة، وستظهر إنجازاتك هنا.";
   } else if (currentFilter === "pending" && visible.length === 0) {
-    elements.emptyTitle.textContent = "أنجزت كل مهام اليوم!";
+    elements.emptyTitle.textContent = "أنجزت كل مهام هذا اليوم!";
     elements.emptyText.textContent = "أحسنت، خذ استراحة تستحقها.";
   }
 
-  const completed = allToday.filter((task) => task.done).length;
-  const pending = allToday.length - completed;
-  if (allToday.length === 0) {
-    elements.tasksFooterText.textContent = "أضف مهمة واحدة، وابدأ يومك.";
+  const completed = allForDay.filter((task) => task.done).length;
+  const pending = allForDay.length - completed;
+  if (allForDay.length === 0) {
+    elements.tasksFooterText.textContent = "أضف مهمة واحدة لتبدأ خطتك.";
   } else if (pending === 0) {
-    elements.tasksFooterText.textContent = "أحسنت، خلصت خطة اليوم! خذ استراحة.";
+    elements.tasksFooterText.textContent = "أحسنت، أنهيت كل مهام هذا اليوم.";
   } else {
-    elements.tasksFooterText.textContent = `بقي ${taskCountText(pending)} — خذها واحدة واحدة.`;
+    elements.tasksFooterText.textContent = `باقي ${taskCountText(pending)} — ابدأ بالأعلى أولوية.`;
   }
 }
 
 function renderStats() {
-  const allToday = todayTasks();
-  const completed = allToday.filter((task) => task.done).length;
-  const total = allToday.length;
+  const allForDay = selectedDayTasks();
+  const completed = allForDay.filter((task) => task.done).length;
+  const total = allForDay.length;
   const progress = total ? Math.round((completed / total) * 100) : 0;
 
   elements.statTotal.textContent = numberText(total);
@@ -245,24 +298,25 @@ function renderStats() {
   elements.statFocus.textContent = minutesText(state.focusMinutes);
   elements.navTaskCount.textContent = numberText(total);
   elements.tasksHeadingCount.textContent = numberText(total);
-  elements.statDoneCaption.textContent = total ? `${numberText(completed)} من ${numberText(total)} اليوم` : "بداية موفقة";
+  elements.statDoneCaption.textContent = total ? `${numberText(completed)} من ${numberText(total)} مكتملة` : "ابدأ بخطوة بسيطة";
   elements.heroProgressValue.textContent = `${numberText(progress)}٪`;
   elements.heroProgressBar.style.width = `${progress}%`;
   elements.heroTaskCount.textContent = taskCountText(total);
 
   if (total === 0) {
-    elements.heroProgressText.textContent = "ابدأ بأول مهمة";
+    elements.heroProgressText.textContent = "أضف أول مهمة إلى خطتك";
   } else if (completed === total) {
-    elements.heroProgressText.textContent = "أحسنت! أتممت الخطة";
+    elements.heroProgressText.textContent = "ممتاز! أنهيت الخطة";
   } else {
-    elements.heroProgressText.textContent = `${numberText(completed)} من ${numberText(total)} مهام`;
+    elements.heroProgressText.textContent = `${numberText(completed)} من ${numberText(total)} أُنجزت`;
   }
 }
 
 function renderSubjects() {
-  const allToday = todayTasks();
+  const allForDay = selectedDayTasks();
+  const planLabel = selectedDate === localDateISO() ? "خطة اليوم" : "الخطة المحددة";
   elements.subjectsGrid.innerHTML = SUBJECT_CARDS.map((subject) => {
-    const grouped = allToday.filter((task) => subjectGroup(task.subject) === subject.key);
+    const grouped = allForDay.filter((task) => subjectGroup(task.subject) === subject.key);
     const completed = grouped.filter((task) => task.done).length;
     const progress = grouped.length ? Math.round((completed / grouped.length) * 100) : 0;
     const taskText = grouped.length ? taskCountText(grouped.length) : "لا توجد مهام مخططة";
@@ -275,17 +329,16 @@ function renderSubjects() {
           <span class="subject-percent">${numberText(progress)}٪</span>
         </div>
         <div class="subject-progress"><span style="width:${progress}%;background:${subject.color}"></span></div>
-        <div class="subject-footer"><span>${completedText}</span><span>${grouped.length ? "خطة اليوم" : "جاهزة للتخطيط"}</span></div>
+        <div class="subject-footer"><span>${completedText}</span><span>${grouped.length ? planLabel : "جاهزة للتخطيط"}</span></div>
       </article>`;
   }).join("");
 }
 
-function getWeekDates() {
-  const today = new Date();
-  today.setHours(12, 0, 0, 0);
-  const daysFromSaturday = (today.getDay() + 1) % 7;
-  const saturday = new Date(today);
-  saturday.setDate(today.getDate() - daysFromSaturday);
+function getWeekDates(anchorISO = selectedDate) {
+  const anchor = parseLocalDate(anchorISO);
+  const daysFromSaturday = (anchor.getDay() + 1) % 7;
+  const saturday = new Date(anchor);
+  saturday.setDate(anchor.getDate() - daysFromSaturday);
   return Array.from({ length: 7 }, (_, index) => {
     const date = new Date(saturday);
     date.setDate(saturday.getDate() + index);
@@ -296,26 +349,32 @@ function getWeekDates() {
 function renderWeek() {
   const dates = getWeekDates();
   const today = localDateISO();
+  elements.weekTitle.textContent = selectedDate === today ? "هذا الأسبوع" : "أسبوع الخطة";
   const abbreviatedDays = ["س", "ح", "ن", "ث", "ر", "خ", "ج"];
   const data = dates.map((date, index) => {
     const iso = localDateISO(date);
-    const completed = state.tasks.filter((task) => task.date === iso && task.done).length;
-    return { iso, date, label: abbreviatedDays[index], completed, isToday: iso === today };
+    const tasks = state.tasks.filter((task) => task.date === iso);
+    const completed = tasks.filter((task) => task.done).length;
+    return { iso, date, label: abbreviatedDays[index], total: tasks.length, completed, isToday: iso === today, isSelected: iso === selectedDate };
   });
-  const maxCompleted = Math.max(1, ...data.map((day) => day.completed));
-  const weeklyTotal = data.reduce((sum, day) => sum + day.completed, 0);
-  elements.weekTotal.textContent = taskCountText(weeklyTotal);
+  const maxTotal = Math.max(1, ...data.map((day) => day.total));
+  const plannedTotal = data.reduce((sum, day) => sum + day.total, 0);
+  const completedTotal = data.reduce((sum, day) => sum + day.completed, 0);
+  elements.weekTotal.textContent = taskCountText(plannedTotal);
   elements.weekChart.innerHTML = data.map((day) => {
-    const barHeight = day.completed ? Math.max(14, (day.completed / maxCompleted) * 58) : 4;
-    const weekday = new Intl.DateTimeFormat("ar-DZ", { weekday: "long", day: "numeric", month: "long" }).format(day.date);
+    const barHeight = day.total ? Math.max(14, (day.total / maxTotal) * 58) : 4;
+    const doneHeight = day.total ? Math.round((day.completed / day.total) * 100) : 0;
+    const label = dateLabel(day.iso);
     return `
-      <div class="chart-day${day.isToday ? " is-today" : ""}" aria-label="${escapeHTML(weekday)}: ${numberText(day.completed)} مهام مكتملة">
-        <span class="chart-value">${numberText(day.completed)}</span>
-        <div class="chart-bar-wrap"><span class="chart-bar" style="height:${barHeight}px"></span></div>
+      <button class="chart-day${day.isToday ? " is-today" : ""}${day.isSelected ? " is-selected" : ""}" type="button" data-date="${day.iso}" aria-label="${escapeHTML(label)}: ${numberText(day.completed)} من ${numberText(day.total)} مهام مكتملة">
+        <span class="chart-value">${numberText(day.total)}</span>
+        <span class="chart-bar-wrap"><span class="chart-bar" style="height:${barHeight}px"><i class="chart-bar-fill" style="height:${doneHeight}%"></i></span></span>
         <span class="chart-label">${day.label}</span>
-      </div>`;
+      </button>`;
   }).join("");
-  elements.weekFooterText.textContent = weeklyTotal === 0 ? "خطط لأول إنجاز هذا الأسبوع" : weeklyTotal === 1 ? "إنجاز واحد في طريقك" : "هذه إنجازاتك حتى الآن";
+  elements.weekFooterText.textContent = plannedTotal === 0
+    ? "أضف مهامًا إلى أيام الأسبوع"
+    : `أُنجز ${numberText(completedTotal)} من ${numberText(plannedTotal)} مهام هذا الأسبوع`;
 }
 
 function renderAll() {
@@ -333,7 +392,17 @@ function showToast(message) {
   toastTimeout = window.setTimeout(() => elements.toast.classList.remove("is-visible"), 2500);
 }
 
-function openTaskDialog() {
+function openTaskDialog(task = null) {
+  editingTaskId = task ? task.id : null;
+  elements.taskId.value = editingTaskId || "";
+  elements.dialogTitle.textContent = task ? "عدّل المهمة" : "أضف مهمة دراسية";
+  elements.saveTaskLabel.textContent = task ? "احفظ التعديلات" : "أضف إلى خطتي";
+  elements.taskTitle.value = task ? task.title : "";
+  elements.taskSubject.value = task ? task.subject : "الرياضيات";
+  elements.taskPriority.value = task ? task.priority || "normal" : "normal";
+  elements.taskDate.value = task ? task.date : selectedDate;
+  elements.taskTime.value = task ? task.time : "17:00";
+  elements.taskDuration.value = String(task ? task.duration : 25);
   if (typeof elements.taskDialog.showModal === "function") {
     elements.taskDialog.showModal();
     window.setTimeout(() => elements.taskTitle.focus(), 40);
@@ -346,6 +415,13 @@ function closeTaskDialog() {
 
 function resetTaskForm() {
   elements.taskForm.reset();
+  editingTaskId = null;
+  elements.taskId.value = "";
+  elements.dialogTitle.textContent = "أضف مهمة دراسية";
+  elements.saveTaskLabel.textContent = "أضف إلى خطتي";
+  elements.taskSubject.value = "الرياضيات";
+  elements.taskPriority.value = "normal";
+  elements.taskDate.value = selectedDate;
   elements.taskTime.value = "17:00";
   elements.taskDuration.value = "25";
 }
@@ -360,6 +436,13 @@ function setFilter(filter) {
   renderTasks();
 }
 
+function setSelectedDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return;
+  selectedDate = value;
+  setFilter("all");
+  renderAll();
+}
+
 function handleTaskAction(event) {
   const button = event.target.closest("button[data-action]");
   if (!button) return;
@@ -367,11 +450,15 @@ function handleTaskAction(event) {
   const task = state.tasks.find((item) => item.id === id);
   if (!task) return;
 
+  if (action === "edit") {
+    openTaskDialog(task);
+    return;
+  }
   if (action === "toggle") {
     task.done = !task.done;
     saveState();
     renderAll();
-    if (task.done) showToast("أحسنت! أضفت إنجازًا جديدًا اليوم ✨");
+    if (task.done) showToast("أحسنت! أضفت إنجازًا جديدًا ✨");
   } else if (action === "delete") {
     state.tasks = state.tasks.filter((item) => item.id !== id);
     saveState();
@@ -478,11 +565,15 @@ function attachNavigation() {
 }
 
 function attachEvents() {
-  document.getElementById("openTaskDialog").addEventListener("click", openTaskDialog);
-  document.getElementById("panelAddTask").addEventListener("click", openTaskDialog);
-  document.getElementById("emptyAddTask").addEventListener("click", openTaskDialog);
+  document.getElementById("openTaskDialog").addEventListener("click", () => openTaskDialog());
+  document.getElementById("panelAddTask").addEventListener("click", () => openTaskDialog());
+  document.getElementById("emptyAddTask").addEventListener("click", () => openTaskDialog());
   document.getElementById("closeTaskDialog").addEventListener("click", closeTaskDialog);
   document.getElementById("cancelTask").addEventListener("click", closeTaskDialog);
+  document.getElementById("previousDay").addEventListener("click", () => setSelectedDate(shiftDate(selectedDate, -1)));
+  document.getElementById("nextDay").addEventListener("click", () => setSelectedDate(shiftDate(selectedDate, 1)));
+  document.getElementById("goToToday").addEventListener("click", () => setSelectedDate(localDateISO()));
+  elements.selectedDate.addEventListener("change", () => setSelectedDate(elements.selectedDate.value));
 
   elements.taskDialog.addEventListener("click", (event) => {
     if (event.target === elements.taskDialog) closeTaskDialog();
@@ -495,23 +586,34 @@ function attachEvents() {
       elements.taskTitle.focus();
       return;
     }
-    state.tasks.push({
-      id: makeId(),
+    const details = {
       title,
       subject: elements.taskSubject.value,
+      priority: elements.taskPriority.value,
+      date: elements.taskDate.value || selectedDate,
       time: elements.taskTime.value || "17:00",
       duration: Number(elements.taskDuration.value) || 25,
-      done: false,
-      date: localDateISO(),
-    });
+    };
+    if (editingTaskId) {
+      const task = state.tasks.find((item) => item.id === editingTaskId);
+      if (task) Object.assign(task, details);
+      showToast("تم تحديث المهمة.");
+    } else {
+      state.tasks.push({ id: makeId(), ...details, done: false });
+      showToast("أُضيفت المهمة إلى خطتك.");
+    }
+    selectedDate = details.date;
     saveState();
     setFilter("all");
     renderAll();
     closeTaskDialog();
-    showToast("أُضيفت المهمة إلى خطة اليوم.");
   });
 
   elements.tasksList.addEventListener("click", handleTaskAction);
+  elements.weekChart.addEventListener("click", (event) => {
+    const dayButton = event.target.closest("button[data-date]");
+    if (dayButton) setSelectedDate(dayButton.dataset.date);
+  });
   document.querySelectorAll(".filter-button").forEach((button) => {
     button.addEventListener("click", () => setFilter(button.dataset.filter));
   });

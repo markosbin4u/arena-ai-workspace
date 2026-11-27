@@ -138,12 +138,21 @@
             <div class="panel-heading tasks-heading">
               <div>
                 <span class="section-kicker">خطتك الدراسية</span>
-                <h2 id="tasksTitle">مهام اليوم <span class="heading-count" id="tasksHeadingCount">٠</span></h2>
+                <h2 id="tasksTitle"><span id="tasksTitleText">مهام اليوم</span> <span class="heading-count" id="tasksHeadingCount">٠</span></h2>
               </div>
               <button class="text-button" id="panelAddTask" type="button"><span aria-hidden="true">+</span> أضف مهمة</button>
             </div>
+            <div class="day-navigation" aria-label="اختيار يوم الخطة">
+              <div class="date-navigation-controls">
+                <button class="day-arrow" id="previousDay" type="button" aria-label="اليوم السابق">‹</button>
+                <input class="plan-date-picker" id="selectedDate" type="date" aria-label="اختر تاريخ الخطة" />
+                <button class="day-arrow" id="nextDay" type="button" aria-label="اليوم التالي">›</button>
+                <button class="today-link" id="goToToday" type="button">اليوم</button>
+              </div>
+              <span class="selected-date-label" id="selectedDateLabel">خطة اليوم</span>
+            </div>
             <div class="task-toolbar">
-              <p>ابدأ بالأهم، والباقي يجي بالتدريج.</p>
+              <p>رتّب مهامك حسب الوقت والأولوية.</p>
               <div class="filters" role="group" aria-label="تصفية المهام">
                 <button class="filter-button is-selected" type="button" data-filter="all" aria-pressed="true">الكل</button>
                 <button class="filter-button" type="button" data-filter="pending" aria-pressed="false">قيد الإنجاز</button>
@@ -194,7 +203,7 @@
                 <span class="week-total" id="weekTotal">٠ مهام</span>
               </div>
               <div class="week-chart" id="weekChart" aria-label="المهام المكتملة خلال أيام الأسبوع"></div>
-              <div class="week-footer"><span><i class="chart-legend"></i> مهام مكتملة</span><span id="weekFooterText">خطتك تكبر بإنجازاتك</span></div>
+              <div class="week-footer"><span class="week-legend"><i class="chart-legend"></i> مخططة <i class="chart-legend chart-legend-complete"></i> مكتملة</span><span id="weekFooterText">خطتك تكبر بإنجازاتك</span></div>
             </section>
           </div>
         </div>
@@ -216,6 +225,7 @@
 
     <dialog class="task-dialog" id="taskDialog" aria-labelledby="dialogTitle">
       <form class="task-form" id="taskForm">
+        <input id="taskId" name="taskId" type="hidden" />
         <div class="dialog-heading">
           <div>
             <span class="section-kicker">خطوة جديدة</span>
@@ -241,6 +251,20 @@
             </select>
           </label>
           <label class="form-field">
+            <span>الأولوية</span>
+            <select id="taskPriority" name="priority">
+              <option value="high">عالية</option>
+              <option value="normal" selected>عادية</option>
+              <option value="low">منخفضة</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="form-field">
+            <span>تاريخ المهمة</span>
+            <input id="taskDate" name="date" type="date" required />
+          </label>
+          <label class="form-field">
             <span>وقت مناسب</span>
             <input id="taskTime" name="time" type="time" value="17:00" />
           </label>
@@ -257,7 +281,7 @@
         </label>
         <div class="dialog-actions">
           <button class="cancel-button" id="cancelTask" type="button">إلغاء</button>
-          <button class="save-task-button" type="submit">أضف إلى خطتي <span aria-hidden="true">←</span></button>
+          <button class="save-task-button" type="submit"><span id="saveTaskLabel">أضف إلى خطتي</span><span aria-hidden="true">←</span></button>
         </div>
       </form>
     </dialog>
