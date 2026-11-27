@@ -24,6 +24,6 @@ python3 -m http.server 4173 --bind 0.0.0.0
 
 ## النشر على GitHub Pages
 
-يوجد سير عمل GitHub Actions في `.github/workflows/deploy-pages.yml` ينشر ملفات الموقع الثابتة عند الدفع إلى فرع المشروع الحالي. بعد تفعيل GitHub Pages ونجاح سير العمل، سيكون رابط الموقع:
+ينشر سير عمل GitHub Actions في `.github/workflows/deploy-pages.yml` ملفات الموقع الثابتة عند الدفع إلى فرع المشروع الحالي. بعد نجاح سير العمل، سيكون الموقع متاحًا هنا:
 
 https://markosbin4u.github.io/arena-ai-workspace/
