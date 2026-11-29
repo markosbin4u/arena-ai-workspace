@@ -70,7 +70,9 @@ class WorkoutViewModel(application: Application) : AndroidViewModel(application)
                             )
                             ExerciseCardState(ex, last, stats, today)
                         }
-                    }) { cards -> cards }
+                    }.toList()) { cards: Array<ExerciseCardState> ->
+                        cards.toList()
+                    }
                 }
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())

@@ -431,7 +431,7 @@ private fun ArtContext.legPress() {
     rect(0.30f, 0.46f, 0.46f, 0.54f, pad, 0.03f)              // مقعد
     rect(0.28f, 0.52f, 0.34f, 0.60f, padSoft, 0.02f)
     filledPath(
-        listOf(0.52f, 0.22f, 0.78f, 0.44f, 0.74f, 0.50f, 0.48f, 0.30f),
+        listOf(0.52f to 0.22f, 0.78f to 0.44f, 0.74f to 0.50f, 0.48f to 0.30f),
         pad,
     )                                                          // منصة القدم
     circle(0.60f, 0.40f, 0.06f, weight)
@@ -447,7 +447,7 @@ private fun ArtContext.hackSquat() {
     rect(0.36f, 0.30f, 0.52f, 0.36f, pad, 0.03f)              // مسند الكتف
     rect(0.36f, 0.36f, 0.50f, 0.58f, padSoft, 0.03f)
     filledPath(
-        listOf(0.34f, 0.72f, 0.54f, 0.66f, 0.58f, 0.72f, 0.38f, 0.78f),
+        listOf(0.34f to 0.72f, 0.54f to 0.66f, 0.58f to 0.72f, 0.38f to 0.78f),
         pad,
     )                                                          // منصة القدمين
     circle(0.30f, 0.34f, 0.05f, weight)
@@ -534,7 +534,7 @@ private fun ArtContext.preacherCurl() {
     rect(0.32f, 0.58f, 0.52f, 0.64f, pad, 0.03f)
     rect(0.32f, 0.40f, 0.40f, 0.58f, pad, 0.04f)
     filledPath(
-        listOf(0.40f, 0.40f, 0.60f, 0.32f, 0.62f, 0.40f, 0.42f, 0.48f),
+        listOf(0.40f to 0.40f, 0.60f to 0.32f, 0.62f to 0.40f, 0.42f to 0.48f),
         padSoft,
     )                                                          // وسادة مائلة
     bar(0.62f, 0.44f, 0.70f, 0.34f, 0.016f, weight)            // بار
@@ -613,7 +613,7 @@ private fun ArtContext.abCrunch() {
 
 private fun ArtContext.treadmill() {
     filledPath(
-        listOf(0.22f, 0.84f, 0.72f, 0.84f, 0.66f, 0.72f, 0.28f, 0.72f),
+        listOf(0.22f to 0.84f, 0.72f to 0.84f, 0.66f to 0.72f, 0.28f to 0.72f),
         frameSoft,
     )                                                          // السير
     rect(0.26f, 0.72f, 0.68f, 0.76f, pad, 0.02f)

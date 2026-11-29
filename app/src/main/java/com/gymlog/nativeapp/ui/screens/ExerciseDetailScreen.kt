@@ -279,7 +279,8 @@ fun ExerciseDetailScreen(
             val secondary = alternatives.filterNot { it.id == exercise.id }
             if (secondary.isNotEmpty()) {
                 item { SectionTitle("بدائل لو الآلة مشغولة") }
-                items(secondary.take(3)) { alt ->
+                items(secondary.take(3).size) { index ->
+                    val alt = secondary[index]
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
