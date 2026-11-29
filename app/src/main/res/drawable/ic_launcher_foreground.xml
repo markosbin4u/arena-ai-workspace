@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Barbell: drawn inside the safe zone of the adaptive icon. -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M22,50h8v8h-8z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,46h6v16h-6z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,52h36v4h-36z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M72,46h6v16h-6z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M78,50h8v8h-8z" />
+</vector>
