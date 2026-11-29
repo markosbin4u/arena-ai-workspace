@@ -144,10 +144,12 @@ private fun ExerciseLibrary(
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             item {
+                val scrollState = androidx.compose.foundation.rememberScrollState()
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .horizontalScrollRow(),
+                        .then(androidx.compose.foundation.horizontalScroll(scrollState))
+                        .padding(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     FilterChipCompat(
@@ -179,11 +181,6 @@ private fun ExerciseLibrary(
     }
 }
 
-@Composable
-private fun Modifier.horizontalScrollRow(): Modifier {
-    val scrollState = androidx.compose.foundation.rememberScrollState()
-    return this.then(androidx.compose.foundation.horizontalScroll(scrollState))
-}
 
 @Composable
 private fun FilterChipCompat(label: String, selected: Boolean, onClick: () -> Unit) {

@@ -9,6 +9,8 @@ import kotlin.math.roundToInt
  * وحدة الوزن المفضلة. التخزين دائمًا بالكيلوغرام، والتحويل يحدث في العرض فقط،
  * حتى لا تختلط الوحدات في السجلات.
  */
+private const val KG_TO_LB = 2.2046226218
+
 enum class WeightUnit(val id: String, val labelAr: String) {
     KG("kg", "كغ"),
     LB("lb", "رطل"),
@@ -36,9 +38,7 @@ enum class WeightUnit(val id: String, val labelAr: String) {
         return "${df.format(value)} $labelAr"
     }
 
-    private companion object {
-        const val KG_TO_LB = 2.2046226218
-    }
+
 }
 
 /** تقريب لزيادة عملية في الحمل، مثل 2.5 كغ. */
