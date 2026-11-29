@@ -22,6 +22,8 @@ android {
 
     buildTypes {
         release {
+            // APK للتجربة المباشرة من GitHub Release؛ يُوقّع بمفتاح التصحيح عمدًا.
+            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -41,6 +43,12 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    splits {
+        abi {
+            isEnable = false
+        }
     }
 
     packaging {

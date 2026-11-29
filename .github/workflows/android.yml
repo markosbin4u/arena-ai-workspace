@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: android-ci-${{ github.ref }}
@@ -110,3 +110,22 @@ jobs:
           name: gymlog-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: ignore
+
+      - name: Build installable APK (debug signing, for direct download)
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleRelease --stacktrace --console=plain 2>&1 | tee -a /tmp/build.log
+          mkdir -p dist
+          cp app/build/outputs/apk/release/*.apk "dist/GymLog-0.1.0-test.apk"
+
+      - name: Publish APK as pre-release
+        if: success() && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="apk-latest"
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" dist/*.apk \
+            --title "GymLog APK (تلقائي)" \
+            --notes "بناء تلقائي من آخر commit على هذا الفرع. APK للتجربة فقط (موقّع بمفتاح التصحيح، غير مناسب للنشر على المتجر). المصدر: ${{ github.sha }}" \
+            --prerelease
