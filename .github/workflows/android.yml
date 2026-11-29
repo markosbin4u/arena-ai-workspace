@@ -49,10 +49,28 @@ jobs:
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
 
       - name: Unit tests
-        run: ./gradlew :app:testDebugUnitTest --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew :app:testDebugUnitTest --stacktrace --console=plain 2>&1 | tee /tmp/build.log
 
       - name: Assemble debug APK
-        run: ./gradlew :app:assembleDebug --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleDebug --stacktrace --console=plain 2>&1 | tee -a /tmp/build.log
+
+      # لا يمكن تنزيل السجلات دائمًا؛ نُصدر أهم الأخطاء كتعليقات قابلة للقراءة عبر API
+      - name: Surface build errors as annotations
+        if: always()
+        run: |
+          if [ -f /tmp/build.log ]; then
+            grep -E "^(e: |FAILURE:|> Task .* FAILED|.*error:)" /tmp/build.log | head -25 | while IFS= read -r line; do
+              clean=$(printf '%s' "$line" | tr -d '\r' | cut -c1-900)
+              echo "::error title=Gradle::$clean"
+              echo "Gradle failure: $clean"
+            done
+            echo "----- last 60 lines -----"
+            tail -60 /tmp/build.log
+          fi
 
       - name: Upload unit test report
         if: always()
