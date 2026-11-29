@@ -1,6 +1,8 @@
 package com.gymlog.nativeapp.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,18 +13,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.gymlog.nativeapp.data.EquipmentCatalog
 import com.gymlog.nativeapp.data.ExerciseCatalog
@@ -39,6 +39,9 @@ import com.gymlog.nativeapp.data.TemplateCatalog
 import com.gymlog.nativeapp.data.WorkoutViewModel
 import com.gymlog.nativeapp.domain.Exercise
 import com.gymlog.nativeapp.domain.MuscleGroup
+import com.gymlog.nativeapp.ui.components.MachineArt
+import com.gymlog.nativeapp.ui.components.MachineIllustration
+import com.gymlog.nativeapp.ui.theme.Palette
 
 private enum class LibraryTab(val label: String) {
     EXERCISES("تمارين"),
@@ -55,21 +58,25 @@ fun LibraryScreen(
     var tab by remember { mutableStateOf(LibraryTab.EXERCISES) }
     var muscleFilter by remember { mutableStateOf<MuscleGroup?>(null) }
 
-    Column(modifier = modifier.fillMaxSize().testTag("library_screen")) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Palette.Background)
+            .testTag("library_screen"),
+    ) {
         Text(
             text = "المكتبة",
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
+            style = MaterialTheme.typography.headlineMedium,
+            color = Palette.Ink,
+            modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 8.dp),
         )
 
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .background(
-                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-                    RoundedCornerShape(22.dp),
-                )
+                .padding(horizontal = 18.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(Palette.SurfaceSoft)
                 .padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -78,19 +85,18 @@ fun LibraryScreen(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(
-                            if (active) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent,
-                        )
+                        .clip(RoundedCornerShape(11.dp))
+                        .background(if (active) Palette.Surface else androidx.compose.ui.graphics.Color.Transparent)
                         .clickable { tab = entry }
-                        .padding(vertical = 8.dp)
+                        .padding(vertical = 9.dp)
                         .testTag("library_tab_${entry.name.lowercase()}"),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = entry.label,
-                        color = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                        color = if (active) Palette.Ink else Palette.InkSoft,
                         style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
                     )
                 }
             }
@@ -105,7 +111,6 @@ fun LibraryScreen(
             )
 
             LibraryTab.EQUIPMENT -> EquipmentLibrary()
-
             LibraryTab.PLANS -> TemplateLibrary(onExerciseClick = onExerciseClick)
         }
     }
@@ -131,19 +136,19 @@ private fun ExerciseLibrary(
     }
 
     Column(Modifier.fillMaxSize()) {
-        androidx.compose.material3.OutlinedTextField(
+        OutlinedTextField(
             value = query,
             onValueChange = { query = it },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            placeholder = { Text("ابحث بالعربية أو الإنجليزية") },
+                .padding(horizontal = 18.dp, vertical = 10.dp),
+            placeholder = { Text("ابحث عن تمرين أو جهاز", color = Palette.InkFaint) },
             singleLine = true,
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(14.dp),
         )
         LazyColumn(
-            contentPadding = PaddingValues(bottom = 96.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            contentPadding = PaddingValues(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             item {
                 val scrollState = rememberScrollState()
@@ -151,86 +156,82 @@ private fun ExerciseLibrary(
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(scrollState)
-                        .padding(horizontal = 16.dp),
+                        .padding(horizontal = 18.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    FilterChipCompat(
-                        label = "الكل",
-                        selected = muscleFilter == null,
-                        onClick = { onFilterChange(null) },
-                    )
+                    MuscleChip("الكل", muscleFilter == null) { onFilterChange(null) }
                     MuscleGroup.entries.forEach { muscle ->
-                        FilterChipCompat(
-                            label = muscle.nameAr,
-                            selected = muscleFilter == muscle,
-                            onClick = { onFilterChange(if (muscleFilter == muscle) null else muscle) },
-                        )
+                        MuscleChip(muscle.nameAr, muscleFilter == muscle) {
+                            onFilterChange(if (muscleFilter == muscle) null else muscle)
+                        }
                     }
                 }
             }
             item {
                 Text(
-                    text = "${exercises.size} تمرينًا",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    text = "${exercises.size} تمرينًا — كل واحدة معاها صورة الآلة",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Palette.InkFaint,
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 2.dp),
                 )
             }
             items(exercises, key = { it.id }) { exercise ->
-                ExerciseRow(exercise = exercise, onClick = { onExerciseClick(exercise) })
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 18.dp, vertical = 3.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Palette.Surface)
+                        .clickable { onExerciseClick(exercise) }
+                        .padding(9.dp)
+                        .testTag("library_exercise_${exercise.id}"),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    MachineIllustration(
+                        art = MachineArt.forEquipment(exercise.equipmentId),
+                        modifier = Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)),
+                        compact = true,
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            exercise.nameAr,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = Palette.Ink,
+                        )
+                        Text(
+                            exercise.nameEn,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Palette.InkFaint,
+                        )
+                        Text(
+                            text = exercise.primaryMuscles.joinToString("، ") { it.nameAr },
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Palette.InkSoft,
+                        )
+                    }
+                    Text("‹", style = MaterialTheme.typography.titleLarge, color = Palette.InkFaint)
+                }
             }
         }
     }
 }
 
-
 @Composable
-private fun FilterChipCompat(label: String, selected: Boolean, onClick: () -> Unit) {
-    AssistChip(
-        onClick = onClick,
-        label = { Text(label) },
-        modifier = Modifier.testTag("filter_$label"),
-    )
-}
-
-@Composable
-private fun ExerciseRow(exercise: Exercise, onClick: () -> Unit) {
-    Row(
+private fun MuscleChip(label: String, active: Boolean, onClick: () -> Unit) {
+    Box(
         modifier = Modifier
-            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(if (active) Palette.Accent else Palette.Surface)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp)
-            .testTag("library_exercise_${exercise.id}"),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(horizontal = 12.dp, vertical = 7.dp),
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(exercise.nameAr, style = MaterialTheme.typography.titleMedium)
-            Text(
-                exercise.nameEn,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-            )
-            val equipment = runCatching { EquipmentCatalog.get(exercise.equipmentId) }.getOrNull()
-            Text(
-                text = listOfNotNull(
-                    equipment?.nameAr,
-                    exercise.difficulty.nameAr,
-                    "${exercise.primaryMuscles.joinToString("، ") { it.nameAr }}",
-                ).joinToString(" • "),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
-            )
-        }
         Text(
-            text = "‹",
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f),
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (active) androidx.compose.ui.graphics.Color.White else Palette.InkSoft,
         )
     }
-    HorizontalDivider(
-        modifier = Modifier.padding(horizontal = 16.dp),
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
-    )
 }
 
 @Composable
@@ -238,57 +239,68 @@ private fun EquipmentLibrary() {
     var query by remember { mutableStateOf("") }
     val equipmentList = remember(query) {
         EquipmentCatalog.all.filter {
-            query.isBlank() || it.nameAr.contains(query.trim(), ignoreCase = true) ||
+            query.isBlank() ||
+                it.nameAr.contains(query.trim(), ignoreCase = true) ||
                 it.nameEn.contains(query.trim(), ignoreCase = true)
         }
     }
     LazyColumn(
-        contentPadding = PaddingValues(top = 8.dp, bottom = 96.dp),
+        contentPadding = PaddingValues(top = 10.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item {
-            androidx.compose.material3.OutlinedTextField(
+            OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                placeholder = { Text("ابحث عن جهاز") },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp),
+                placeholder = { Text("ابحث عن جهاز", color = Palette.InkFaint) },
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(14.dp),
             )
         }
         items(equipmentList, key = { it.id }) { equipment ->
-            Card(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
+                    .padding(horizontal = 18.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(Palette.Surface)
+                    .padding(12.dp)
                     .testTag("equipment_card_${equipment.id}"),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             ) {
-                Column(Modifier.padding(14.dp)) {
-                    Text(equipment.nameAr, style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        equipment.nameEn,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    MachineIllustration(
+                        art = MachineArt.forEquipment(equipment.id),
+                        modifier = Modifier.size(72.dp).clip(RoundedCornerShape(12.dp)),
+                        compact = true,
                     )
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = "العضلات: " + equipment.muscleHighlights.joinToString("، ") { it.nameAr },
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    Text("الضبط:", style = MaterialTheme.typography.labelLarge)
-                    equipment.setupStepsAr.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
-                    Spacer(Modifier.height(4.dp))
-                    Text("أخطاء شائعة:", style = MaterialTheme.typography.labelLarge)
-                    equipment.commonMistakesAr.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = "⚠ ${equipment.safetyNoteAr}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.tertiary,
-                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(equipment.nameAr, style = MaterialTheme.typography.titleMedium, color = Palette.Ink)
+                        Text(equipment.nameEn, style = MaterialTheme.typography.labelMedium, color = Palette.InkFaint)
+                        Text(
+                            equipment.muscleHighlights.joinToString("، ") { it.nameAr },
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Palette.Accent,
+                        )
+                    }
                 }
+                Spacer(Modifier.height(8.dp))
+                Text("الضبط", style = MaterialTheme.typography.labelLarge, color = Palette.Ink)
+                equipment.setupStepsAr.forEach {
+                    Text("• $it", style = MaterialTheme.typography.bodyMedium, color = Palette.InkSoft)
+                }
+                Spacer(Modifier.height(4.dp))
+                Text("أخطاء شائعة", style = MaterialTheme.typography.labelLarge, color = Palette.Ink)
+                equipment.commonMistakesAr.forEach {
+                    Text("• $it", style = MaterialTheme.typography.bodyMedium, color = Palette.InkSoft)
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = "⚠ ${equipment.safetyNoteAr}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Palette.Amber,
+                )
             }
         }
     }
@@ -297,53 +309,67 @@ private fun EquipmentLibrary() {
 @Composable
 private fun TemplateLibrary(onExerciseClick: (Exercise) -> Unit) {
     LazyColumn(
-        contentPadding = PaddingValues(top = 8.dp, bottom = 96.dp),
+        contentPadding = PaddingValues(top = 10.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         items(TemplateCatalog.all, key = { it.id }) { template ->
-            Card(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
+                    .padding(horizontal = 18.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(Palette.Surface)
+                    .padding(14.dp)
                     .testTag("template_card_${template.id}"),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             ) {
-                Column(Modifier.padding(14.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(template.nameAr, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(template.nameAr, style = MaterialTheme.typography.titleMedium, color = Palette.Ink, modifier = Modifier.weight(1f))
+                    Box(
+                        Modifier
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(Palette.AccentSoft)
+                            .padding(horizontal = 10.dp, vertical = 3.dp),
+                    ) {
                         Text(
-                            text = "${template.daysPerWeek} أيام في الأسبوع",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.primary,
+                            "${template.daysPerWeek} أيام",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Palette.AccentDeep,
                         )
                     }
-                    Text(template.nameEn, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
-                    Spacer(Modifier.height(6.dp))
-                    Text(template.goalAr, style = MaterialTheme.typography.bodyMedium)
-                    Text(template.descriptionAr, style = MaterialTheme.typography.bodyMedium)
-                    Spacer(Modifier.height(8.dp))
-                    template.days.forEach { day ->
-                        Text("— ${day.titleAr} (${day.focusAr})", style = MaterialTheme.typography.labelLarge)
-                        day.items.forEach { item ->
-                            val exercise = runCatching { ExerciseCatalog.get(item.exerciseId) }.getOrNull()
+                }
+                Text(template.descriptionAr, style = MaterialTheme.typography.bodyMedium, color = Palette.InkSoft)
+                Spacer(Modifier.height(8.dp))
+                template.days.forEach { day ->
+                    Text("— ${day.titleAr}", style = MaterialTheme.typography.labelLarge, color = Palette.Accent)
+                    day.items.forEach { item ->
+                        val exercise = runCatching { ExerciseCatalog.get(item.exerciseId) }.getOrNull()
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { exercise?.let(onExerciseClick) }
+                                .padding(vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
                             Text(
-                                text = "• ${exercise?.nameAr ?: item.exerciseId} — ${item.sets}×${item.repMin}-${item.repMax}",
+                                text = exercise?.nameAr ?: item.exerciseId,
                                 style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier
-                                    .clickable {
-                                        exercise?.let(onExerciseClick)
-                                    }
-                                    .padding(vertical = 1.dp),
+                                color = Palette.Ink,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Text(
+                                text = "${item.sets}×${item.repMin}-${item.repMax}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Palette.InkFaint,
                             )
                         }
-                        Spacer(Modifier.height(4.dp))
                     }
-                    Text(
-                        text = "الأرقام إرشادية للبالغين الأصحاء وقابلة للتعديل، وليست وصفة شخصية.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                    )
+                    Spacer(Modifier.height(4.dp))
                 }
+                Text(
+                    "أرقام إرشادية قابلة للتعديل، وليست وصفة شخصية.",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Palette.InkFaint,
+                )
             }
         }
     }

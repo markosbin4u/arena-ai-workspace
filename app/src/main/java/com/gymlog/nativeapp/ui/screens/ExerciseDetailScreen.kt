@@ -4,12 +4,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,8 +19,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -41,9 +42,12 @@ import com.gymlog.nativeapp.data.WorkoutViewModel
 import com.gymlog.nativeapp.data.local.SetLogEntity
 import com.gymlog.nativeapp.domain.Exercise
 import com.gymlog.nativeapp.domain.MuscleRole
-import com.gymlog.nativeapp.ui.components.BodyMap
-import com.gymlog.nativeapp.ui.theme.PrimaryMuscleColor
-import com.gymlog.nativeapp.util.WeightUnit
+import com.gymlog.nativeapp.domain.formatKg
+import com.gymlog.nativeapp.domain.formatSets
+import com.gymlog.nativeapp.ui.components.MachineArt
+import com.gymlog.nativeapp.ui.components.MachineIllustration
+import com.gymlog.nativeapp.ui.components.RolePill
+import com.gymlog.nativeapp.ui.theme.Palette
 
 @Composable
 fun ExerciseDetailScreen(
@@ -53,184 +57,284 @@ fun ExerciseDetailScreen(
     onOpenExercise: (Exercise) -> Unit,
 ) {
     var showLogDialog by remember { mutableStateOf(false) }
-    var snackbar by remember { mutableStateOf<String?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
+
     val lastSetFlow = remember(exercise.id) { viewModel.lastSetFor(exercise.id) }
     val lastSet by lastSetFlow.collectAsStateWithLifecycle()
+    val statsFlow = remember(exercise.id) { viewModel.statsFor(exercise.id) }
+    val stats by statsFlow.collectAsStateWithLifecycle()
+    val todayFlow = remember(exercise.id) { viewModel.todayStatsFor(exercise.id) }
+    val today by todayFlow.collectAsStateWithLifecycle()
+    val historyFlow = remember(exercise.id) { viewModel.historyFor(exercise.id) }
+    val history by historyFlow.collectAsStateWithLifecycle()
+
     val equipment = remember(exercise.equipmentId) {
         runCatching { EquipmentCatalog.get(exercise.equipmentId) }.getOrNull()
     }
     val alternatives = remember(exercise.id) { ExerciseCatalog.alternativesFor(exercise.id) }
 
-    Column(Modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TextButton(onClick = onBack) { Text("رجوع ›") }
-            Spacer(Modifier.weight(1f))
-        }
+    Box(Modifier.fillMaxSize().background(Palette.Background)) {
         LazyColumn(
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                bottom = 110.dp,
-            ),
+            contentPadding = PaddingValues(bottom = 120.dp),
         ) {
+            // ---- الهيدر: صورة الآلة أول شيء ----
             item {
-                Text(exercise.nameAr, style = MaterialTheme.typography.headlineSmall)
-                Text(
-                    exercise.nameEn,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = listOfNotNull(
-                        equipment?.nameAr,
-                        exercise.difficulty.nameAr,
-                    ).joinToString(" • "),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-            item { Spacer(Modifier.height(12.dp)) }
-            item {
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    shape = RoundedCornerShape(18.dp),
-                ) {
-                    Column(Modifier.padding(14.dp)) {
-                        Text("العضلات", style = MaterialTheme.typography.titleMedium)
-                        Spacer(Modifier.height(6.dp))
-                        exercise.muscles.forEach { target ->
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(
-                                    modifier = Modifier
-                                        .width(10.dp)
-                                        .height(10.dp)
-                                        .clip(RoundedCornerShape(50))
-                                        .background(
-                                            if (target.role == MuscleRole.PRIMARY) PrimaryMuscleColor
-                                            else MaterialTheme.colorScheme.secondary,
-                                        ),
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Text(
-                                    text = "${target.muscle.nameAr} — ${target.role.nameAr}",
-                                    style = MaterialTheme.typography.bodyLarge,
-                                )
-                            }
+                Column(Modifier.padding(18.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(
+                            onClick = onBack,
+                            contentPadding = PaddingValues(horizontal = 4.dp),
+                        ) {
+                            Text("‹ رجوع", color = Palette.Accent)
                         }
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.weight(1f))
                         Text(
-                            text = "«استهداف مباشر» يعني أن العضلة هي المحور الأساسي للحركة، و«مساعدة» تعني أنها تشارك دون أن تكون الهدف. لا يوجد عزل كامل لأي عضلة.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                            text = equipment?.nameAr ?: "",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Palette.InkFaint,
                         )
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    MachineIllustration(
+                        art = MachineArt.forEquipment(exercise.equipmentId),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(230.dp)
+                            .clip(RoundedCornerShape(22.dp)),
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    Text(
+                        text = exercise.nameAr,
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = Palette.Ink,
+                    )
+                    Text(
+                        text = exercise.nameEn,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Palette.InkFaint,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        exercise.muscles.forEach { target ->
+                            RolePill(target.role)
+                        }
+                    }
+                }
+            }
+
+            // ---- العدّادات: أهم شيء ----
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 18.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    BigStat(
+                        value = formatSets(today.sets),
+                        label = "عدات اليوم",
+                        background = Palette.AccentSoft,
+                        color = Palette.AccentDeep,
+                        modifier = Modifier.weight(1f),
+                    )
+                    BigStat(
+                        value = formatKg(today.volumeKg),
+                        label = "كيلو اليوم",
+                        background = Palette.GreenSoft,
+                        color = Palette.Green,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 18.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    BigStat(
+                        value = formatSets(stats.sets),
+                        label = "إجمالي العدات",
+                        background = Palette.SurfaceSoft,
+                        color = Palette.Ink,
+                        modifier = Modifier.weight(1f),
+                        small = true,
+                    )
+                    BigStat(
+                        value = formatKg(stats.volumeKg),
+                        label = "إجمالي الكيلو",
+                        background = Palette.BlueSoft,
+                        color = Palette.Blue,
+                        modifier = Modifier.weight(1f),
+                        small = true,
+                    )
+                    BigStat(
+                        value = if (stats.bestWeightKg > 0) formatKg(stats.bestWeightKg) else "—",
+                        label = "أعلى وزن",
+                        background = Palette.AmberSoft,
+                        color = Palette.Amber,
+                        modifier = Modifier.weight(1f),
+                        small = true,
+                    )
+                }
+            }
+
+            // ---- المجموعات المسجّلة (العدات والكيلو) ----
+            item {
+                SectionTitle("سجل المجموعات", trailing = "${history.size}")
+            }
+            if (history.isEmpty()) {
+                item {
+                    Text(
+                        text = "ما سجّلت ولا مجموعة بعد. اضغط «سجّل مجموعة» تحت.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Palette.InkSoft,
+                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp),
+                    )
+                }
+            } else {
+                items(history.size) { index ->
+                    val log = history[index]
+                    SetRow(
+                        index = history.size - index,
+                        log = log,
+                        onDelete = { viewModel.deleteSet(log.id) },
+                    )
+                }
+            }
+
+            // ---- العضلات ----
+            item {
+                SectionCard("العضلات المستهدفة") {
+                    exercise.muscles.forEach { target ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(vertical = 2.dp),
+                        ) {
+                            Box(
+                                Modifier
+                                    .size(9.dp)
+                                    .clip(RoundedCornerShape(50))
+                                    .background(
+                                        if (target.role == MuscleRole.PRIMARY) Palette.Accent
+                                        else Palette.Green,
+                                    ),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = "${target.muscle.nameAr} — ${target.role.nameAr}",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = Palette.Ink,
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = "«مباشر» تعني أن العضلة محور الحركة، و«مساعدة» تشارك دون أن تكون الهدف. لا يوجد عزل كامل.",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Palette.InkFaint,
+                    )
+                }
+            }
+
+            // ---- كيف تستخدم الآلة ----
+            item {
+                SectionCard("ضبط الآلة") {
+                    exercise.setupStepsAr.forEachIndexed { i, step ->
+                        Text("${i + 1}. $step", style = MaterialTheme.typography.bodyLarge, color = Palette.Ink)
                     }
                 }
             }
             item {
-                Spacer(Modifier.height(10.dp))
-                BodyMap(
-                    selected = exercise.primaryMuscles.firstOrNull(),
-                    onMuscleSelected = {},
-                    highlightedPrimary = exercise.primaryMuscles,
-                    highlightedSecondary = exercise.secondaryMuscles,
-                )
-            }
-            item {
-                SectionCard("خطوات الضبط") {
-                    exercise.setupStepsAr.forEach { Text("• $it", style = MaterialTheme.typography.bodyLarge) }
-                }
-            }
-            item {
                 SectionCard("طريقة الأداء") {
-                    exercise.executionStepsAr.forEachIndexed { index, step ->
-                        Text("${index + 1}. $step", style = MaterialTheme.typography.bodyLarge)
+                    exercise.executionStepsAr.forEachIndexed { i, step ->
+                        Text("${i + 1}. $step", style = MaterialTheme.typography.bodyLarge, color = Palette.Ink)
                     }
                 }
             }
             item {
                 SectionCard("أخطاء شائعة") {
                     exercise.commonMistakesAr.forEach {
-                        Text("• $it", style = MaterialTheme.typography.bodyLarge)
+                        Text("• $it", style = MaterialTheme.typography.bodyLarge, color = Palette.Ink)
                     }
                 }
             }
             item {
-                Card(
-                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f),
-                    ),
-                    shape = RoundedCornerShape(16.dp),
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 18.dp, vertical = 8.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Palette.AmberSoft)
+                        .padding(14.dp),
                 ) {
-                    Column(Modifier.padding(14.dp)) {
-                        Text("سلامة", style = MaterialTheme.typography.titleMedium)
-                        Spacer(Modifier.height(4.dp))
-                        Text(exercise.safetyNoteAr, style = MaterialTheme.typography.bodyLarge)
-                    }
+                    Text("سلامة", style = MaterialTheme.typography.titleMedium, color = Palette.Amber)
+                    Spacer(Modifier.height(4.dp))
+                    Text(exercise.safetyNoteAr, style = MaterialTheme.typography.bodyLarge, color = Palette.Ink)
                 }
             }
-            item {
-                lastSet?.let { last ->
-                    SectionCard("آخر أداء") {
-                        Text(
-                            "${WeightUnit.KG.format(last.weightKg)} × ${last.reps} تكرار — ${formatDate(last.createdAt)}",
-                            style = MaterialTheme.typography.bodyLarge,
+
+            // ---- البدائل ----
+            val secondary = alternatives.filterNot { it.id == exercise.id }
+            if (secondary.isNotEmpty()) {
+                item { SectionTitle("بدائل لو الآلة مشغولة") }
+                items(secondary.take(3)) { alt ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 18.dp, vertical = 4.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(Palette.Surface)
+                            .padding(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        MachineIllustration(
+                            art = MachineArt.forEquipment(alt.equipmentId),
+                            modifier = Modifier.size(52.dp).clip(RoundedCornerShape(10.dp)),
+                            compact = true,
                         )
-                    }
-                }
-            }
-            item {
-                val secondary = alternatives.filterNot { it.id == exercise.id }
-                if (secondary.isNotEmpty()) {
-                    SectionCard("بدائل قريبة") {
-                        secondary.take(4).forEach { alt ->
-                            Text(
-                                text = "• ${alt.nameAr} (${alt.difficulty.nameAr})",
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 2.dp)
-                                    .testTag("alternative_${alt.id}"),
-                            )
-                        }
-                        Spacer(Modifier.height(4.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            secondary.take(2).forEach { alt ->
-                                TextButton(onClick = { onOpenExercise(alt) }) {
-                                    Text(alt.nameAr)
-                                }
-                            }
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            alt.nameAr,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = Palette.Ink,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = { onOpenExercise(alt) }) {
+                            Text("افتح", color = Palette.Accent)
                         }
                     }
                 }
-            }
-            item {
-                Text(
-                    text = "المعلومات إرشادية عامة وليست تشخيصًا أو برنامجًا شخصيًا. راجع مختصًا عند وجود إصابة أو حالة صحية.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                    modifier = Modifier.padding(top = 12.dp),
-                )
             }
         }
 
-        Box(Modifier.fillMaxWidth()) {
+        // ---- زر التسجيل ثابت أسفل ----
+        Column(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .background(Palette.Background.copy(alpha = 0.96f))
+                .padding(18.dp),
+        ) {
             Button(
                 onClick = { showLogDialog = true },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp)
                     .height(56.dp)
                     .testTag("log_set_button"),
                 shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                colors = ButtonDefaults.buttonColors(containerColor = Palette.Accent),
             ) {
                 Text("سجّل مجموعة", style = MaterialTheme.typography.titleMedium)
+            }
+            message?.let {
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(it, style = MaterialTheme.typography.labelMedium, color = Palette.Green)
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = { message = null }) { Text("حسنًا") }
+                }
             }
         }
     }
@@ -248,42 +352,115 @@ fun ExerciseDetailScreen(
                     note = note,
                     onSaved = {
                         showLogDialog = false
-                        snackbar = "تم حفظ المجموعة محليًا."
+                        message = "تم الحفظ: ${formatKg(weightKg)} × $reps"
                     },
-                    onError = { snackbar = it },
+                    onError = { message = it },
                 )
             },
         )
     }
+}
 
-    snackbar?.let { message ->
-        Card(
-            modifier = Modifier.padding(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+@Composable
+private fun BigStat(
+    value: String,
+    label: String,
+    background: androidx.compose.ui.graphics.Color,
+    color: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier,
+    small: Boolean = false,
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(background)
+            .padding(horizontal = 12.dp, vertical = if (small) 8.dp else 12.dp),
+    ) {
+        Text(
+            text = value,
+            style = if (small) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
+            color = color,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = color.copy(alpha = 0.8f),
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun SetRow(index: Int, log: SetLogEntity, onDelete: () -> Unit) {
+    val volume = log.weightKg * log.reps
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 18.dp, vertical = 3.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(Palette.Surface)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(28.dp)
+                .clip(RoundedCornerShape(50))
+                .background(Palette.SurfaceSoft),
+            contentAlignment = Alignment.Center,
         ) {
-            Row(
-                Modifier.fillMaxWidth().padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(message, modifier = Modifier.weight(1f))
-                TextButton(onClick = { snackbar = null }) { Text("حسنًا") }
-            }
+            Text("$index", style = MaterialTheme.typography.labelMedium, color = Palette.InkSoft)
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = "${formatKg(log.weightKg)} × ${log.reps} عدة",
+                style = MaterialTheme.typography.titleMedium,
+                color = Palette.Ink,
+            )
+            Text(
+                text = "حجم: ${formatKg(volume)} • ${formatDate(log.createdAt)}",
+                style = MaterialTheme.typography.labelMedium,
+                color = Palette.InkFaint,
+            )
+        }
+        TextButton(onClick = onDelete) {
+            Text("حذف", color = Palette.InkFaint, style = MaterialTheme.typography.labelMedium)
+        }
+    }
+}
+
+@Composable
+private fun SectionTitle(title: String, trailing: String? = null) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(title, style = MaterialTheme.typography.titleMedium, color = Palette.Ink)
+        Spacer(Modifier.weight(1f))
+        trailing?.let {
+            Text(it, style = MaterialTheme.typography.labelMedium, color = Palette.InkFaint)
         }
     }
 }
 
 @Composable
 private fun SectionCard(title: String, content: @Composable () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        shape = RoundedCornerShape(16.dp),
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 18.dp, vertical = 6.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(Palette.Surface)
+            .padding(14.dp),
     ) {
-        Column(Modifier.padding(14.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(6.dp))
-            content()
-        }
+        Text(title, style = MaterialTheme.typography.titleMedium, color = Palette.Ink)
+        Spacer(Modifier.height(6.dp))
+        content()
     }
 }
 
@@ -301,17 +478,12 @@ fun LogSetDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("تسجيل مجموعة — ${exercise.nameAr}") },
+        containerColor = Palette.Surface,
+        title = { Text("سجّل مجموعة", color = Palette.Ink) },
         text = {
             Column {
-                lastSet?.let {
-                    Text(
-                        text = "آخر أداء: ${WeightUnit.KG.format(it.weightKg)} × ${it.reps}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                }
+                Text(exercise.nameAr, style = MaterialTheme.typography.labelLarge, color = Palette.Accent)
+                Spacer(Modifier.height(10.dp))
                 OutlinedTextField(
                     value = weight,
                     onValueChange = { weight = it },
@@ -324,7 +496,7 @@ fun LogSetDialog(
                 OutlinedTextField(
                     value = reps,
                     onValueChange = { reps = it },
-                    label = { Text("التكرارات") },
+                    label = { Text("عدد العدات (تكرارات)") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("reps_field"),
@@ -337,6 +509,16 @@ fun LogSetDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                val w = weight.trim().replace(',', '.').toDoubleOrNull()
+                val r = reps.trim().toIntOrNull()
+                if (w != null && r != null) {
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        text = "الحجم المحسوب: ${formatKg(w * r)}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Palette.InkSoft,
+                    )
+                }
                 error?.let {
                     Spacer(Modifier.height(8.dp))
                     Text(it, color = MaterialTheme.colorScheme.error)
@@ -344,21 +526,22 @@ fun LogSetDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            Button(
                 onClick = {
                     val w = weight.trim().replace(',', '.').toDoubleOrNull()
                     val r = reps.trim().toIntOrNull()
                     if (w == null || r == null) {
-                        error = "أدخل رقمًا صحيحًا للوزن والتكرارات."
+                        error = "أدخل رقمًا صحيحًا للوزن والعدات."
                     } else {
                         onSave(w, r, note)
                     }
                 },
+                colors = ButtonDefaults.buttonColors(containerColor = Palette.Accent),
                 modifier = Modifier.testTag("save_set_button"),
             ) { Text("حفظ") }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("إلغاء") }
+            TextButton(onClick = onDismiss) { Text("إلغاء", color = Palette.InkSoft) }
         },
     )
 }

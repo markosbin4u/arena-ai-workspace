@@ -4,17 +4,18 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.List
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,11 +24,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.gymlog.nativeapp.data.ExerciseCatalog
 import com.gymlog.nativeapp.data.WorkoutViewModel
 import com.gymlog.nativeapp.domain.Exercise
 import com.gymlog.nativeapp.ui.screens.BodyMapScreen
@@ -37,9 +41,14 @@ import com.gymlog.nativeapp.ui.screens.HomeScreen
 import com.gymlog.nativeapp.ui.screens.LibraryScreen
 import com.gymlog.nativeapp.ui.screens.SettingsScreen
 import com.gymlog.nativeapp.ui.theme.GymLogTheme
+import com.gymlog.nativeapp.ui.theme.Palette
 
-private enum class Screen {
-    HOME, BODY, LIBRARY, HISTORY, SETTINGS
+private enum class Screen(val label: String, val icon: String) {
+    HOME("الرئيسية", "⌂"),
+    BODY("الجسم", "◉"),
+    LIBRARY("المكتبة", "▤"),
+    HISTORY("السجل", "▦"),
+    SETTINGS("الإعدادات", "☰"),
 }
 
 class MainActivity : ComponentActivity() {
@@ -61,19 +70,19 @@ fun GymLogApp(viewModel: WorkoutViewModel = viewModel()) {
     var detailStack by remember { mutableStateOf(listOf<String>()) }
 
     val openExercise: Exercise? = openExerciseId?.let {
-        runCatching { com.gymlog.nativeapp.data.ExerciseCatalog.get(it) }.getOrNull()
+        runCatching { ExerciseCatalog.get(it) }.getOrNull()
+    }
+
+    val openDetail: (Exercise) -> Unit = { exercise ->
+        detailStack = if (detailStack.isEmpty()) listOf(exercise.id) else detailStack + exercise.id
+        openExerciseId = exercise.id
     }
 
     Scaffold(
+        containerColor = Palette.Background,
         bottomBar = {
             if (openExercise == null) {
-                NavigationBar(modifier = Modifier.testTag("bottom_nav")) {
-                    NavItem("الرئيسية", Icons.Filled.Home, Screen.HOME, screen) { screen = it }
-                    NavItem("الجسم", Icons.Filled.PlayArrow, Screen.BODY, screen) { screen = it }
-                    NavItem("المكتبة", Icons.Filled.List, Screen.LIBRARY, screen) { screen = it }
-                    NavItem("السجل", Icons.Filled.DateRange, Screen.HISTORY, screen) { screen = it }
-                    NavItem("الإعدادات", Icons.Filled.Person, Screen.SETTINGS, screen) { screen = it }
-                }
+                BottomBar(current = screen, onSelect = { screen = it })
             }
         },
     ) { innerPadding ->
@@ -86,34 +95,26 @@ fun GymLogApp(viewModel: WorkoutViewModel = viewModel()) {
                     detailStack = detailStack.dropLast(1)
                     openExerciseId = detailStack.lastOrNull()
                 },
-                onOpenExercise = { alt ->
-                    detailStack = detailStack + alt.id
-                    openExerciseId = alt.id
-                },
+                onOpenExercise = { alt -> openDetail(alt) },
             )
         } else {
             when (screen) {
                 Screen.HOME -> HomeScreen(
                     viewModel = viewModel,
                     onOpenTemplates = { screen = Screen.LIBRARY },
+                    onOpenExercise = openDetail,
                     modifier = modifier,
                 )
 
                 Screen.BODY -> BodyMapScreen(
                     viewModel = viewModel,
-                    onExerciseClick = { exercise ->
-                        detailStack = listOf(exercise.id)
-                        openExerciseId = exercise.id
-                    },
+                    onExerciseClick = openDetail,
                     modifier = modifier,
                 )
 
                 Screen.LIBRARY -> LibraryScreen(
                     viewModel = viewModel,
-                    onExerciseClick = { exercise ->
-                        detailStack = listOf(exercise.id)
-                        openExerciseId = exercise.id
-                    },
+                    onExerciseClick = openDetail,
                     modifier = modifier,
                 )
 
@@ -125,17 +126,41 @@ fun GymLogApp(viewModel: WorkoutViewModel = viewModel()) {
 }
 
 @Composable
-private fun RowScope.NavItem(
-    label: String,
-    icon: ImageVector,
-    target: Screen,
-    current: Screen,
-    onClick: (Screen) -> Unit,
-) {
-    NavigationBarItem(
-        selected = target == current,
-        onClick = { onClick(target) },
-        icon = { Icon(icon, contentDescription = label) },
-        label = { Text(label, fontSize = 11.sp) },
-    )
+private fun BottomBar(current: Screen, onSelect: (Screen) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Palette.Surface)
+            .navigationBarsPadding()
+            .padding(horizontal = 10.dp, vertical = 8.dp)
+            .testTag("bottom_nav"),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Screen.entries.forEach { entry ->
+            val active = entry == current
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(if (active) Palette.AccentSoft else androidx.compose.ui.graphics.Color.Transparent)
+                    .clickable { onSelect(entry) }
+                    .padding(vertical = 7.dp)
+                    .testTag("nav_${entry.name.lowercase()}"),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = entry.icon,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (active) Palette.Accent else Palette.InkFaint,
+                )
+                Box(Modifier.height(2.dp))
+                Text(
+                    text = entry.label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (active) Palette.AccentDeep else Palette.InkFaint,
+                    fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
+                )
+            }
+        }
+    }
 }

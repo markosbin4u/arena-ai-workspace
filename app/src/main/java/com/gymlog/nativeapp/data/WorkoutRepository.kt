@@ -5,6 +5,7 @@ import com.gymlog.nativeapp.data.local.UserPreferencesEntity
 import com.gymlog.nativeapp.data.local.WorkoutDao
 import com.gymlog.nativeapp.data.local.WorkoutSessionEntity
 import com.gymlog.nativeapp.domain.LoggedSet
+import com.gymlog.nativeapp.domain.WorkoutStats
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -21,6 +22,12 @@ class WorkoutRepository(private val dao: WorkoutDao) {
     fun lastSetFor(exerciseId: String): Flow<SetLogEntity?> = dao.observeLastSet(exerciseId)
 
     fun historyFor(exerciseId: String): Flow<List<SetLogEntity>> = dao.observeHistory(exerciseId)
+
+    /** إجمالي العدات والكيلو لتمرين عبر كل السجلات. */
+    fun statsFor(exerciseId: String): Flow<WorkoutStats> =
+        dao.observeHistory(exerciseId).map { logs ->
+            WorkoutStats.from(logs.map { it.toDomain() })
+        }
 
     /**
      * يحفظ مجموعة في الجلسة المفتوحة، وينشئ جلسة جديدة إذا لم توجد.

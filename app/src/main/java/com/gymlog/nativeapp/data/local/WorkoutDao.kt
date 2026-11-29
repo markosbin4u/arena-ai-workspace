@@ -20,6 +20,9 @@ interface WorkoutDao {
     @Query("SELECT * FROM workout_sessions WHERE endedAt IS NULL ORDER BY startedAt DESC LIMIT 1")
     suspend fun activeSession(): WorkoutSessionEntity?
 
+    @Query("SELECT * FROM workout_sessions WHERE endedAt IS NULL ORDER BY startedAt DESC LIMIT 1")
+    fun observeActiveSession(): Flow<WorkoutSessionEntity?>
+
     // ---- Set logs ----
 
     @Insert

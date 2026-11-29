@@ -15,10 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -30,14 +29,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.gymlog.nativeapp.data.ExerciseCardState
 import com.gymlog.nativeapp.data.WorkoutViewModel
 import com.gymlog.nativeapp.domain.Exercise
 import com.gymlog.nativeapp.domain.MuscleGroup
-import com.gymlog.nativeapp.domain.MuscleRole
+import com.gymlog.nativeapp.domain.formatKg
+import com.gymlog.nativeapp.domain.formatSets
 import com.gymlog.nativeapp.ui.components.BodyMap
-import com.gymlog.nativeapp.ui.theme.PrimaryMuscleColor
-import com.gymlog.nativeapp.util.WeightUnit
+import com.gymlog.nativeapp.ui.components.ExerciseCard
+import com.gymlog.nativeapp.ui.theme.Palette
 import java.util.concurrent.TimeUnit
 
 @Composable
@@ -48,129 +47,136 @@ fun BodyMapScreen(
 ) {
     val selected by viewModel.muscleSelection.collectAsStateWithLifecycle()
     val cards by viewModel.muscleExercises.collectAsStateWithLifecycle()
+    val sessionStats by viewModel.sessionStats.collectAsStateWithLifecycle()
 
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
             .testTag("body_map_screen"),
-        contentPadding = PaddingValues(bottom = 96.dp),
+        contentPadding = PaddingValues(bottom = 24.dp),
     ) {
         item {
-            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Column(Modifier.padding(horizontal = 18.dp, vertical = 10.dp)) {
                 Text(
-                    text = "خريطة العضلات",
-                    style = MaterialTheme.typography.titleLarge,
+                    text = "الجسم",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = Palette.Ink,
                 )
                 Text(
-                    text = "اضغط على عضلة لعرض تمارينها وسجل أدائك.",
+                    text = "اضغط على العضلة، شوف الآلة، وسجّل العدات والكيلو.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                    color = Palette.InkSoft,
                 )
             }
         }
-        item {
-            BodyMap(
-                selected = selected,
-                onMuscleSelected = viewModel::selectMuscle,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
-        }
-        if (selected != null) {
+
+        if (sessionStats.sets > 0) {
             item {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                        .padding(horizontal = 18.dp, vertical = 4.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Palette.GreenSoft)
+                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                        .testTag("session_summary"),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = "تمارين ${selected!!.nameAr}",
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    TextButton(onClick = { viewModel.selectMuscle(null) }) {
-                        Text("إلغاء الاختيار")
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = "جلسة اليوم",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Palette.Green,
+                        )
+                        Text(
+                            text = "${formatSets(sessionStats.sets)} • ${formatKg(sessionStats.volumeKg)}",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = Palette.Ink,
+                        )
+                    }
+                    TextButton(onClick = { viewModel.finishSession() }) {
+                        Text("إنهاء", color = Palette.Green)
                     }
                 }
             }
-            items(cards, key = { it.exercise.id }) { card ->
-                MuscleExerciseCard(
-                    card = card,
-                    muscle = selected!!,
-                    onClick = { onExerciseClick(card.exercise) },
-                )
-            }
-            if (cards.isEmpty()) {
-                item {
-                    Text(
-                        text = "لا توجد تمارين مسجلة لهذه العضلة بعد.",
-                        modifier = Modifier.padding(16.dp),
-                    )
+        }
+
+        item {
+            BodyMap(
+                selected = selected,
+                onMuscleSelected = viewModel::selectMuscle,
+                modifier = Modifier.padding(horizontal = 18.dp),
+            )
+        }
+
+        item {
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                items(MuscleGroup.entries.toList(), key = { it.id }) { muscle ->
+                    val active = selected == muscle
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(if (active) Palette.Accent else Palette.SurfaceSoft)
+                            .clickable { viewModel.selectMuscle(if (active) null else muscle) }
+                            .padding(horizontal = 12.dp, vertical = 7.dp),
+                    ) {
+                        Text(
+                            text = muscle.nameAr,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (active) androidx.compose.ui.graphics.Color.White else Palette.InkSoft,
+                        )
+                    }
                 }
             }
         }
-    }
-}
 
-@Composable
-private fun MuscleExerciseCard(
-    card: ExerciseCardState,
-    muscle: MuscleGroup,
-    onClick: () -> Unit,
-) {
-    val exercise = card.exercise
-    val role = exercise.roleIn(muscle)
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
-            .clickable(onClick = onClick)
-            .testTag("exercise_card_${exercise.id}"),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-    ) {
-        Column(modifier = Modifier.padding(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = exercise.nameAr,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f),
-                )
-                RoleBadge(
-                    text = when (role) {
-                        MuscleRole.PRIMARY -> "استهداف مباشر"
-                        MuscleRole.SECONDARY -> "عضلة مساعدة"
-                        MuscleRole.STABILIZER -> "عضلة مثبّتة"
-                        null -> "تمرين ذو صلة"
-                    },
-                    isPrimary = role == MuscleRole.PRIMARY,
+        if (selected == null) {
+            item {
+                EmptyStateCard(
+                    title = "ابدأ باختيار عضلة",
+                    body = "مثال: اضغط منطقة الصدر في الرسم أو زر «الصدر»، ورح تطلع لك الآلات وتمارينها مع عدّاد العدات والكيلو.",
                 )
             }
-            Text(
-                text = exercise.nameEn,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = "العضلات الرئيسية: " + exercise.primaryMuscles
-                    .joinToString("، ") { it.nameAr },
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            if (exercise.secondaryMuscles.isNotEmpty()) {
-                Text(
-                    text = "العضلات المساعدة: " + exercise.secondaryMuscles
-                        .joinToString("، ") { it.nameAr },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
-                )
+        } else {
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        Modifier
+                            .size(10.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(Palette.Accent),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = "تمارين ${selected!!.nameAr}",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = Palette.Ink,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        text = "${cards.size}",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = Palette.InkFaint,
+                    )
+                }
             }
-            card.lastSet?.let { last ->
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = "آخر أداء: ${WeightUnit.KG.format(last.weightKg)} × ${last.reps} تكرار — ${formatDate(last.createdAt)}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
+
+            items(cards, key = { it.exercise.id }) { card ->
+                ExerciseCard(
+                    exercise = card.exercise,
+                    stats = card.stats,
+                    todayStats = card.todayStats,
+                    muscle = selected,
+                    onClick = { onExerciseClick(card.exercise) },
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp),
                 )
             }
         }
@@ -178,41 +184,18 @@ private fun MuscleExerciseCard(
 }
 
 @Composable
-fun RoleBadge(text: String, isPrimary: Boolean) {
-    Box(
+fun EmptyStateCard(title: String, body: String) {
+    Column(
         modifier = Modifier
-            .clip(RoundedCornerShape(20.dp))
-            .background(
-                if (isPrimary) PrimaryMuscleColor.copy(alpha = 0.15f)
-                else MaterialTheme.colorScheme.surfaceVariant,
-            )
-            .padding(horizontal = 10.dp, vertical = 2.dp),
+            .fillMaxWidth()
+            .padding(18.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(Palette.Surface)
+            .padding(18.dp),
     ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (isPrimary) PrimaryMuscleColor else MaterialTheme.colorScheme.onSurface,
-        )
-    }
-}
-
-@Composable
-fun MuscleChip(muscle: MuscleGroup, role: MuscleRole) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            modifier = Modifier
-                .size(8.dp)
-                .clip(RoundedCornerShape(50))
-                .background(
-                    if (role == MuscleRole.PRIMARY) PrimaryMuscleColor
-                    else MaterialTheme.colorScheme.secondary,
-                ),
-        )
-        Spacer(modifier = Modifier.width(6.dp))
-        Text(
-            text = muscle.nameAr,
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        Text(title, style = MaterialTheme.typography.titleMedium, color = Palette.Ink)
+        Spacer(Modifier.height(4.dp))
+        Text(body, style = MaterialTheme.typography.bodyMedium, color = Palette.InkSoft)
     }
 }
 
@@ -221,13 +204,13 @@ internal fun formatDate(timestamp: Long): String {
     val diff = now - timestamp
     return when {
         diff < TimeUnit.MINUTES.toMillis(1) -> "الآن"
-        diff < TimeUnit.HOURS.toMillis(1) ->
-            "${TimeUnit.MILLISECONDS.toMinutes(diff)} دقيقة"
-        diff < TimeUnit.DAYS.toMillis(1) ->
-            "${TimeUnit.MILLISECONDS.toHours(diff)} ساعة"
+        diff < TimeUnit.HOURS.toMillis(1) -> "${TimeUnit.MILLISECONDS.toMinutes(diff)} دقيقة"
+        diff < TimeUnit.DAYS.toMillis(1) -> "${TimeUnit.MILLISECONDS.toHours(diff)} ساعة"
         else -> {
             val days = TimeUnit.MILLISECONDS.toDays(diff)
-            if (days < 30) "$days يوم" else {
+            if (days < 30) {
+                "$days يوم"
+            } else {
                 val fmt = java.text.SimpleDateFormat("yyyy/MM/dd", java.util.Locale("ar"))
                 fmt.format(java.util.Date(timestamp))
             }

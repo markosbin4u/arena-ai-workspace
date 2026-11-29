@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.gymlog.nativeapp.domain.MuscleGroup
 import com.gymlog.nativeapp.ui.theme.PrimaryMuscleColor
+import com.gymlog.nativeapp.ui.theme.Palette
 import com.gymlog.nativeapp.ui.theme.SelectableMuscleColor
 import kotlin.math.min
 
@@ -218,13 +219,13 @@ fun BodyMap(
             val originX = (size.width - side) / 2f
             val originY = (size.height - side) / 2f
             val colors = DrawColors(
-                outline = Color(0xFFB8B0A3),
-                body = Color(0xFFEDE6DA),
+                outline = Palette.Ink.copy(alpha = 0.10f),
+                body = Color(0xFFF0E9DD),
                 idle = SelectableMuscleColor,
                 selected = PrimaryMuscleColor,
                 primary = PrimaryMuscleColor,
-                secondary = Color(0xFF8FB8A8),
-                silhouette = Color(0xFFE4DCCD),
+                secondary = Color(0xFF8FBBA3),
+                silhouette = Color(0xFFEAE1D3),
             )
 
             drawSilhouette(originX, originY, side, colors)
@@ -245,7 +246,7 @@ fun BodyMap(
 
         val legend = listOf(
             PrimaryMuscleColor to "استهداف مباشر",
-            Color(0xFF8FB8A8) to "عضلة مساعدة",
+            Color(0xFF8FBBA3) to "عضلة مساعدة",
             SelectableMuscleColor to "قابلة للاختيار",
         )
         legend.forEach { (color, label) ->
