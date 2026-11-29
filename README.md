@@ -82,11 +82,21 @@ app/src/main/java/com/gymlog/nativeapp/
 - **لا وسائط خارجية**: لا صور/فيديو ACE أو ExRx أو غيرها. أي وسائط تُضاف لاحقًا يجب أن تكون أصلية أو مرخّصة بترخيص موثق.
 - **لا مزامنة أو حساب**: البيانات محلية فقط؛ النسخ الاحتياطي يتم عبر نظام أندرويد.
 
-## كيف تحصل على APK للتجربة
+## تحميل APK مباشرة
 
-1. افتح تبويب **Actions** في المستودع واختر آخر تشغيل ناجح لـ `Android CI`.
-2. نزّل الـ artifact باسم **gymlog-debug-apk**.
-3. ثبّته على جهاز أندرويد (يجب السماح بتثبيت تطبيقات من مصادر غير معروفة).
+**[⬇ تحميل GymLog-0.1.0-test.apk](https://github.com/markosbin4u/arena-ai-workspace/releases/download/apk-latest/GymLog-0.1.0-test.apk)**
+
+كل push على الفرع يعيد بناء الـAPK وينشره تلقائيًا في صفحة
+[Releases](https://github.com/markosbin4u/arena-ai-workspace/releases/tag/apk-latest).
+
+خطوات التثبيت على أندرويد:
+1. افتح الرابط من متصفح الهاتف.
+2. اسمح بـ«تثبيت من مصدر غير معروف» لمرة واحدة.
+3. ثبّت وافتح التطبيق.
+
+> الـAPK موقّع بمفتاح التصحيح (debug) لأغراض التجربة فقط — غير مناسب للنشر على Google Play.
+
+بديل: تبويب **Actions** ← آخر تشغيل ناجح ← artifact باسم `gymlog-debug-apk`.
 
 ## الخطوات التالية
 
