@@ -12,6 +12,7 @@
 | ترجمة Kotlin/Compose | ✅ نجح | تشغيل `Android CI` رقم 46290892448 |
 | اختبارات وحدة | ✅ نجحت | نفس التشغيل (خطوة `Unit tests`) |
 | بناء APK للتصحيح | ✅ نجح | artifact `gymlog-debug-apk` |
+| APK قابل للتثبيت | ✅ منشور | [Releases → apk-latest](https://github.com/markosbin4u/arena-ai-workspace/releases/tag/apk-latest) (6.7 MB) |
 | اختبار Room (androidTest) | ⚠️ مكتوب، غير مُشغَّل | يحتاج جهاز/محاكي — CI الحالي لا يشغّله |
 | فتح التطبيق على جهاز | ⬜ لم يُنفَّذ | — |
 
