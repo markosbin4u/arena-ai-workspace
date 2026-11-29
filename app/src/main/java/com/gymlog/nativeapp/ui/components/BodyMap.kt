@@ -47,7 +47,7 @@ import kotlin.math.min
  */
 private data class MuscleZone(
     val muscle: MuscleGroup,
-    val front: List<Region>,
+    val front: List<Region> = emptyList(),
     val back: List<Region> = emptyList(),
 )
 
