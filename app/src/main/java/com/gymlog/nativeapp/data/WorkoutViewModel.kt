@@ -90,6 +90,11 @@ class WorkoutViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    /** آخر مجموعة مسجّلة لتمرين، تُستخدم في شاشة التفاصيل والحوار. */
+    fun lastSetFor(exerciseId: String): StateFlow<SetLogEntity?> =
+        repository.lastSetFor(exerciseId)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     fun closeSession() {
         viewModelScope.launch { repository.closeActiveSession(note = null) }
     }

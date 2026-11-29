@@ -54,7 +54,8 @@ fun ExerciseDetailScreen(
 ) {
     var showLogDialog by remember { mutableStateOf(false) }
     var snackbar by remember { mutableStateOf<String?>(null) }
-    val lastSet by viewModel.lastSetFor(exercise.id).collectAsStateWithLifecycle()
+    val lastSetFlow = remember(exercise.id) { viewModel.lastSetFor(exercise.id) }
+    val lastSet by lastSetFlow.collectAsStateWithLifecycle()
     val equipment = remember(exercise.equipmentId) {
         runCatching { EquipmentCatalog.get(exercise.equipmentId) }.getOrNull()
     }
