@@ -94,7 +94,11 @@ fun BodyMapScreen(
                 }
             }
             items(cards, key = { it.exercise.id }) { card ->
-                MuscleExerciseCard(card = card, onClick = { onExerciseClick(card.exercise) })
+                MuscleExerciseCard(
+                    card = card,
+                    muscle = selected!!,
+                    onClick = { onExerciseClick(card.exercise) },
+                )
             }
             if (cards.isEmpty()) {
                 item {
@@ -111,9 +115,11 @@ fun BodyMapScreen(
 @Composable
 private fun MuscleExerciseCard(
     card: ExerciseCardState,
+    muscle: MuscleGroup,
     onClick: () -> Unit,
 ) {
     val exercise = card.exercise
+    val role = exercise.roleIn(muscle)
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -131,8 +137,13 @@ private fun MuscleExerciseCard(
                     modifier = Modifier.weight(1f),
                 )
                 RoleBadge(
-                    text = "${exercise.primaryMuscles.size} مباشر",
-                    isPrimary = true,
+                    text = when (role) {
+                        MuscleRole.PRIMARY -> "استهداف مباشر"
+                        MuscleRole.SECONDARY -> "عضلة مساعدة"
+                        MuscleRole.STABILIZER -> "عضلة مثبّتة"
+                        null -> "تمرين ذو صلة"
+                    },
+                    isPrimary = role == MuscleRole.PRIMARY,
                 )
             }
             Text(
@@ -142,11 +153,18 @@ private fun MuscleExerciseCard(
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "العضلات المساعدة: " + exercise.secondaryMuscles
-                    .joinToString("، ") { it.nameAr }
-                    .ifBlank { "لا توجد عضلات مساعدة بارزة" },
+                text = "العضلات الرئيسية: " + exercise.primaryMuscles
+                    .joinToString("، ") { it.nameAr },
                 style = MaterialTheme.typography.bodyMedium,
             )
+            if (exercise.secondaryMuscles.isNotEmpty()) {
+                Text(
+                    text = "العضلات المساعدة: " + exercise.secondaryMuscles
+                        .joinToString("، ") { it.nameAr },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
+                )
+            }
             card.lastSet?.let { last ->
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(

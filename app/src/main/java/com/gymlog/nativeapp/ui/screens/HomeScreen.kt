@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.gymlog.nativeapp.data.ExerciseCatalog
 import com.gymlog.nativeapp.data.TemplateCatalog
 import com.gymlog.nativeapp.data.WorkoutViewModel
 import com.gymlog.nativeapp.domain.WorkoutTemplate
@@ -56,7 +57,7 @@ fun HomeScreen(
                 )
                 StatCard(
                     title = "تمارين في المكتبة",
-                    value = "60",
+                    value = ExerciseCatalog.all.size.toString(),
                     modifier = Modifier.weight(1f),
                 )
             }
