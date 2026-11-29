@@ -72,6 +72,29 @@ jobs:
             tail -60 /tmp/build.log
           fi
 
+      - name: Surface test failures as annotations
+        if: always()
+        run: |
+          cat > /tmp/report_tests.py <<'PYEOF'
+          import glob, xml.etree.ElementTree as ET
+          shown = 0
+          for f in glob.glob('app/build/test-results/testDebugUnitTest/*.xml'):
+              try:
+                  root = ET.parse(f).getroot()
+              except Exception:
+                  continue
+              for tc in root.iter('testcase'):
+                  for fail in list(tc.iter('failure')) + list(tc.iter('error')):
+                      msg = (fail.get('message') or '') + ' | ' + (fail.text or '')
+                      msg = ' '.join(msg.split())[:850]
+                      print("::error title=Test {}.{}::{}".format(tc.get('classname'), tc.get('name'), msg))
+                      shown += 1
+          print('failed test cases:', shown)
+          PYEOF
+          python3 /tmp/report_tests.py
+          echo "----- test result files -----"
+          ls app/build/test-results/testDebugUnitTest 2>/dev/null | head -20
+
       - name: Upload unit test report
         if: always()
         uses: actions/upload-artifact@v4
