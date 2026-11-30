@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GymLog</string>
+    <string name="safety_note">هذا التطبيق أداة تعليم وتتبّع، وليس طبيبًا أو مدربًا شخصيًا. أوقف التمرين عند الألم الحاد أو الدوخة أو ضيق النفس غير المعتاد، واطلب تقييمًا طبيًا عند الحاجة.</string>
+    <string name="content_media_note">الصور أصلية ومُنتجة لهذا التطبيق.</string>
+</resources>

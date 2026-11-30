@@ -1,0 +1,131 @@
+name: Android CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build & unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Ensure Android SDK is available
+        run: |
+          set -u
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          if [ -z "$SDK_ROOT" ] || [ ! -d "$SDK_ROOT" ]; then
+            SDK_ROOT="$HOME/android-sdk"
+            mkdir -p "$SDK_ROOT/cmdline-tools"
+            curl -fsSL -o /tmp/cmdline.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+            unzip -q /tmp/cmdline.zip -d "$SDK_ROOT/cmdline-tools"
+            mv "$SDK_ROOT/cmdline-tools/cmdline-tools" "$SDK_ROOT/cmdline-tools/latest"
+          fi
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" > /dev/null
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+
+      - name: Unit tests
+        run: |
+          set -o pipefail
+          ./gradlew :app:testDebugUnitTest --stacktrace --console=plain 2>&1 | tee /tmp/build.log
+
+      - name: Assemble debug APK
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleDebug --stacktrace --console=plain 2>&1 | tee -a /tmp/build.log
+
+      # لا يمكن تنزيل السجلات دائمًا؛ نُصدر أهم الأخطاء كتعليقات قابلة للقراءة عبر API
+      - name: Surface build errors as annotations
+        if: always()
+        run: |
+          if [ -f /tmp/build.log ]; then
+            grep -E "^(e: |FAILURE:|> Task .* FAILED|.*error:)" /tmp/build.log | head -25 | while IFS= read -r line; do
+              clean=$(printf '%s' "$line" | tr -d '\r' | cut -c1-900)
+              echo "::error title=Gradle::$clean"
+              echo "Gradle failure: $clean"
+            done
+            echo "----- last 60 lines -----"
+            tail -60 /tmp/build.log
+          fi
+
+      - name: Surface test failures as annotations
+        if: always()
+        run: |
+          cat > /tmp/report_tests.py <<'PYEOF'
+          import glob, xml.etree.ElementTree as ET
+          shown = 0
+          for f in glob.glob('app/build/test-results/testDebugUnitTest/*.xml'):
+              try:
+                  root = ET.parse(f).getroot()
+              except Exception:
+                  continue
+              for tc in root.iter('testcase'):
+                  for fail in list(tc.iter('failure')) + list(tc.iter('error')):
+                      msg = (fail.get('message') or '') + ' | ' + (fail.text or '')
+                      msg = ' '.join(msg.split())[:850]
+                      print("::error title=Test {}.{}::{}".format(tc.get('classname'), tc.get('name'), msg))
+                      shown += 1
+          print('failed test cases:', shown)
+          PYEOF
+          python3 /tmp/report_tests.py
+          echo "----- test result files -----"
+          ls app/build/test-results/testDebugUnitTest 2>/dev/null | head -20
+
+      - name: Upload unit test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-report
+          path: app/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: ignore
+
+      - name: Upload debug APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gymlog-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: ignore
+
+      - name: Build installable APK (debug signing, for direct download)
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleRelease --stacktrace --console=plain 2>&1 | tee -a /tmp/build.log
+          mkdir -p dist
+          cp app/build/outputs/apk/release/*.apk "dist/GymLog-0.1.0-test.apk"
+
+      - name: Publish APK as pre-release
+        if: success() && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="apk-latest"
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" dist/*.apk \
+            --title "GymLog APK (تلقائي)" \
+            --notes "بناء تلقائي من آخر commit على هذا الفرع. APK للتجربة فقط (موقّع بمفتاح التصحيح، غير مناسب للنشر على المتجر). المصدر: ${{ github.sha }}" \
+            --prerelease
