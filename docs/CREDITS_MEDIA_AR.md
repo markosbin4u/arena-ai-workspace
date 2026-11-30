@@ -43,3 +43,7 @@ convert src.jpg -gravity center -crop 1:1 +repage -resize 640x640^ -gravity cent
 - صور من `muscledfit.com` أو `truefitness.com` أو أي متجر أجهزة (علامات مائية/حقوق تجارية).
 - صور أو فيديوهات ACE أو ExRx أو أي مرجع محمي بحقوق نشر.
 - فيديو من أي نوع.
+
+> ملاحظة تقنية: لا يجوز وضع ملفات نصية داخل `res/drawable-nodpi/` — AAPT يرفض أي
+> مورد بامتداد غير معروف ويُفشل `mergeDebugResources`. لذلك هذا الملف يوثّق المصادر
+> بدل ملف README داخل مجلد الموارد.
