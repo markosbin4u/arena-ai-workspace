@@ -9,7 +9,8 @@ import com.gymlog.nativeapp.domain.MuscleGroup
  *
  * المصدر التحريري: docs/gym_sports_research_ar.md (قسم 2).
  * الأعضاء المذكورة هي «المشاركة غالبًا» وليست ضمانًا لعزل عضلة.
- * الوسائط غير مضمّنة: كل صورة أو فيديو يجب أن يكون أصليًا أو مرخّصًا قبل الإضافة.
+ * وسائط الواجهة: صور Pexels (ترخيص مجاني للاستخدام التجاري) بعد معالجة لونية محلية؛
+ * لا صور من متاجر الأجهزة ولا من ACE/ExRx. راجع `ui/components/EquipmentArt.kt`.
  */
 object EquipmentCatalog {
 
