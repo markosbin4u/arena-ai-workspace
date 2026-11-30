@@ -37,8 +37,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gymlog.nativeapp.data.WorkoutViewModel
 import com.gymlog.nativeapp.domain.formatKg
 import com.gymlog.nativeapp.domain.formatSets
-import com.gymlog.nativeapp.ui.components.MachineArt
-import com.gymlog.nativeapp.ui.components.MachineIllustration
+import com.gymlog.nativeapp.ui.components.EquipmentPhoto
 import com.gymlog.nativeapp.ui.theme.Palette
 
 @Composable
@@ -109,14 +108,14 @@ fun HistoryScreen(viewModel: WorkoutViewModel, modifier: Modifier = Modifier) {
                             .fillMaxWidth()
                             .padding(horizontal = 18.dp)
                             .clip(RoundedCornerShape(16.dp))
-                            .background(Palette.Surface)
+                            .background(Palette.SurfaceRaised)
                             .padding(10.dp)
                             .testTag("history_row_${log.id}"),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        MachineIllustration(
-                            art = equipmentId?.let { MachineArt.forEquipment(it) } ?: MachineArt.FLOOR_MAT,
-                            modifier = Modifier.size(54.dp).clip(RoundedCornerShape(11.dp)),
+                        EquipmentPhoto(
+                            equipmentId = equipmentId ?: "bodyweight_floor",
+                            modifier = Modifier.size(56.dp),
                             compact = true,
                         )
                         Spacer(Modifier.width(10.dp))

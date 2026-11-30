@@ -167,7 +167,7 @@ fun BodyMap(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    Palette.SurfaceRaised,
                     RoundedCornerShape(24.dp),
                 )
                 .padding(4.dp),
@@ -179,7 +179,7 @@ fun BodyMap(
                     modifier = Modifier
                         .weight(1f)
                         .background(
-                            if (active) MaterialTheme.colorScheme.primary else Color.Transparent,
+                            if (active) Palette.Accent else Color.Transparent,
                             RoundedCornerShape(20.dp),
                         )
                         .clickable { showFront = isFront }
@@ -190,8 +190,7 @@ fun BodyMap(
                     Text(
                         text = label,
                         style = MaterialTheme.typography.labelLarge,
-                        color = if (active) MaterialTheme.colorScheme.onPrimary
-                        else MaterialTheme.colorScheme.onSurface,
+                        color = if (active) Color.White else Palette.InkSoft,
                     )
                 }
             }
@@ -219,13 +218,13 @@ fun BodyMap(
             val originX = (size.width - side) / 2f
             val originY = (size.height - side) / 2f
             val colors = DrawColors(
-                outline = Palette.Ink.copy(alpha = 0.10f),
-                body = Color(0xFFF0E9DD),
+                outline = Palette.Ink.copy(alpha = 0.12f),
+                body = Color(0xFF2A2A31),
                 idle = SelectableMuscleColor,
                 selected = PrimaryMuscleColor,
                 primary = PrimaryMuscleColor,
-                secondary = Color(0xFF8FBBA3),
-                silhouette = Color(0xFFEAE1D3),
+                secondary = Color(0xFF6E7683),
+                silhouette = Color(0xFF26262D),
             )
 
             drawSilhouette(originX, originY, side, colors)
@@ -246,7 +245,7 @@ fun BodyMap(
 
         val legend = listOf(
             PrimaryMuscleColor to "استهداف مباشر",
-            Color(0xFF8FBBA3) to "عضلة مساعدة",
+            Color(0xFF6E7683) to "عضلة مساعدة",
             SelectableMuscleColor to "قابلة للاختيار",
         )
         legend.forEach { (color, label) ->

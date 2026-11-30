@@ -44,8 +44,7 @@ import com.gymlog.nativeapp.domain.Exercise
 import com.gymlog.nativeapp.domain.MuscleRole
 import com.gymlog.nativeapp.domain.formatKg
 import com.gymlog.nativeapp.domain.formatSets
-import com.gymlog.nativeapp.ui.components.MachineArt
-import com.gymlog.nativeapp.ui.components.MachineIllustration
+import com.gymlog.nativeapp.ui.components.EquipmentPhoto
 import com.gymlog.nativeapp.ui.components.RolePill
 import com.gymlog.nativeapp.ui.theme.Palette
 
@@ -95,12 +94,12 @@ fun ExerciseDetailScreen(
                         )
                     }
                     Spacer(Modifier.height(4.dp))
-                    MachineIllustration(
-                        art = MachineArt.forEquipment(exercise.equipmentId),
+                    EquipmentPhoto(
+                        equipmentId = exercise.equipmentId,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(230.dp)
-                            .clip(RoundedCornerShape(22.dp)),
+                            .height(250.dp),
+                        scrim = true,
                     )
                     Spacer(Modifier.height(14.dp))
                     Text(
@@ -286,13 +285,13 @@ fun ExerciseDetailScreen(
                             .fillMaxWidth()
                             .padding(horizontal = 18.dp, vertical = 4.dp)
                             .clip(RoundedCornerShape(14.dp))
-                            .background(Palette.Surface)
+                            .background(Palette.SurfaceRaised)
                             .padding(10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        MachineIllustration(
-                            art = MachineArt.forEquipment(alt.equipmentId),
-                            modifier = Modifier.size(52.dp).clip(RoundedCornerShape(10.dp)),
+                        EquipmentPhoto(
+                            equipmentId = alt.equipmentId,
+                            modifier = Modifier.size(52.dp),
                             compact = true,
                         )
                         Spacer(Modifier.width(10.dp))
@@ -401,7 +400,7 @@ private fun SetRow(index: Int, log: SetLogEntity, onDelete: () -> Unit) {
             .fillMaxWidth()
             .padding(horizontal = 18.dp, vertical = 3.dp)
             .clip(RoundedCornerShape(14.dp))
-            .background(Palette.Surface)
+            .background(Palette.SurfaceRaised)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -456,7 +455,7 @@ private fun SectionCard(title: String, content: @Composable () -> Unit) {
             .fillMaxWidth()
             .padding(horizontal = 18.dp, vertical = 6.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(Palette.Surface)
+            .background(Palette.SurfaceRaised)
             .padding(14.dp),
     ) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = Palette.Ink)

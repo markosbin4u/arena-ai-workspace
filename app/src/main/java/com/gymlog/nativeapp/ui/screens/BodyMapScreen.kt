@@ -119,7 +119,7 @@ fun BodyMapScreen(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(20.dp))
-                            .background(if (active) Palette.Accent else Palette.SurfaceSoft)
+                            .background(if (active) Palette.Accent else Palette.SurfaceRaised)
                             .clickable { viewModel.selectMuscle(if (active) null else muscle) }
                             .padding(horizontal = 12.dp, vertical = 7.dp),
                     ) {
@@ -190,7 +190,7 @@ fun EmptyStateCard(title: String, body: String) {
             .fillMaxWidth()
             .padding(18.dp)
             .clip(RoundedCornerShape(18.dp))
-            .background(Palette.Surface)
+            .background(Palette.SurfaceRaised)
             .padding(18.dp),
     ) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = Palette.Ink)

@@ -39,8 +39,7 @@ import com.gymlog.nativeapp.data.TemplateCatalog
 import com.gymlog.nativeapp.data.WorkoutViewModel
 import com.gymlog.nativeapp.domain.Exercise
 import com.gymlog.nativeapp.domain.MuscleGroup
-import com.gymlog.nativeapp.ui.components.MachineArt
-import com.gymlog.nativeapp.ui.components.MachineIllustration
+import com.gymlog.nativeapp.ui.components.EquipmentPhoto
 import com.gymlog.nativeapp.ui.theme.Palette
 
 private enum class LibraryTab(val label: String) {
@@ -76,7 +75,7 @@ fun LibraryScreen(
                 .fillMaxWidth()
                 .padding(horizontal = 18.dp)
                 .clip(RoundedCornerShape(14.dp))
-                .background(Palette.SurfaceSoft)
+                .background(Palette.SurfaceRaised)
                 .padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -86,7 +85,7 @@ fun LibraryScreen(
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(11.dp))
-                        .background(if (active) Palette.Surface else androidx.compose.ui.graphics.Color.Transparent)
+                        .background(if (active) Palette.SurfaceSoft else androidx.compose.ui.graphics.Color.Transparent)
                         .clickable { tab = entry }
                         .padding(vertical = 9.dp)
                         .testTag("library_tab_${entry.name.lowercase()}"),
@@ -181,15 +180,15 @@ private fun ExerciseLibrary(
                         .fillMaxWidth()
                         .padding(horizontal = 18.dp, vertical = 3.dp)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Palette.Surface)
+                        .background(Palette.SurfaceRaised)
                         .clickable { onExerciseClick(exercise) }
                         .padding(9.dp)
                         .testTag("library_exercise_${exercise.id}"),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    MachineIllustration(
-                        art = MachineArt.forEquipment(exercise.equipmentId),
-                        modifier = Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)),
+                    EquipmentPhoto(
+                        equipmentId = exercise.equipmentId,
+                        modifier = Modifier.size(68.dp),
                         compact = true,
                     )
                     Spacer(Modifier.width(10.dp))
@@ -222,7 +221,7 @@ private fun MuscleChip(label: String, active: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(20.dp))
-            .background(if (active) Palette.Accent else Palette.Surface)
+            .background(if (active) Palette.Accent else Palette.SurfaceRaised)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 7.dp),
     ) {
@@ -264,14 +263,14 @@ private fun EquipmentLibrary() {
                     .fillMaxWidth()
                     .padding(horizontal = 18.dp)
                     .clip(RoundedCornerShape(18.dp))
-                    .background(Palette.Surface)
+                    .background(Palette.SurfaceRaised)
                     .padding(12.dp)
                     .testTag("equipment_card_${equipment.id}"),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    MachineIllustration(
-                        art = MachineArt.forEquipment(equipment.id),
-                        modifier = Modifier.size(72.dp).clip(RoundedCornerShape(12.dp)),
+                    EquipmentPhoto(
+                        equipmentId = equipment.id,
+                        modifier = Modifier.size(76.dp),
                         compact = true,
                     )
                     Spacer(Modifier.width(12.dp))
@@ -318,7 +317,7 @@ private fun TemplateLibrary(onExerciseClick: (Exercise) -> Unit) {
                     .fillMaxWidth()
                     .padding(horizontal = 18.dp)
                     .clip(RoundedCornerShape(18.dp))
-                    .background(Palette.Surface)
+                    .background(Palette.SurfaceRaised)
                     .padding(14.dp)
                     .testTag("template_card_${template.id}"),
             ) {

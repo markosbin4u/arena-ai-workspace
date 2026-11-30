@@ -51,17 +51,15 @@ fun ExerciseCard(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(Palette.Surface)
+            .background(Palette.SurfaceRaised)
             .clickable(onClick = onClick)
             .padding(10.dp)
             .testTag("exercise_card_${exercise.id}"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        MachineIllustration(
-            art = MachineArt.forEquipment(exercise.equipmentId),
-            modifier = Modifier
-                .size(width = 92.dp, height = 92.dp)
-                .clip(RoundedCornerShape(14.dp)),
+        EquipmentPhoto(
+            equipmentId = exercise.equipmentId,
+            modifier = Modifier.size(width = 96.dp, height = 96.dp),
             compact = true,
         )
 
@@ -160,7 +158,7 @@ fun MetricPill(
 @Composable
 fun RolePill(role: MuscleRole) {
     val (text, bg, fg) = when (role) {
-        MuscleRole.PRIMARY -> Triple("مباشر", Palette.AccentSoft, Palette.AccentDeep)
+        MuscleRole.PRIMARY -> Triple("مباشر", Palette.Accent, androidx.compose.ui.graphics.Color.White)
         MuscleRole.SECONDARY -> Triple("مساعدة", Palette.GreenSoft, Palette.Green)
         MuscleRole.STABILIZER -> Triple("مثبّتة", Palette.SurfaceSoft, Palette.InkSoft)
     }

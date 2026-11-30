@@ -103,6 +103,9 @@ fun GymLogApp(viewModel: WorkoutViewModel = viewModel()) {
                     viewModel = viewModel,
                     onOpenTemplates = { screen = Screen.LIBRARY },
                     onOpenExercise = openDetail,
+                    onOpenBodyMap = { screen = Screen.BODY },
+                    onOpenLibrary = { screen = Screen.LIBRARY },
+                    onOpenHistory = { screen = Screen.HISTORY },
                     modifier = modifier,
                 )
 
@@ -130,7 +133,7 @@ private fun BottomBar(current: Screen, onSelect: (Screen) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Palette.Surface)
+            .background(Palette.SurfaceRaised)
             .navigationBarsPadding()
             .padding(horizontal = 10.dp, vertical = 8.dp)
             .testTag("bottom_nav"),

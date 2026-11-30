@@ -152,7 +152,7 @@ private fun SettingsCard(title: String, content: @Composable () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(Palette.Surface)
+            .background(Palette.SurfaceRaised)
             .padding(16.dp),
     ) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = Palette.Ink)
