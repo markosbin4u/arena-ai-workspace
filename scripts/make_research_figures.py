@@ -118,7 +118,9 @@ def draw_phase_fold() -> None:
 def draw_secondary_b() -> None:
     result_path = ROOT / "data/research/tic4206066/secondary-detrended-result.json"
     result = json.loads(result_path.read_text(encoding="utf-8"))
-    config = result["configurations"][0]  # QLP DET_FLUX sensitivity case
+    config = next(c for c in result["configurations"]
+                  if c["processing"]["running_median_window_days"] == 1.0
+                  and c["processing"]["qlp_flux"] == "DET_FLUX")
     fit = config["strongest_local_BLS_peak"]
     period, epoch = float(fit["period_days"]), float(fit["transit_epoch_btjd"])
     sector_inputs = [(6, FILES[0][1], "PDCSAP_FLUX", "#2878b5"),
@@ -137,7 +139,7 @@ def draw_secondary_b() -> None:
     panel_top, panel_h, panel_gap = 150, 270, 55
     xmap = lambda x: left + (x - x_min) / (x_max - x_min) * (right - left)
     for i, (sector, filename, flux_name, color) in enumerate(sector_inputs):
-        time, flux, error, _ = read_product(DATA / filename, flux_name, detrend=True)
+        time, flux, error, _ = read_product(DATA / filename, flux_name, trend_window_days=1.0)
         time, flux, error = bin_curve(time, flux, error)
         phase_hours = ((time - epoch + period / 2) % period - period / 2) * 24
         keep = np.abs(phase_hours) <= 6.0
