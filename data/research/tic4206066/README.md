@@ -65,6 +65,8 @@ A valid follow-up is to query MAST directly, preserve file hashes, and execute t
 
 ## Robustness extension: injection recovery, masked detrending, null shifts, and TLS
 
+For an independent reviewer, start with the [review brief](../../../docs/independent-review-brief.md), which links the code, data products, questions, and a reusable AI review prompt.
+
 `../../../scripts/analyze_tic4206066_robustness.py` adds a deliberately limited follow-up on the available S06/S32/S98 light curves. The exact configuration grid and per-trial values are in [`robustness-results.json`](robustness-results.json); the depth-sensitivity plot is [here](../../../docs/assets/tic4206066-detrending-depth-sensitivity.png).
 
 - **Masked detrending:** predicted B transit windows from the already published ephemeris were masked with a 0.025-day margin while fitting trend curves. The fixed-ephemeris depth ranged from **816 to 1,035 ppm** across 13 median, biweight, and fixed-scale low-rank GP reductions. This method dependence remains substantial. The reported formal errors are conditional on each fit and do not include detrending uncertainty.
