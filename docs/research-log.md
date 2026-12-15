@@ -1,0 +1,123 @@
+# Research log and provenance
+
+**Last updated:** 2026-12-15 (UTC)
+**Project branch:** `arena/6da0d17f-arena-ai-workspace`
+**Purpose:** preserve what has actually been tested, which data/tools were used, and what conclusions are and are not supported.
+
+## Executive summary
+
+This repository is a software prototype plus a small set of reproducible astronomical-data demonstrations. **It has not discovered or confirmed any new planet, exoplanet, or solar-system body.** The main current research target, TIC 4206066 (StKM 1-561), already has published candidate signals. Our ~3.1828-day analysis is a targeted re-analysis of that published claim. A simplified BLS run did not reproduce the separate published ~11.1327-day signal. Sector 110 and target-specific Gaia DR4 checks have not been performed in this workspace.
+
+## Project components and methods
+
+### Moving sources in aligned images
+
+`src/skytrack/core.py` reads FITS and common image formats, estimates background/noise, detects local peaks, and links detections between images with a simple approximately linear pixel-space track. It can read WCS metadata when present. It does not calibrate WCS, register images, model orbits, query known-object catalogs, or automatically download survey observations.
+
+### Transit-like events in light curves
+
+`src/skytrack/transit.py` uses Astropy's Box Least Squares algorithm on FITS time series. It supports multiple sectors, selected flux columns, quality filtering, per-product normalization, trend handling for non-PDCSAP flux, and optional time binning. A BLS peak is a screening result, not a planet validation; the current tool does not compute a robust survey-wide false-alarm probability or fully model astrophysical false positives.
+
+## Experiments and results
+
+### 0. Initial distant-solar-system-object literature scan
+
+We reviewed published IRAS/AKARI cross-match proposals described as possible Planet Nine candidates, alongside the general NASA summary of the Planet Nine hypothesis. These are **published candidate associations, not confirmed discoveries by this project**. A small number of infrared detections at separated epochs do not by themselves provide a secure orbit, identity, or location for a new planet. No new survey archive data were downloaded for a blind Planet Nine search, and no orbital fit or independent astrometric follow-up was performed. The planetary hypothesis remains unconfirmed.
+
+References: [IRAS/AKARI candidate study](https://arxiv.org/abs/2504.17288), [related study](https://arxiv.org/abs/2506.12854), and [NASA Planet X overview](https://science.nasa.gov/solar-system/planet-x/).
+
+### 1. M13 image-sequence smoke test
+
+- **Data:** five real FITS exposures from the Astropy FITS tutorial, spanning about 47 seconds.
+- **Command:** see [`data/demo/m13/README.md`](../data/demo/m13/README.md).
+- **Result:** 59, 56, 51, 52, and 59 detections; zero linked moving-source candidates under the tested settings.
+- **Interpretation:** only a software smoke test. The short baseline and lack of a WCS solution make these data unsuitable for a distant-planet search. Zero tracks do not imply that no planet exists.
+- **Preview:** [`docs/assets/m13-demo-frame.png`](assets/m13-demo-frame.png). This is a simple display stretch of one frame, without astrometric calibration.
+
+### 2. WASP-126 b positive control
+
+- **Data:** TESS Sector 1 light curve for TIC 25155310, known to host WASP-126 b.
+- **Search:** BLS over 0.5–10 days.
+- **Result:** 18,103 usable cadences over 27.879 days; P = 3.28885279 days, epoch = 1327.520649 BTJD, duration = 0.12 days, depth = 6,679.34 ppm, depth SNR = 128.4.
+- **Interpretation:** approximate recovery of a known planet used to test the code. This is not a new discovery.
+- **Result JSON:** [`data/demo/tess/wasp126-b-result.json`](../data/demo/tess/wasp126-b-result.json).
+
+### 3. TIC 4206066 published signal A
+
+- **Data:** Sector 6 and 32 SPOC light curves and Sector 98 QLP light curve. These files were copied from a public GitHub mirror of the verification project; they were **not verified against a fresh direct MAST download**.
+- **Search:** intentionally narrow 3.10–3.27-day window, 10-minute binning, separate per-product normalization.
+- **Result:** 16,465 usable cadences, 8,707 binned points, 2,577.55-day span; P = 3.18278720996 days; epoch = 1468.421818877 BTJD; duration = 0.08 days; depth = 437.42 ppm; depth SNR = 16.89.
+- **Interpretation:** targeted computational recovery of an already reported signal. The period window was selected based on the literature; this is not an independent blind discovery or calibrated false-alarm test.
+- **Machine-readable result:** [`data/research/tic4206066/combined-result.json`](../data/research/tic4206066/combined-result.json).
+- **Figure:** [`docs/assets/tic4206066-signal-a-phase-folded.png`](assets/tic4206066-signal-a-phase-folded.png). The phase fold uses the selected ephemeris and the same underlying sectors; it is descriptive, not independent confirmation.
+
+### 4. TIC 4206066 leave-one-sector-out check
+
+- The period was estimated from two known sectors in the literature's narrow search range, then the expected signal was measured in the third.
+- Latest refined training periods are 3.18278003 d (hold out S06), 3.18277426 d (hold out S32), and 3.18276190 d (hold out S98).
+- Held-out depths are 438.24 ± 47.85 ppm (S06), 494.58 ± 39.87 ppm (S32), and 305.76 ± 48.01 ppm (S98).
+- **Interpretation:** this is targeted recovery on previously examined archive sectors, not a blind hold-out over an unseen observing season, not a full implementation of the author's registered protocol, and not proof of a planet. The lower S98 depth and different QLP processing merit caution.
+- **Script/output:** [`scripts/validate_tic4206066.py`](../scripts/validate_tic4206066.py), [`leave-one-sector-out.json`](../data/research/tic4206066/leave-one-sector-out.json).
+
+### 5. TIC 4206066 published signal B and failed local reproduction
+
+- The public verification audit reports a second unconfirmed signal near P = 11.13274538 d, with a model depth around 1,092 ppm.
+- Our initial broad three-sector BLS search peaked near 11.16131 d; a narrower 11.10–11.17-day search peaked near 11.16148 d. Sector-level results were inconsistent; the S06 baseline is too short for a robust 11-day period search.
+- A post-hoc sensitivity run tested 0.5, 0.75, 1, 1.5, and 2-day running-median windows, each with QLP DET_FLUX and SAP_FLUX (SPOC PDCSAP for S06/S32), searching only 10.9–11.3 d. The strongest local periods stayed between 11.132725 and 11.132784 d across all ten combinations; depths ranged 807–994 ppm, durations 0.0385–0.049 d, nominal depth SNR 10.5–14.7. In the 1-day DET_FLUX case, fixed-ephemeris depths were S06 896 ± 125 ppm (two windows, only three binned transit points), S32 815 ± 109 ppm (two of three windows), and S98 863 ± 116 ppm (three of five); QLP SAP_FLUX gave S98 824 ± 310 ppm. The measured depth in the full published-ephemeris windows was 777–986 ppm; offset-phase depths were about −60 to +168 ppm; mirrored-flux maximum powers were lower but nonzero. This suggests local period stability across these particular reductions, but shape/depth and noise controls remain method-dependent. The range was literature-informed, transit masking was not used, and no multiple-trials or calibrated red-noise correction was applied; it is not a blind detection or planet validation.
+- A separate, non-peer-reviewed audit page reports a blind-search B peak near 11.1327 days with different detrending, but we have not reproduced its event selection, null tests, or significance calibration.
+- **Outputs:** [`secondary-signal-result.json`](../data/research/tic4206066/secondary-signal-result.json), [`secondary-narrow-result.json`](../data/research/tic4206066/secondary-narrow-result.json), [`secondary-detrended-result.json`](../data/research/tic4206066/secondary-detrended-result.json); analysis script [`explore_tic4206066_secondary.py`](../scripts/explore_tic4206066_secondary.py).
+- **Secondary source:** [HERESY TIC 4206066 audit](https://www.heresylab.space/tic-4206066), checked 2026-12-15; it states it is an independent reduction, not the candidate author's pipeline.
+- **Figure:** [`tic4206066-signal-b-exploratory.png`](assets/tic4206066-signal-b-exploratory.png); fold uses the local fitted ephemeris and is not independent confirmation.
+
+### 6. Gaia DR3 and blending screen
+
+A Gaia DR3 cone table included in the upstream public audit was inspected locally. The matching target source is `Gaia DR3 3220388198192519424`: G = 10.513, parallax = 28.0750 ± 0.0176 mas, RUWE = 1.214, astrometric excess-noise significance = 15.76. A simple inverse-parallax estimate gives about 35.6 pc / 116 light-years to the **star**, not to a transiting body.
+
+A listed neighbor is 11.06 arcsec away (G = 18.746). A rough G-band total-eclipse dilution estimate is about 509 ppm, comparable in scale to the 437-ppm signal. This calculation does not model the TESS response or aperture throughput and does not establish that the neighbor is eclipsing. It only shows that blending cannot be dismissed from this quick screen. The upstream Gaia DR3 non-single-star tables inspected have no target row; that is not evidence that no unresolved companion exists. No target-specific Gaia DR4 query, high-resolution imaging, or definitive pixel-level localization was done here.
+
+See [`data/research/tic4206066/followup-audit.md`](../data/research/tic4206066/followup-audit.md) for details and source caveats.
+
+### 7. TESS Sector 110
+
+The upstream GitHub project contains registered-test references, prediction files, and synthetic dry-run/self-test material. The latest repository commit visible in our check was dated 2026-10-11 and its workflow state was explicitly a dry run/awaiting data; synthetic pass/fail cases are not observations. Its fetch script queries MAST, but direct MAST access was not available in this workspace. We did not retrieve a Sector 110 FITS product or evaluate the preregistered observations.
+
+**Current status:** We did not query MAST directly. A third-party audit page checked 2026-12-15 says Sector 110 has closed but the data are still not public on MAST, with no release date promised. Treat that as a secondary status report, not an official archive query; the observed outcome remains unknown here. The next valid step is to make a live MAST query, hash the approved product, and run the exact frozen pre-registration in its pinned environment before inspecting other products. Do not substitute our BLS tool or the upstream convenience runner for the registered analysis.
+
+## Data and image handling for GitHub
+
+Raw FITS observations are excluded via `.gitignore` because the datasets are multi-megabyte and are already available from upstream sources. Reproducible fetch scripts, English documentation, source inventory, and SHA-256 checksums are tracked instead. Compact derived JSON outputs and generated PNG figures are included. See [`data/SOURCES.md`](../data/SOURCES.md). Regenerate the figures after downloading the three datasets:
+
+```bash
+./scripts/download_m13_demo.sh
+./scripts/download_tess_demo.sh
+./scripts/download_tic4206066_data.sh
+.venv/bin/python scripts/explore_tic4206066_secondary.py
+.venv/bin/python scripts/make_research_figures.py
+```
+
+Data origins:
+
+- M13 demonstration images: [`astropy/astropy-data`](https://github.com/astropy/astropy-data), FITS image tutorial data.
+- TESS WASP-126 b positive control: [`astropy/astropy-data`](https://github.com/astropy/astropy-data), `timeseries` sample.
+- TIC 4206066 S06/S32/S98 light curves: [`xaviercallens/TIC4206066-Exoplanet-Verification`](https://github.com/xaviercallens/TIC4206066-Exoplanet-Verification), a public mirror. This is not a direct MAST provenance check.
+
+## Software and verification
+
+- Python 3.10+; NumPy, SciPy, Astropy, Pillow; pytest for tests.
+- Latest local verification: `.venv/bin/python -m pytest -q` — **4 passed**.
+- `git diff --check` passed on the previous analysis update; rerun after any edits before release.
+- Figure generation uses Pillow and the project FITS loader; it does not modify the scientific result JSON.
+
+## Scientific naming and discovery credit
+
+The TIC 4206066 target is a star and its signals are exoplanet-candidate claims; the Minor Planet Center's small-body designation process is not automatically relevant. An object cannot responsibly be named on the basis of this exploratory analysis. Establishing a discovery and credit requires independent validation, priority checks, and acceptance through the relevant scientific bodies.
+
+## References
+
+- [Astropy FITS image tutorial](https://learn.astropy.org/tutorials/FITS-images.html)
+- [MAST TESS light-curve tutorial](https://spacetelescope.github.io/mast_notebooks/notebooks/TESS/beginner_how_to_use_lc/beginner_how_to_use_lc.html)
+- [TIC 4206066 candidate report, Zenodo 10.5281/zenodo.22967456](https://doi.org/10.5281/zenodo.22967456)
+- [TIC 4206066 data/code deposit, Zenodo 10.5281/zenodo.22967099](https://doi.org/10.5281/zenodo.22967099)
+- [TIC 4206066 Sector 110 pre-registration, Zenodo 10.5281/zenodo.23175179](https://doi.org/10.5281/zenodo.23175179)
+- [Gaia DR4 release scenario](https://www.cosmos.esa.int/web/gaia/release-scenario) (general release information; no target query was performed here)
+- [MPC minor-planet designations](https://docs.minorplanetcenter.net/mpc-ops-docs/designations/how-asteroids-are-named/)

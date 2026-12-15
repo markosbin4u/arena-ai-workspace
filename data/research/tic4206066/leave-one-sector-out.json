@@ -1,0 +1,52 @@
+{
+  "note": "Targeted leave-one-sector-out recovery; not a blind search or planet confirmation.",
+  "period_window_days": [
+    3.1,
+    3.27
+  ],
+  "bin_minutes": 10,
+  "sectors": {
+    "S06": {
+      "trained_on": [
+        "S32",
+        "S98"
+      ],
+      "training_period_days": 3.1827800318943247,
+      "training_duration_days": 0.08,
+      "training_epoch_btjd": 2174.999667427659,
+      "heldout_depth_ppm": 438.2357778385249,
+      "heldout_depth_error_ppm": 47.84621310785218,
+      "heldout_depth_snr": 9.159257324099588,
+      "covered_predicted_transits": 6,
+      "predicted_transit_windows": 7
+    },
+    "S32": {
+      "trained_on": [
+        "S06",
+        "S98"
+      ],
+      "training_period_days": 3.182774264047004,
+      "training_duration_days": 0.08,
+      "training_epoch_btjd": 1468.4278188770459,
+      "heldout_depth_ppm": 494.58357848508604,
+      "heldout_depth_error_ppm": 39.86720241846859,
+      "heldout_depth_snr": 12.405775888000832,
+      "covered_predicted_transits": 8,
+      "predicted_transit_windows": 8
+    },
+    "S98": {
+      "trained_on": [
+        "S06",
+        "S32"
+      ],
+      "training_period_days": 3.1827618961996835,
+      "training_duration_days": 0.08,
+      "training_epoch_btjd": 1468.4278188770459,
+      "heldout_depth_ppm": 305.7646454759366,
+      "heldout_depth_error_ppm": 48.00587607463438,
+      "heldout_depth_snr": 6.369317060281674,
+      "covered_predicted_transits": 10,
+      "predicted_transit_windows": 16
+    }
+  }
+}

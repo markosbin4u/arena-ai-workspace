@@ -1,0 +1,13 @@
+# Python environments and caches
+.venv/
+*.egg-info/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local observations and generated results
+/observations.csv
+candidates.csv
+*.fits
+*.fit
+*.fts

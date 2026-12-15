@@ -1,0 +1,1125 @@
+{
+  "note": "Denoising sensitivity and negative-control diagnostics only; not blind discovery or planet confirmation.",
+  "configurations": [
+    {
+      "period_search_days": [
+        10.9,
+        11.3
+      ],
+      "published_B_ephemeris_used_as_context_only": {
+        "period_days": 11.132745380039134,
+        "epoch_btjd": 4000.8658739613074
+      },
+      "processing": {
+        "spoc_flux": "PDCSAP_FLUX for S06/S32",
+        "qlp_flux": "DET_FLUX",
+        "quality_filter": "QUALITY == 0",
+        "normalization": "separate per-sector medians",
+        "running_median_window_days": 0.5,
+        "gap_handling": "split at gaps > 3 cadences",
+        "transit_masking": "none; filter may attenuate transit shapes",
+        "bin_minutes": 10.0
+      },
+      "usable_cadences": 16465,
+      "fit_points": 8708,
+      "sectors": [
+        {
+          "sector": 6,
+          "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0006_tess_v1_lc.fits",
+          "flux_column": "PDCSAP_FLUX",
+          "usable_cadences": 975,
+          "fit_points_after_10min_binning": 975
+        },
+        {
+          "sector": 32,
+          "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0032_tess_v1_lc.fits",
+          "flux_column": "PDCSAP_FLUX",
+          "usable_cadences": 3423,
+          "fit_points_after_10min_binning": 3423
+        },
+        {
+          "sector": 98,
+          "file": "hlsp_qlp_tess_ffi_s0098-0000000004206066_tess_v01_llc.fits",
+          "flux_column": "DET_FLUX",
+          "usable_cadences": 12067,
+          "fit_points_after_10min_binning": 4310
+        }
+      ],
+      "strongest_local_BLS_peak": {
+        "period_days": 11.132726991136392,
+        "transit_epoch_btjd": 1473.734568877046,
+        "duration_days": 0.045500000000000006,
+        "depth_ppm": 807.4009912863481,
+        "depth_snr": 12.272199375815317,
+        "bls_power": 75.58549502940716
+      },
+      "fixed_published_ephemeris_depth": {
+        "duration_used_days": 0.045500000000000006,
+        "depth_ppm": 804.1250451873427,
+        "depth_error_ppm": 67.20844190541214
+      },
+      "per_sector_at_published_ephemeris": [
+        {
+          "sector": 6,
+          "flux_column": "PDCSAP_FLUX",
+          "covered_predicted_transits": 2,
+          "predicted_transits_in_baseline": 2,
+          "in_transit_binned_points": 3,
+          "depth_ppm": 845.3630059976902,
+          "depth_error_ppm": 125.44954701430261
+        },
+        {
+          "sector": 32,
+          "flux_column": "PDCSAP_FLUX",
+          "covered_predicted_transits": 2,
+          "predicted_transits_in_baseline": 3,
+          "in_transit_binned_points": 12,
+          "depth_ppm": 728.0663221068684,
+          "depth_error_ppm": 109.04244925994746
+        },
+        {
+          "sector": 98,
+          "flux_column": "DET_FLUX",
+          "covered_predicted_transits": 3,
+          "predicted_transits_in_baseline": 5,
+          "in_transit_binned_points": 20,
+          "depth_ppm": 856.7712862923571,
+          "depth_error_ppm": 116.46087335087041
+        }
+      ],
+      "quarter_phase_controls": [
+        {
+          "phase_offset_cycles": 0.25,
+          "depth_ppm": 38.48728733790718,
+          "depth_error_ppm": 63.01871076523523
+        },
+        {
+          "phase_offset_cycles": 0.5,
+          "depth_ppm": 167.97377402932855,
+          "depth_error_ppm": 62.92037428630444
+        },
+        {
+          "phase_offset_cycles": 0.75,
+          "depth_ppm": -51.54497329806773,
+          "depth_error_ppm": 63.207282440441
+        }
+      ],
+      "mirrored_flux_control": {
+        "period_days": 11.194886860857608,
+        "depth_ppm": 261.1143719551637,
+        "depth_snr": 7.09195126322658,
+        "bls_power": 25.453715027873944,
+        "note": "Flux was reflected around unity; useful diagnostic only, not a calibrated null distribution."
+      },
+      "warning": "Exploratory post-hoc sensitivity analysis in a literature-informed narrow window. No blind search, no transit masking during detrending, no multiple-trials correction, and no calibrated red-noise false-alarm probability. Not a planet validation or the Sector 110 preregistered test."
+    },
+    {
+      "period_search_days": [
+        10.9,
+        11.3
+      ],
+      "published_B_ephemeris_used_as_context_only": {
+        "period_days": 11.132745380039134,
+        "epoch_btjd": 4000.8658739613074
+      },
+      "processing": {
+        "spoc_flux": "PDCSAP_FLUX for S06/S32",
+        "qlp_flux": "SAP_FLUX",
+        "quality_filter": "QUALITY == 0",
+        "normalization": "separate per-sector medians",
+        "running_median_window_days": 0.5,
+        "gap_handling": "split at gaps > 3 cadences",
+        "transit_masking": "none; filter may attenuate transit shapes",
+        "bin_minutes": 10.0
+      },
+      "usable_cadences": 16465,
+      "fit_points": 8708,
+      "sectors": [
+        {
+          "sector": 6,
+          "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0006_tess_v1_lc.fits",
+          "flux_column": "PDCSAP_FLUX",
+          "usable_cadences": 975,
+          "fit_points_after_10min_binning": 975
+        },
+        {
+          "sector": 32,
+          "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0032_tess_v1_lc.fits",
+          "flux_column": "PDCSAP_FLUX",
+          "usable_cadences": 3423,
+          "fit_points_after_10min_binning": 3423
+        },
+        {
+          "sector": 98,
+          "file": "hlsp_qlp_tess_ffi_s0098-0000000004206066_tess_v01_llc.fits",
+          "flux_column": "SAP_FLUX",
+          "usable_cadences": 12067,
+          "fit_points_after_10min_binning": 4310
+        }
+      ],
+      "strongest_local_BLS_peak": {
+        "period_days": 11.132774297387174,
+        "transit_epoch_btjd": 1473.734568877046,
+        "duration_days": 0.038500000000000006,
+        "depth_ppm": 851.2635373185152,
+        "depth_snr": 10.511148265609759,
+        "bls_power": 55.418478432882736
+      },
+      "fixed_published_ephemeris_depth": {
+        "duration_used_days": 0.038500000000000006,
+        "depth_ppm": 777.2065195913447,
+        "depth_error_ppm": 79.5403045626249
+      },
+      "per_sector_at_published_ephemeris": [
+        {
+          "sector": 6,
+          "flux_column": "PDCSAP_FLUX",
+          "covered_predicted_transits": 2,
+          "predicted_transits_in_baseline": 2,
+          "in_transit_binned_points": 3,
+          "depth_ppm": 845.3630059976902,
+          "depth_error_ppm": 125.44954701430261
+        },
+        {
+          "sector": 32,
+          "flux_column": "PDCSAP_FLUX",
+          "covered_predicted_transits": 2,
+          "predicted_transits_in_baseline": 3,
+          "in_transit_binned_points": 12,
+          "depth_ppm": 728.0663221068684,
+          "depth_error_ppm": 109.04244925994746
+        },
+        {
+          "sector": 98,
+          "flux_column": "SAP_FLUX",
+          "covered_predicted_transits": 3,
+          "predicted_transits_in_baseline": 5,
+          "in_transit_binned_points": 16,
+          "depth_ppm": 759.092488370916,
+          "depth_error_ppm": 309.86991424482255
+        }
+      ],
+      "quarter_phase_controls": [
+        {
+          "phase_offset_cycles": 0.25,
+          "depth_ppm": 72.08740731279306,
+          "depth_error_ppm": 80.06826488144428
+        },
+        {
+          "phase_offset_cycles": 0.5,
+          "depth_ppm": 133.92406486589792,
+          "depth_error_ppm": 87.55786787300836
+        },
+        {
+          "phase_offset_cycles": 0.75,
+          "depth_ppm": 0.15944693343428185,
+          "depth_error_ppm": 77.47867001493962
+        }
+      ],
+      "mirrored_flux_control": {
+        "period_days": 11.251993999249907,
+        "depth_ppm": 319.5909766959417,
+        "depth_snr": 5.980821563143924,
+        "bls_power": 18.01736807658285,
+        "note": "Flux was reflected around unity; useful diagnostic only, not a calibrated null distribution."
+      },
+      "warning": "Exploratory post-hoc sensitivity analysis in a literature-informed narrow window. No blind search, no transit masking during detrending, no multiple-trials correction, and no calibrated red-noise false-alarm probability. Not a planet validation or the Sector 110 preregistered test."
+    },
+    {
+      "period_search_days": [
+        10.9,
+        11.3
+      ],
+      "published_B_ephemeris_used_as_context_only": {
+        "period_days": 11.132745380039134,
+        "epoch_btjd": 4000.8658739613074
+      },
+      "processing": {
+        "spoc_flux": "PDCSAP_FLUX for S06/S32",
+        "qlp_flux": "DET_FLUX",
+        "quality_filter": "QUALITY == 0",
+        "normalization": "separate per-sector medians",
+        "running_median_window_days": 0.75,
+        "gap_handling": "split at gaps > 3 cadences",
+        "transit_masking": "none; filter may attenuate transit shapes",
+        "bin_minutes": 10.0
+      },
+      "usable_cadences": 16465,
+      "fit_points": 8708,
+      "sectors": [
+        {
+          "sector": 6,
+          "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0006_tess_v1_lc.fits",
+          "flux_column": "PDCSAP_FLUX",
+          "usable_cadences": 975,
+          "fit_points_after_10min_binning": 975
+        },
+        {
+          "sector": 32,
+          "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0032_tess_v1_lc.fits",
+          "flux_column": "PDCSAP_FLUX",
+          "usable_cadences": 3423,
+          "fit_points_after_10min_binning": 3423
+        },
+        {
+          "sector": 98,
+          "file": "hlsp_qlp_tess_ffi_s0098-0000000004206066_tess_v01_llc.fits",
+          "flux_column": "DET_FLUX",
+          "usable_cadences": 12067,
+          "fit_points_after_10min_binning": 4310
+        }
+      ],
+      "strongest_local_BLS_peak": {
+        "period_days": 11.132725491136393,
+        "transit_epoch_btjd": 1473.734568877046,
+        "duration_days": 0.045500000000000006,
+        "depth_ppm": 850.2640012137282,
+        "depth_snr": 12.92425326278913,
+        "bls_power": 83.83101334280968
+      },
+      "fixed_published_ephemeris_depth": {
+        "duration_used_days": 0.045500000000000006,
+        "depth_ppm": 845.6715417516358,
+        "depth_error_ppm": 67.20565926607524
+      },
+      "per_sector_at_published_ephemeris": [
+        {
+          "sector": 6,
+          "flux_column": "PDCSAP_FLUX",
+          "covered_predicted_transits": 2,
+          "predicted_transits_in_baseline": 2,
+          "in_transit_binned_points": 3,
+          "depth_ppm": 891.1745066984,
+          "depth_error_ppm": 125.44364096447991
+        },
+        {
+          "sector": 32,
+          "flux_column": "PDCSAP_FLUX",
+          "covered_predicted_transits": 2,
+          "predicted_transits_in_baseline": 3,
+          "in_transit_binned_points": 12,
+          "depth_ppm": 791.3855459042995,
+          "depth_error_ppm": 109.03585666559644
+        },
+        {
+          "sector": 98,
+          "flux_column": "DET_FLUX",
+          "covered_predicted_transits": 3,
+          "predicted_transits_in_baseline": 5,
+          "in_transit_binned_points": 20,
+          "depth_ppm": 869.6439854460891,
+          "depth_error_ppm": 116.45914842734472
+        }
+      ],
+      "quarter_phase_controls": [
+        {
+          "phase_offset_cycles": 0.25,
+          "depth_ppm": 57.638203239118724,
+          "depth_error_ppm": 63.01750599311671
+        },
+        {
+          "phase_offset_cycles": 0.5,
+          "depth_ppm": 145.29798962992226,
+          "depth_error_ppm": 62.921782058915944
+        },
+        {
+          "phase_offset_cycles": 0.75,
+          "depth_ppm": -39.38663907998574,
+          "depth_error_ppm": 63.20651243701944
+        }
+      ],
+      "mirrored_flux_control": {
+        "period_days": 11.194886860857608,
+        "depth_ppm": 299.81298306811664,
+        "depth_snr": 8.14271161733471,
+        "bls_power": 33.55501189499147,
+        "note": "Flux was reflected around unity; useful diagnostic only, not a calibrated null distribution."
+      },
+      "warning": "Exploratory post-hoc sensitivity analysis in a literature-informed narrow window. No blind search, no transit masking during detrending, no multiple-trials correction, and no calibrated red-noise false-alarm probability. Not a planet validation or the Sector 110 preregistered test."
+    },
+    {
+      "period_search_days": [
+        10.9,
+        11.3
+      ],
+      "published_B_ephemeris_used_as_context_only": {
+        "period_days": 11.132745380039134,
+        "epoch_btjd": 4000.8658739613074
+      },
+      "processing": {
+        "spoc_flux": "PDCSAP_FLUX for S06/S32",
+        "qlp_flux": "SAP_FLUX",
+        "quality_filter": "QUALITY == 0",
+        "normalization": "separate per-sector medians",
+        "running_median_window_days": 0.75,
+        "gap_handling": "split at gaps > 3 cadences",
+        "transit_masking": "none; filter may attenuate transit shapes",
+        "bin_minutes": 10.0
+      },
+      "usable_cadences": 16465,
+      "fit_points": 8708,
+      "sectors": [
+        {
+          "sector": 6,
+          "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0006_tess_v1_lc.fits",
+          "flux_column": "PDCSAP_FLUX",
+          "usable_cadences": 975,
+          "fit_points_after_10min_binning": 975
+        },
+        {
+          "sector": 32,
+          "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0032_tess_v1_lc.fits",
+          "flux_column": "PDCSAP_FLUX",
+          "usable_cadences": 3423,
+          "fit_points_after_10min_binning": 3423
+        },
+        {
+          "sector": 98,
+          "file": "hlsp_qlp_tess_ffi_s0098-0000000004206066_tess_v01_llc.fits",
+          "flux_column": "SAP_FLUX",
+          "usable_cadences": 12067,
+          "fit_points_after_10min_binning": 4310
+        }
+      ],
+      "strongest_local_BLS_peak": {
+        "period_days": 11.132772797387172,
+        "transit_epoch_btjd": 1473.734568877046,
+        "duration_days": 0.038500000000000006,
+        "depth_ppm": 907.9280479187616,
+        "depth_snr": 11.211446307714219,
+        "bls_power": 63.048928902630486
+      },
+      "fixed_published_ephemeris_depth": {
+        "duration_used_days": 0.038500000000000006,
+        "depth_ppm": 831.4836629847999,
+        "depth_error_ppm": 79.53608499667084
+      },
+      "per_sector_at_published_ephemeris": [
+        {
+          "sector": 6,
+          "flux_column": "PDCSAP_FLUX",
+          "covered_predicted_transits": 2,
+          "predicted_transits_in_baseline": 2,
+          "in_transit_binned_points": 3,
+          "depth_ppm": 891.1745066984,
+          "depth_error_ppm": 125.44364096447991
+        },
+        {
+          "sector": 32,
+          "flux_column": "PDCSAP_FLUX",
+          "covered_predicted_transits": 2,
+          "predicted_transits_in_baseline": 3,
+          "in_transit_binned_points": 12,
+          "depth_ppm": 791.3855459042995,
+          "depth_error_ppm": 109.03585666559644
+        },
+        {
+          "sector": 98,
+          "flux_column": "SAP_FLUX",
+          "covered_predicted_transits": 3,
+          "predicted_transits_in_baseline": 5,
+          "in_transit_binned_points": 16,
+          "depth_ppm": 793.6319373339495,
+          "depth_error_ppm": 309.8607517883917
+        }
+      ],
+      "quarter_phase_controls": [
+        {
+          "phase_offset_cycles": 0.25,
+          "depth_ppm": 91.42735374489952,
+          "depth_error_ppm": 80.06679917487601
+        },
+        {
+          "phase_offset_cycles": 0.5,
+          "depth_ppm": 105.14445409381956,
+          "depth_error_ppm": 87.56045412327482
+        },
+        {
+          "phase_offset_cycles": 0.75,
+          "depth_ppm": 7.427867246723174,
+          "depth_error_ppm": 77.4781808617302
+        }
+      ],
+      "mirrored_flux_control": {
+        "period_days": 11.23024128016002,
+        "depth_ppm": 288.70331796736696,
+        "depth_snr": 7.092945185020525,
+        "bls_power": 25.479037165241483,
+        "note": "Flux was reflected around unity; useful diagnostic only, not a calibrated null distribution."
+      },
+      "warning": "Exploratory post-hoc sensitivity analysis in a literature-informed narrow window. No blind search, no transit masking during detrending, no multiple-trials correction, and no calibrated red-noise false-alarm probability. Not a planet validation or the Sector 110 preregistered test."
+    },
+    {
+      "period_search_days": [
+        10.9,
+        11.3
+      ],
+      "published_B_ephemeris_used_as_context_only": {
+        "period_days": 11.132745380039134,
+        "epoch_btjd": 4000.8658739613074
+      },
+      "processing": {
+        "spoc_flux": "PDCSAP_FLUX for S06/S32",
+        "qlp_flux": "DET_FLUX",
+        "quality_filter": "QUALITY == 0",
+        "normalization": "separate per-sector medians",
+        "running_median_window_days": 1.0,
+        "gap_handling": "split at gaps > 3 cadences",
+        "transit_masking": "none; filter may attenuate transit shapes",
+        "bin_minutes": 10.0
+      },
+      "usable_cadences": 16465,
+      "fit_points": 8708,
+      "sectors": [
+        {
+          "sector": 6,
+          "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0006_tess_v1_lc.fits",
+          "flux_column": "PDCSAP_FLUX",
+          "usable_cadences": 975,
+          "fit_points_after_10min_binning": 975
+        },
+        {
+          "sector": 32,
+          "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0032_tess_v1_lc.fits",
+          "flux_column": "PDCSAP_FLUX",
+          "usable_cadences": 3423,
+          "fit_points_after_10min_binning": 3423
+        },
+        {
+          "sector": 98,
+          "file": "hlsp_qlp_tess_ffi_s0098-0000000004206066_tess_v01_llc.fits",
+          "flux_column": "DET_FLUX",
+          "usable_cadences": 12067,
+          "fit_points_after_10min_binning": 4310
+        }
+      ],
+      "strongest_local_BLS_peak": {
+        "period_days": 11.132725491136393,
+        "transit_epoch_btjd": 1473.734568877046,
+        "duration_days": 0.045500000000000006,
+        "depth_ppm": 859.0458442474904,
+        "depth_snr": 13.057852474915476,
+        "bls_power": 85.57311478038571
+      },
+      "fixed_published_ephemeris_depth": {
+        "duration_used_days": 0.045500000000000006,
+        "depth_ppm": 854.12027899201,
+        "depth_error_ppm": 67.20510119811755
+      },
+      "per_sector_at_published_ephemeris": [
+        {
+          "sector": 6,
+          "flux_column": "PDCSAP_FLUX",
+          "covered_predicted_transits": 2,
+          "predicted_transits_in_baseline": 2,
+          "in_transit_binned_points": 3,
+          "depth_ppm": 896.234127341744,
+          "depth_error_ppm": 125.44304613653088
+        },
+        {
+          "sector": 32,
+          "flux_column": "PDCSAP_FLUX",
+          "covered_predicted_transits": 2,
+          "predicted_transits_in_baseline": 3,
+          "in_transit_binned_points": 12,
+          "depth_ppm": 815.3650489696184,
+          "depth_error_ppm": 109.0333391802059
+        },
+        {
+          "sector": 98,
+          "flux_column": "DET_FLUX",
+          "covered_predicted_transits": 3,
+          "predicted_transits_in_baseline": 5,
+          "in_transit_binned_points": 20,
+          "depth_ppm": 863.0754509298955,
+          "depth_error_ppm": 116.4597860047422
+        }
+      ],
+      "quarter_phase_controls": [
+        {
+          "phase_offset_cycles": 0.25,
+          "depth_ppm": 63.41645517382588,
+          "depth_error_ppm": 63.01715075660598
+        },
+        {
+          "phase_offset_cycles": 0.5,
+          "depth_ppm": 149.2353950069969,
+          "depth_error_ppm": 62.92154229204574
+        },
+        {
+          "phase_offset_cycles": 0.75,
+          "depth_ppm": -33.8075024274298,
+          "depth_error_ppm": 63.20616855685689
+        }
+      ],
+      "mirrored_flux_control": {
+        "period_days": 11.194936867108389,
+        "depth_ppm": 318.60406122044003,
+        "depth_snr": 8.863498776095879,
+        "bls_power": 39.78259406160455,
+        "note": "Flux was reflected around unity; useful diagnostic only, not a calibrated null distribution."
+      },
+      "warning": "Exploratory post-hoc sensitivity analysis in a literature-informed narrow window. No blind search, no transit masking during detrending, no multiple-trials correction, and no calibrated red-noise false-alarm probability. Not a planet validation or the Sector 110 preregistered test."
+    },
+    {
+      "period_search_days": [
+        10.9,
+        11.3
+      ],
+      "published_B_ephemeris_used_as_context_only": {
+        "period_days": 11.132745380039134,
+        "epoch_btjd": 4000.8658739613074
+      },
+      "processing": {
+        "spoc_flux": "PDCSAP_FLUX for S06/S32",
+        "qlp_flux": "SAP_FLUX",
+        "quality_filter": "QUALITY == 0",
+        "normalization": "separate per-sector medians",
+        "running_median_window_days": 1.0,
+        "gap_handling": "split at gaps > 3 cadences",
+        "transit_masking": "none; filter may attenuate transit shapes",
+        "bin_minutes": 10.0
+      },
+      "usable_cadences": 16465,
+      "fit_points": 8708,
+      "sectors": [
+        {
+          "sector": 6,
+          "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0006_tess_v1_lc.fits",
+          "flux_column": "PDCSAP_FLUX",
+          "usable_cadences": 975,
+          "fit_points_after_10min_binning": 975
+        },
+        {
+          "sector": 32,
+          "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0032_tess_v1_lc.fits",
+          "flux_column": "PDCSAP_FLUX",
+          "usable_cadences": 3423,
+          "fit_points_after_10min_binning": 3423
+        },
+        {
+          "sector": 98,
+          "file": "hlsp_qlp_tess_ffi_s0098-0000000004206066_tess_v01_llc.fits",
+          "flux_column": "SAP_FLUX",
+          "usable_cadences": 12067,
+          "fit_points_after_10min_binning": 4310
+        }
+      ],
+      "strongest_local_BLS_peak": {
+        "period_days": 11.132784797387172,
+        "transit_epoch_btjd": 1473.734568877046,
+        "duration_days": 0.038500000000000006,
+        "depth_ppm": 922.9793950743275,
+        "depth_snr": 11.397466982824856,
+        "bls_power": 65.1585119223539
+      },
+      "fixed_published_ephemeris_depth": {
+        "duration_used_days": 0.038500000000000006,
+        "depth_ppm": 848.3007352310112,
+        "depth_error_ppm": 79.53482330344355
+      },
+      "per_sector_at_published_ephemeris": [
+        {
+          "sector": 6,
+          "flux_column": "PDCSAP_FLUX",
+          "covered_predicted_transits": 2,
+          "predicted_transits_in_baseline": 2,
+          "in_transit_binned_points": 3,
+          "depth_ppm": 896.234127341744,
+          "depth_error_ppm": 125.44304613653088
+        },
+        {
+          "sector": 32,
+          "flux_column": "PDCSAP_FLUX",
+          "covered_predicted_transits": 2,
+          "predicted_transits_in_baseline": 3,
+          "in_transit_binned_points": 12,
+          "depth_ppm": 815.3650489696184,
+          "depth_error_ppm": 109.0333391802059
+        },
+        {
+          "sector": 98,
+          "flux_column": "SAP_FLUX",
+          "covered_predicted_transits": 3,
+          "predicted_transits_in_baseline": 5,
+          "in_transit_binned_points": 16,
+          "depth_ppm": 824.3431562754422,
+          "depth_error_ppm": 309.85290893632975
+        }
+      ],
+      "quarter_phase_controls": [
+        {
+          "phase_offset_cycles": 0.25,
+          "depth_ppm": 97.53451221405918,
+          "depth_error_ppm": 80.06638211167501
+        },
+        {
+          "phase_offset_cycles": 0.5,
+          "depth_ppm": 110.85100194152542,
+          "depth_error_ppm": 87.56003236846078
+        },
+        {
+          "phase_offset_cycles": 0.75,
+          "depth_ppm": 14.346583339097663,
+          "depth_error_ppm": 77.47771491277476
+        }
+      ],
+      "mirrored_flux_control": {
+        "period_days": 11.230141267658459,
+        "depth_ppm": 301.24804753049835,
+        "depth_snr": 7.654836777466608,
+        "bls_power": 29.702807054643237,
+        "note": "Flux was reflected around unity; useful diagnostic only, not a calibrated null distribution."
+      },
+      "warning": "Exploratory post-hoc sensitivity analysis in a literature-informed narrow window. No blind search, no transit masking during detrending, no multiple-trials correction, and no calibrated red-noise false-alarm probability. Not a planet validation or the Sector 110 preregistered test."
+    },
+    {
+      "period_search_days": [
+        10.9,
+        11.3
+      ],
+      "published_B_ephemeris_used_as_context_only": {
+        "period_days": 11.132745380039134,
+        "epoch_btjd": 4000.8658739613074
+      },
+      "processing": {
+        "spoc_flux": "PDCSAP_FLUX for S06/S32",
+        "qlp_flux": "DET_FLUX",
+        "quality_filter": "QUALITY == 0",
+        "normalization": "separate per-sector medians",
+        "running_median_window_days": 1.5,
+        "gap_handling": "split at gaps > 3 cadences",
+        "transit_masking": "none; filter may attenuate transit shapes",
+        "bin_minutes": 10.0
+      },
+      "usable_cadences": 16465,
+      "fit_points": 8708,
+      "sectors": [
+        {
+          "sector": 6,
+          "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0006_tess_v1_lc.fits",
+          "flux_column": "PDCSAP_FLUX",
+          "usable_cadences": 975,
+          "fit_points_after_10min_binning": 975
+        },
+        {
+          "sector": 32,
+          "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0032_tess_v1_lc.fits",
+          "flux_column": "PDCSAP_FLUX",
+          "usable_cadences": 3423,
+          "fit_points_after_10min_binning": 3423
+        },
+        {
+          "sector": 98,
+          "file": "hlsp_qlp_tess_ffi_s0098-0000000004206066_tess_v01_llc.fits",
+          "flux_column": "DET_FLUX",
+          "usable_cadences": 12067,
+          "fit_points_after_10min_binning": 4310
+        }
+      ],
+      "strongest_local_BLS_peak": {
+        "period_days": 11.132727591136392,
+        "transit_epoch_btjd": 1473.734568877046,
+        "duration_days": 0.045500000000000006,
+        "depth_ppm": 895.8721349807946,
+        "depth_snr": 13.61811383396876,
+        "bls_power": 93.07388978004998
+      },
+      "fixed_published_ephemeris_depth": {
+        "duration_used_days": 0.045500000000000006,
+        "depth_ppm": 891.2773479008429,
+        "depth_error_ppm": 67.20267749499826
+      },
+      "per_sector_at_published_ephemeris": [
+        {
+          "sector": 6,
+          "flux_column": "PDCSAP_FLUX",
+          "covered_predicted_transits": 2,
+          "predicted_transits_in_baseline": 2,
+          "in_transit_binned_points": 3,
+          "depth_ppm": 922.4607411751906,
+          "depth_error_ppm": 125.43995874841237
+        },
+        {
+          "sector": 32,
+          "flux_column": "PDCSAP_FLUX",
+          "covered_predicted_transits": 2,
+          "predicted_transits_in_baseline": 3,
+          "in_transit_binned_points": 12,
+          "depth_ppm": 902.8597513933701,
+          "depth_error_ppm": 109.0241089000062
+        },
+        {
+          "sector": 98,
+          "flux_column": "DET_FLUX",
+          "covered_predicted_transits": 3,
+          "predicted_transits_in_baseline": 5,
+          "in_transit_binned_points": 20,
+          "depth_ppm": 851.6737465196211,
+          "depth_error_ppm": 116.46088660473444
+        }
+      ],
+      "quarter_phase_controls": [
+        {
+          "phase_offset_cycles": 0.25,
+          "depth_ppm": 73.39340881551415,
+          "depth_error_ppm": 63.01658123060702
+        },
+        {
+          "phase_offset_cycles": 0.5,
+          "depth_ppm": 142.37353973645116,
+          "depth_error_ppm": 62.92202448721394
+        },
+        {
+          "phase_offset_cycles": 0.75,
+          "depth_ppm": -36.67452049138653,
+          "depth_error_ppm": 63.20640304417422
+        }
+      ],
+      "mirrored_flux_control": {
+        "period_days": 11.194936867108389,
+        "depth_ppm": 328.9871432887903,
+        "depth_snr": 9.152253456182418,
+        "bls_power": 42.41687640570892,
+        "note": "Flux was reflected around unity; useful diagnostic only, not a calibrated null distribution."
+      },
+      "warning": "Exploratory post-hoc sensitivity analysis in a literature-informed narrow window. No blind search, no transit masking during detrending, no multiple-trials correction, and no calibrated red-noise false-alarm probability. Not a planet validation or the Sector 110 preregistered test."
+    },
+    {
+      "period_search_days": [
+        10.9,
+        11.3
+      ],
+      "published_B_ephemeris_used_as_context_only": {
+        "period_days": 11.132745380039134,
+        "epoch_btjd": 4000.8658739613074
+      },
+      "processing": {
+        "spoc_flux": "PDCSAP_FLUX for S06/S32",
+        "qlp_flux": "SAP_FLUX",
+        "quality_filter": "QUALITY == 0",
+        "normalization": "separate per-sector medians",
+        "running_median_window_days": 1.5,
+        "gap_handling": "split at gaps > 3 cadences",
+        "transit_masking": "none; filter may attenuate transit shapes",
+        "bin_minutes": 10.0
+      },
+      "usable_cadences": 16465,
+      "fit_points": 8708,
+      "sectors": [
+        {
+          "sector": 6,
+          "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0006_tess_v1_lc.fits",
+          "flux_column": "PDCSAP_FLUX",
+          "usable_cadences": 975,
+          "fit_points_after_10min_binning": 975
+        },
+        {
+          "sector": 32,
+          "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0032_tess_v1_lc.fits",
+          "flux_column": "PDCSAP_FLUX",
+          "usable_cadences": 3423,
+          "fit_points_after_10min_binning": 3423
+        },
+        {
+          "sector": 98,
+          "file": "hlsp_qlp_tess_ffi_s0098-0000000004206066_tess_v01_llc.fits",
+          "flux_column": "SAP_FLUX",
+          "usable_cadences": 12067,
+          "fit_points_after_10min_binning": 4310
+        }
+      ],
+      "strongest_local_BLS_peak": {
+        "period_days": 11.132781797387173,
+        "transit_epoch_btjd": 1473.734568877046,
+        "duration_days": 0.038500000000000006,
+        "depth_ppm": 979.0315815817454,
+        "depth_snr": 12.090272196421983,
+        "bls_power": 73.32073063980324
+      },
+      "fixed_published_ephemeris_depth": {
+        "duration_used_days": 0.038500000000000006,
+        "depth_ppm": 907.8152521401206,
+        "depth_error_ppm": 79.53033141489142
+      },
+      "per_sector_at_published_ephemeris": [
+        {
+          "sector": 6,
+          "flux_column": "PDCSAP_FLUX",
+          "covered_predicted_transits": 2,
+          "predicted_transits_in_baseline": 2,
+          "in_transit_binned_points": 3,
+          "depth_ppm": 922.4607411751906,
+          "depth_error_ppm": 125.43995874841237
+        },
+        {
+          "sector": 32,
+          "flux_column": "PDCSAP_FLUX",
+          "covered_predicted_transits": 2,
+          "predicted_transits_in_baseline": 3,
+          "in_transit_binned_points": 12,
+          "depth_ppm": 902.8597513933701,
+          "depth_error_ppm": 109.0241089000062
+        },
+        {
+          "sector": 98,
+          "flux_column": "SAP_FLUX",
+          "covered_predicted_transits": 3,
+          "predicted_transits_in_baseline": 5,
+          "in_transit_binned_points": 16,
+          "depth_ppm": 860.8494420954127,
+          "depth_error_ppm": 309.84575039128316
+        }
+      ],
+      "quarter_phase_controls": [
+        {
+          "phase_offset_cycles": 0.25,
+          "depth_ppm": 101.89310848518485,
+          "depth_error_ppm": 80.06625122644674
+        },
+        {
+          "phase_offset_cycles": 0.5,
+          "depth_ppm": 104.3082997420619,
+          "depth_error_ppm": 87.56083786061332
+        },
+        {
+          "phase_offset_cycles": 0.75,
+          "depth_ppm": 23.564942314591164,
+          "depth_error_ppm": 77.47721517642287
+        }
+      ],
+      "mirrored_flux_control": {
+        "period_days": 11.230141267658459,
+        "depth_ppm": 316.4631952083744,
+        "depth_snr": 8.041319290058784,
+        "bls_power": 32.777819395143226,
+        "note": "Flux was reflected around unity; useful diagnostic only, not a calibrated null distribution."
+      },
+      "warning": "Exploratory post-hoc sensitivity analysis in a literature-informed narrow window. No blind search, no transit masking during detrending, no multiple-trials correction, and no calibrated red-noise false-alarm probability. Not a planet validation or the Sector 110 preregistered test."
+    },
+    {
+      "period_search_days": [
+        10.9,
+        11.3
+      ],
+      "published_B_ephemeris_used_as_context_only": {
+        "period_days": 11.132745380039134,
+        "epoch_btjd": 4000.8658739613074
+      },
+      "processing": {
+        "spoc_flux": "PDCSAP_FLUX for S06/S32",
+        "qlp_flux": "DET_FLUX",
+        "quality_filter": "QUALITY == 0",
+        "normalization": "separate per-sector medians",
+        "running_median_window_days": 2.0,
+        "gap_handling": "split at gaps > 3 cadences",
+        "transit_masking": "none; filter may attenuate transit shapes",
+        "bin_minutes": 10.0
+      },
+      "usable_cadences": 16465,
+      "fit_points": 8708,
+      "sectors": [
+        {
+          "sector": 6,
+          "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0006_tess_v1_lc.fits",
+          "flux_column": "PDCSAP_FLUX",
+          "usable_cadences": 975,
+          "fit_points_after_10min_binning": 975
+        },
+        {
+          "sector": 32,
+          "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0032_tess_v1_lc.fits",
+          "flux_column": "PDCSAP_FLUX",
+          "usable_cadences": 3423,
+          "fit_points_after_10min_binning": 3423
+        },
+        {
+          "sector": 98,
+          "file": "hlsp_qlp_tess_ffi_s0098-0000000004206066_tess_v01_llc.fits",
+          "flux_column": "DET_FLUX",
+          "usable_cadences": 12067,
+          "fit_points_after_10min_binning": 4310
+        }
+      ],
+      "strongest_local_BLS_peak": {
+        "period_days": 11.132725491136393,
+        "transit_epoch_btjd": 1473.732818877046,
+        "duration_days": 0.04900000000000001,
+        "depth_ppm": 942.0753674585603,
+        "depth_snr": 14.665772030079909,
+        "bls_power": 107.96513685938923
+      },
+      "fixed_published_ephemeris_depth": {
+        "duration_used_days": 0.04900000000000001,
+        "depth_ppm": 944.8571952155315,
+        "depth_error_ppm": 65.1743461540276
+      },
+      "per_sector_at_published_ephemeris": [
+        {
+          "sector": 6,
+          "flux_column": "PDCSAP_FLUX",
+          "covered_predicted_transits": 2,
+          "predicted_transits_in_baseline": 2,
+          "in_transit_binned_points": 3,
+          "depth_ppm": 910.6675653123286,
+          "depth_error_ppm": 125.44152381996777
+        },
+        {
+          "sector": 32,
+          "flux_column": "PDCSAP_FLUX",
+          "covered_predicted_transits": 2,
+          "predicted_transits_in_baseline": 3,
+          "in_transit_binned_points": 14,
+          "depth_ppm": 1038.6641064626945,
+          "depth_error_ppm": 100.95043175355293
+        },
+        {
+          "sector": 98,
+          "flux_column": "DET_FLUX",
+          "covered_predicted_transits": 3,
+          "predicted_transits_in_baseline": 5,
+          "in_transit_binned_points": 20,
+          "depth_ppm": 850.4454184279364,
+          "depth_error_ppm": 116.46090846073785
+        }
+      ],
+      "quarter_phase_controls": [
+        {
+          "phase_offset_cycles": 0.25,
+          "depth_ppm": 67.63519156216535,
+          "depth_error_ppm": 61.3367166798922
+        },
+        {
+          "phase_offset_cycles": 0.5,
+          "depth_ppm": 142.9117218374465,
+          "depth_error_ppm": 62.39436719170899
+        },
+        {
+          "phase_offset_cycles": 0.75,
+          "depth_ppm": -60.06262505731108,
+          "depth_error_ppm": 62.333920844793035
+        }
+      ],
+      "mirrored_flux_control": {
+        "period_days": 11.194886860857608,
+        "depth_ppm": 362.59295856994834,
+        "depth_snr": 10.394084071405995,
+        "bls_power": 54.752338603959515,
+        "note": "Flux was reflected around unity; useful diagnostic only, not a calibrated null distribution."
+      },
+      "warning": "Exploratory post-hoc sensitivity analysis in a literature-informed narrow window. No blind search, no transit masking during detrending, no multiple-trials correction, and no calibrated red-noise false-alarm probability. Not a planet validation or the Sector 110 preregistered test."
+    },
+    {
+      "period_search_days": [
+        10.9,
+        11.3
+      ],
+      "published_B_ephemeris_used_as_context_only": {
+        "period_days": 11.132745380039134,
+        "epoch_btjd": 4000.8658739613074
+      },
+      "processing": {
+        "spoc_flux": "PDCSAP_FLUX for S06/S32",
+        "qlp_flux": "SAP_FLUX",
+        "quality_filter": "QUALITY == 0",
+        "normalization": "separate per-sector medians",
+        "running_median_window_days": 2.0,
+        "gap_handling": "split at gaps > 3 cadences",
+        "transit_masking": "none; filter may attenuate transit shapes",
+        "bin_minutes": 10.0
+      },
+      "usable_cadences": 16465,
+      "fit_points": 8708,
+      "sectors": [
+        {
+          "sector": 6,
+          "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0006_tess_v1_lc.fits",
+          "flux_column": "PDCSAP_FLUX",
+          "usable_cadences": 975,
+          "fit_points_after_10min_binning": 975
+        },
+        {
+          "sector": 32,
+          "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0032_tess_v1_lc.fits",
+          "flux_column": "PDCSAP_FLUX",
+          "usable_cadences": 3423,
+          "fit_points_after_10min_binning": 3423
+        },
+        {
+          "sector": 98,
+          "file": "hlsp_qlp_tess_ffi_s0098-0000000004206066_tess_v01_llc.fits",
+          "flux_column": "SAP_FLUX",
+          "usable_cadences": 12067,
+          "fit_points_after_10min_binning": 4310
+        }
+      ],
+      "strongest_local_BLS_peak": {
+        "period_days": 11.132725491136393,
+        "transit_epoch_btjd": 1473.732818877046,
+        "duration_days": 0.04900000000000001,
+        "depth_ppm": 994.106538079875,
+        "depth_snr": 13.216422516269493,
+        "bls_power": 87.66047996810514
+      },
+      "fixed_published_ephemeris_depth": {
+        "duration_used_days": 0.04900000000000001,
+        "depth_ppm": 985.5177263558002,
+        "depth_error_ppm": 75.51156943487999
+      },
+      "per_sector_at_published_ephemeris": [
+        {
+          "sector": 6,
+          "flux_column": "PDCSAP_FLUX",
+          "covered_predicted_transits": 2,
+          "predicted_transits_in_baseline": 2,
+          "in_transit_binned_points": 3,
+          "depth_ppm": 910.6675653123286,
+          "depth_error_ppm": 125.44152381996777
+        },
+        {
+          "sector": 32,
+          "flux_column": "PDCSAP_FLUX",
+          "covered_predicted_transits": 2,
+          "predicted_transits_in_baseline": 3,
+          "in_transit_binned_points": 14,
+          "depth_ppm": 1038.6641064626945,
+          "depth_error_ppm": 100.95043175355293
+        },
+        {
+          "sector": 98,
+          "flux_column": "SAP_FLUX",
+          "covered_predicted_transits": 3,
+          "predicted_transits_in_baseline": 5,
+          "in_transit_binned_points": 20,
+          "depth_ppm": 960.7484646795283,
+          "depth_error_ppm": 270.28278473293216
+        }
+      ],
+      "quarter_phase_controls": [
+        {
+          "phase_offset_cycles": 0.25,
+          "depth_ppm": 64.18339327263212,
+          "depth_error_ppm": 68.21822379834173
+        },
+        {
+          "phase_offset_cycles": 0.5,
+          "depth_ppm": 162.98027837147177,
+          "depth_error_ppm": 78.25213088525156
+        },
+        {
+          "phase_offset_cycles": 0.75,
+          "depth_ppm": -20.08270867515094,
+          "depth_error_ppm": 71.15048088293389
+        }
+      ],
+      "mirrored_flux_control": {
+        "period_days": 11.250643830478811,
+        "depth_ppm": 377.11249587312284,
+        "depth_snr": 9.194415807521947,
+        "bls_power": 42.80476596544281,
+        "note": "Flux was reflected around unity; useful diagnostic only, not a calibrated null distribution."
+      },
+      "warning": "Exploratory post-hoc sensitivity analysis in a literature-informed narrow window. No blind search, no transit masking during detrending, no multiple-trials correction, and no calibrated red-noise false-alarm probability. Not a planet validation or the Sector 110 preregistered test."
+    }
+  ]
+}

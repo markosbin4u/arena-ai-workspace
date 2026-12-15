@@ -1,0 +1,19 @@
+{
+  "file": "data/demo/tess/hlsp_tess-data-alerts_tess_phot_00025155310-s01_tess_v1_lc.fits",
+  "usable_cadences": 18103,
+  "time_span_days": 27.87929474261955,
+  "time_system": "TDB",
+  "time_unit": "d",
+  "period_days": 3.2888527895020085,
+  "transit_epoch": 1327.5206486684503,
+  "duration_days": 0.12,
+  "depth_fraction": 0.006679341417546661,
+  "depth_ppm": 6679.341417546661,
+  "depth_snr": 128.35028519420456,
+  "bls_power": 8565.766682473046,
+  "period_search_days": [
+    0.5,
+    10.0
+  ],
+  "candidate_type": "periodic transit-like signal; requires independent validation"
+}
