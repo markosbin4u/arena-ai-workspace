@@ -83,17 +83,20 @@ The upstream GitHub project contains registered-test references, prediction file
 
 **Current status:** We did not query MAST directly. A third-party audit page checked 2026-12-15 says Sector 110 has closed but the data are still not public on MAST, with no release date promised. Treat that as a secondary status report, not an official archive query; the observed outcome remains unknown here. The next valid step is to make a live MAST query, hash the approved product, and run the exact frozen pre-registration in its pinned environment before inspecting other products. Do not substitute our BLS tool or the upstream convenience runner for the registered analysis.
 
+### 8. TIC 4206066 robustness, injection recovery, TLS, and pixel-vetting status
+
+- **Masked detrending:** `scripts/analyze_tic4206066_robustness.py` recomputes normalized curves with the published B transit windows masked (0.025 d margin) during trend fitting. Five running-median windows and five Wotan biweight windows span 0.5–2 d; a fixed-scale, low-rank Matérn-3/2 GP uses 0.5, 1, and 2 d scales. The fixed-ephemeris depth spans **816–1,035 ppm**. This remains method-sensitive; formal depth errors are conditional and do not account for model-selection/red-noise uncertainty. Figure: [`tic4206066-detrending-depth-sensitivity.png`](assets/tic4206066-detrending-depth-sensitivity.png).
+- **Odd/even and secondary box estimates:** at the 1 d biweight setting, odd and even depths are 1,053 ± 115 and 812 ± 83 ppm (difference ~1.7σ), and half-phase depth is 111 ± 63 ppm. At the 1 d GP setting the odd/even difference rises to ~3.9σ, showing trend-model sensitivity. These are simple point-weighted box checks with uneven coverage, not calibrated EB vetting.
+- **Injection recovery:** 36 signals (three phase placements each at 3.182787, 5.0, and 11.132745 d; depths 250, 500, 1,000, and 1,500 ppm) were injected into the actual S06/S32/S98 cadence after interpolating over the previously reported A and B windows. The injected windows were masked during 1 d biweight flattening, then BLS recovery was checked against the baseline processed identically without each injection. At 250 ppm, 3/3, 2/3, and 0/3 trials were recovered at the three periods respectively; at ≥500 ppm all 3/3 phases were recovered. This is a small, targeted sensitivity grid—not a universal completeness curve and not an FAP.
+- **Shift-null diagnostic:** 2,000 independent circular-shift null realizations interpolated over the reported A windows, preserved each continuous observing run's local sample structure, and broke cross-run phase coherence. The observed local BLS maximum was 59.78 at 11.133 d; 1/2,000 null maxima equalled or exceeded it, giving an empirical conditional p = **0.0010** under this one specified null (plus-one estimate). This is evidence against this particular shift-null model, but it is post-hoc, covers only 10.9–11.3 d and four durations, and does not correct for broader period selection or all pipeline/red-noise choices. It is not a calibrated global FAP and does not validate B.
+- **TLS comparison:** combined S06/S32/S98 TLS selected 11.161703 d, depth ~555 ppm, duration 0.01443 d, SDE 3.62, and no finite package FAP (serialized `null`). TLS also flagged 225/231 expected transits as lacking data due to the long, highly gapped combined baseline. This independent algorithm did not recover the published B ephemeris in this configuration; its SDE/FAP outputs are not astrophysical validation.
+- **Direct S110 check:** the upstream GitHub source mirror was checked at commit `cdf5404` (2026-10-11). Its tracked target light curves remain S06/S32/S98; no S110 FITS product is present. No direct MAST query was made in this runtime, so current S110 availability/outcome remains unknown.
+- **Pixel-level follow-up:** this workspace has no TPF/TESScut cube and has not run a centroid/difference-image fit or a neighbor-eclipsing-binary test. The upstream repository provides separate PRF/difference-image and aperture re-check outputs, but those findings are external and not reproduced here. Its [pixel-localization README](https://github.com/xaviercallens/TIC4206066-Exoplanet-Verification/blob/cdf5404/data/zenodo/part2/06_pixels_localisation/README.md) reports approximate source offsets of (+5.3 ± 2.7, +0.2 ± 2.4) arcsec for A from S32/S98 and (+1.2 ± 2.3, −1.0 ± 3.1) arcsec for B from S98 only. It describes an S32 B aperture pattern as a detrending/pointing-drift artifact. These external claims require their own caveats and were not independently checked here.
+- **Machine-readable output:** [`robustness-results.json`](../data/research/tic4206066/robustness-results.json). **Method:** [`analyze_tic4206066_robustness.py`](../scripts/analyze_tic4206066_robustness.py).
+
 ## Data and image handling for GitHub
 
-Raw FITS observations are excluded via `.gitignore` because the datasets are multi-megabyte and are already available from upstream sources. Reproducible fetch scripts, English documentation, source inventory, and SHA-256 checksums are tracked instead. Compact derived JSON outputs and generated PNG figures are included. See [`data/SOURCES.md`](../data/SOURCES.md). Regenerate the figures after downloading the three datasets:
-
-```bash
-./scripts/download_m13_demo.sh
-./scripts/download_tess_demo.sh
-./scripts/download_tic4206066_data.sh
-.venv/bin/python scripts/explore_tic4206066_secondary.py
-.venv/bin/python scripts/make_research_figures.py
-```
+Raw FITS observations are excluded via `.gitignore` because the datasets are multi-megabyte and are already available from upstream sources. Reproducible fetch scripts, English documentation, source inventory, and SHA-256 checksums are tracked instead. Compact derived JSON outputs and generated PNG figures are included. See [`data/SOURCES.md`](../data/SOURCES.md). Recreate the full pinned environment/results using `make setup` followed by `make reproduce`. The target downloads all public demo/research inputs, verifies the checksums, runs tests and all analysis scripts, and regenerates the figures.
 
 Data origins:
 
@@ -103,10 +106,10 @@ Data origins:
 
 ## Software and verification
 
-- Python 3.10+; NumPy, SciPy, Astropy, Pillow; pytest for tests.
-- Latest local verification: `.venv/bin/python -m pytest -q` — **4 passed**.
-- `git diff --check` passed on the previous analysis update; rerun after any edits before release.
-- Figure generation uses Pillow and the project FITS loader; it does not modify the scientific result JSON.
+- Python 3.10+; the reproducible CI environment is pinned for Python 3.11 in `requirements-lock.txt` and includes NumPy, SciPy, Astropy, Wotan, TLS, Matplotlib, and pytest.
+- Latest local verification: `make test check` — see the current branch CI result and session summary for the final test count.
+- GitHub Actions is configured for pull requests and pushes to `main`; `.github/pull_request_template.md` requests an independent human review.
+- Figure generation uses Matplotlib; it does not modify the scientific result JSON beyond the explicitly generated outputs.
 
 ## Scientific naming and discovery credit
 
