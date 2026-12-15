@@ -1,0 +1,29 @@
+{
+  "files": [
+    "data/research/tic4206066/hlsp_tess-spoc_tess_phot_0000000004206066-s0006_tess_v1_lc.fits",
+    "data/research/tic4206066/hlsp_tess-spoc_tess_phot_0000000004206066-s0032_tess_v1_lc.fits",
+    "data/research/tic4206066/hlsp_qlp_tess_ffi_s0098-0000000004206066_tess_v01_llc.fits"
+  ],
+  "usable_cadences": 16465,
+  "fit_points": 8707,
+  "bin_minutes": 10.0,
+  "time_span_days": 2577.550171645532,
+  "time_system": "TDB",
+  "time_unit": "d",
+  "flux_columns": [
+    "DET_FLUX",
+    "PDCSAP_FLUX"
+  ],
+  "period_days": 3.182787209960385,
+  "transit_epoch": 1468.421818877046,
+  "duration_days": 0.08,
+  "depth_fraction": 0.00043742458165449356,
+  "depth_ppm": 437.4245816544936,
+  "depth_snr": 16.892793642738955,
+  "bls_power": 146.2830795757534,
+  "period_search_days": [
+    3.1,
+    3.27
+  ],
+  "candidate_type": "periodic transit-like signal; requires independent validation"
+}
