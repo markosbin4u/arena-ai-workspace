@@ -1,0 +1,97 @@
+{
+  "note": "Sensitivity check; not a blind discovery, independent confirmation, or the Sector 110 preregistered test.",
+  "configurations": [
+    {
+      "period_search_days": [
+        10.9,
+        11.3
+      ],
+      "published_B_ephemeris_used_as_context_only": {
+        "period_days": 11.132745380039134,
+        "epoch_btjd": 4000.8658739613074
+      },
+      "flux_processing": "SPOC PDCSAP for S06/S32; specified QLP flux for S98; quality==0; per-sector median normalization; 1-day running-median flattening split at gaps >3 cadences; arithmetic 10-minute bins",
+      "qlp_flux_column": "DET_FLUX",
+      "usable_cadences": 16465,
+      "fit_points": 8708,
+      "sectors": [
+        {
+          "sector": 6,
+          "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0006_tess_v1_lc.fits",
+          "flux_column": "PDCSAP_FLUX",
+          "usable_cadences": 975,
+          "fit_points_after_10min_binning": 975
+        },
+        {
+          "sector": 32,
+          "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0032_tess_v1_lc.fits",
+          "flux_column": "PDCSAP_FLUX",
+          "usable_cadences": 3423,
+          "fit_points_after_10min_binning": 3423
+        },
+        {
+          "sector": 98,
+          "file": "hlsp_qlp_tess_ffi_s0098-0000000004206066_tess_v01_llc.fits",
+          "flux_column": "DET_FLUX",
+          "usable_cadences": 12067,
+          "fit_points_after_10min_binning": 4310
+        }
+      ],
+      "strongest_local_BLS_peak": {
+        "period_days": 11.132725315701046,
+        "transit_epoch_btjd": 1473.734568877046,
+        "duration_days": 0.045500000000000006,
+        "depth_ppm": 859.0458442474904,
+        "depth_snr": 13.057852474915476,
+        "bls_power": 85.57311478038571
+      },
+      "warning": "Exploratory, post-hoc narrow-window analysis. Detrending and period range are not blind or preregistered; no multiple-trials or calibrated red-noise false-alarm correction; not planet validation."
+    },
+    {
+      "period_search_days": [
+        10.9,
+        11.3
+      ],
+      "published_B_ephemeris_used_as_context_only": {
+        "period_days": 11.132745380039134,
+        "epoch_btjd": 4000.8658739613074
+      },
+      "flux_processing": "SPOC PDCSAP for S06/S32; specified QLP flux for S98; quality==0; per-sector median normalization; 1-day running-median flattening split at gaps >3 cadences; arithmetic 10-minute bins",
+      "qlp_flux_column": "SAP_FLUX",
+      "usable_cadences": 16465,
+      "fit_points": 8708,
+      "sectors": [
+        {
+          "sector": 6,
+          "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0006_tess_v1_lc.fits",
+          "flux_column": "PDCSAP_FLUX",
+          "usable_cadences": 975,
+          "fit_points_after_10min_binning": 975
+        },
+        {
+          "sector": 32,
+          "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0032_tess_v1_lc.fits",
+          "flux_column": "PDCSAP_FLUX",
+          "usable_cadences": 3423,
+          "fit_points_after_10min_binning": 3423
+        },
+        {
+          "sector": 98,
+          "file": "hlsp_qlp_tess_ffi_s0098-0000000004206066_tess_v01_llc.fits",
+          "flux_column": "SAP_FLUX",
+          "usable_cadences": 12067,
+          "fit_points_after_10min_binning": 4310
+        }
+      ],
+      "strongest_local_BLS_peak": {
+        "period_days": 11.132784802590173,
+        "transit_epoch_btjd": 1473.734568877046,
+        "duration_days": 0.038500000000000006,
+        "depth_ppm": 922.9793950743275,
+        "depth_snr": 11.397466982824856,
+        "bls_power": 65.1585119223539
+      },
+      "warning": "Exploratory, post-hoc narrow-window analysis. Detrending and period range are not blind or preregistered; no multiple-trials or calibrated red-noise false-alarm correction; not planet validation."
+    }
+  ]
+}

@@ -76,7 +76,7 @@ Raw FITS data are deliberately excluded from Git to avoid committing multi-megab
 
 - **M13 image smoke test:** [`data/demo/m13/README.md`](data/demo/m13/README.md). The sample frames are from the Astropy FITS tutorial and span only about 47 seconds. [Preview](docs/assets/m13-demo-frame.png).
 - **WASP-126 b positive control:** [`data/demo/tess/README.md`](data/demo/tess/README.md). The BLS run recovered a known planet, not a new one.
-- **TIC 4206066 targeted re-analysis:** [`data/research/tic4206066/README.md`](data/research/tic4206066/README.md) and [`follow-up audit`](data/research/tic4206066/followup-audit.md). We recovered the previously reported ~3.1828-day signal in a targeted search. A separate ~11.13-day published signal was not recovered by our simplified BLS run. Neither signal is confirmed as a planet. [Phase-folded figure](docs/assets/tic4206066-signal-a-phase-folded.png).
+- **TIC 4206066 targeted re-analysis:** [`data/research/tic4206066/README.md`](data/research/tic4206066/README.md) and [`follow-up audit`](data/research/tic4206066/followup-audit.md). We recovered the previously reported ~3.1828-day signal in a targeted search. The initial simple BLS run missed the separate published ~11.13-day signal; a later, post-hoc detrending-sensitivity run recovered a nearby local peak, with depth/duration depending on flux choice. Neither signal is confirmed as a planet. [Signal A](docs/assets/tic4206066-signal-a-phase-folded.png) · [exploratory signal B](docs/assets/tic4206066-signal-b-exploratory.png).
 - **Full research log and provenance:** [`docs/research-log.md`](docs/research-log.md).
 
 Re-download the public source data and regenerate the figures:
@@ -86,6 +86,7 @@ Re-download the public source data and regenerate the figures:
 ./scripts/download_tess_demo.sh
 ./scripts/download_tic4206066_data.sh
 sha256sum -c data/SHA256SUMS
+.venv/bin/python scripts/explore_tic4206066_secondary.py
 .venv/bin/python scripts/make_research_figures.py
 ```
 

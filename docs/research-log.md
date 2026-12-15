@@ -62,9 +62,12 @@ References: [IRAS/AKARI candidate study](https://arxiv.org/abs/2504.17288), [rel
 ### 5. TIC 4206066 published signal B and failed local reproduction
 
 - The public verification audit reports a second unconfirmed signal near P = 11.13274538 d, with a model depth around 1,092 ppm.
-- Our broad three-sector BLS search peaked near 11.16131 d; a narrower 11.10–11.17-day search peaked near 11.16148 d. Sector-level results were inconsistent; the S06 baseline is too short for a robust 11-day period search.
-- **Interpretation:** our simplified BLS implementation did not reproduce the published B ephemeris. The peak is retained as a diagnostic result and must not be represented as recovering B.
-- **Outputs:** [`secondary-signal-result.json`](../data/research/tic4206066/secondary-signal-result.json), [`secondary-narrow-result.json`](../data/research/tic4206066/secondary-narrow-result.json).
+- Our initial broad three-sector BLS search peaked near 11.16131 d; a narrower 11.10–11.17-day search peaked near 11.16148 d. Sector-level results were inconsistent; the S06 baseline is too short for a robust 11-day period search.
+- A later post-hoc sensitivity run applied a 1-day running-median flattening to all products and searched only 10.9–11.3 days. It found local peaks at 11.132725 d (QLP DET_FLUX; depth 859 ppm; duration 0.0455 d; nominal depth SNR 13.06) and 11.132785 d (QLP SAP_FLUX; 923 ppm; 0.0385 d; nominal depth SNR 11.40). The period is close to the published value, but the flux-dependent depth/duration and uncalibrated SNR show substantial method sensitivity. It is targeted, post-hoc, and not a planet validation.
+- A separate, non-peer-reviewed audit page reports a blind-search B peak near 11.1327 days with different detrending, but we have not reproduced its event selection, null tests, or significance calibration.
+- **Outputs:** [`secondary-signal-result.json`](../data/research/tic4206066/secondary-signal-result.json), [`secondary-narrow-result.json`](../data/research/tic4206066/secondary-narrow-result.json), [`secondary-detrended-result.json`](../data/research/tic4206066/secondary-detrended-result.json); analysis script [`explore_tic4206066_secondary.py`](../scripts/explore_tic4206066_secondary.py).
+- **Secondary source:** [HERESY TIC 4206066 audit](https://www.heresylab.space/tic-4206066), checked 2026-12-15; it states it is an independent reduction, not the candidate author's pipeline.
+- **Figure:** [`tic4206066-signal-b-exploratory.png`](assets/tic4206066-signal-b-exploratory.png); fold uses the local fitted ephemeris and is not independent confirmation.
 
 ### 6. Gaia DR3 and blending screen
 
@@ -78,7 +81,7 @@ See [`data/research/tic4206066/followup-audit.md`](../data/research/tic4206066/f
 
 The upstream GitHub project contains registered-test references, prediction files, and synthetic dry-run/self-test material. The latest repository commit visible in our check was dated 2026-10-11 and its workflow state was explicitly a dry run/awaiting data; synthetic pass/fail cases are not observations. Its fetch script queries MAST, but direct MAST access was not available in this workspace. We did not retrieve a Sector 110 FITS product or evaluate the preregistered observations.
 
-**Current status:** Sector 110 availability and the observed outcome remain unknown here. The next valid step is to make a live MAST query, hash the approved product, and run the exact frozen pre-registration in its pinned environment before inspecting other products. Do not substitute our BLS tool or the upstream convenience runner for the registered analysis.
+**Current status:** We did not query MAST directly. A third-party audit page checked 2026-12-15 says Sector 110 has closed but the data are still not public on MAST, with no release date promised. Treat that as a secondary status report, not an official archive query; the observed outcome remains unknown here. The next valid step is to make a live MAST query, hash the approved product, and run the exact frozen pre-registration in its pinned environment before inspecting other products. Do not substitute our BLS tool or the upstream convenience runner for the registered analysis.
 
 ## Data and image handling for GitHub
 
@@ -88,6 +91,7 @@ Raw FITS observations are excluded via `.gitignore` because the datasets are mul
 ./scripts/download_m13_demo.sh
 ./scripts/download_tess_demo.sh
 ./scripts/download_tic4206066_data.sh
+.venv/bin/python scripts/explore_tic4206066_secondary.py
 .venv/bin/python scripts/make_research_figures.py
 ```
 
