@@ -223,7 +223,6 @@ def run() -> dict:
         for name, filename, column in FILES
     }
     rows: list[dict] = []
-    all_processed: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
     methods_windows = [("median", x) for x in WINDOWS] + [("biweight", x) for x in WINDOWS] + [("gp", x) for x in (0.5, 1.0, 2.0)]
     for method, window in methods_windows:
         time, flux, error = detrend_products(raw_curves, method, window)
@@ -238,7 +237,6 @@ def run() -> dict:
             "fit_points": int(len(time)),
             "masking": "predicted published B transit windows with 0.025 d margin",
         })
-        all_processed[f"{method}:{window:g}"] = (time, flux, error)
 
     # End-to-end injections: add transit signals to each unflattened sector input,
     # mask known injected windows during trend fitting, then rerun local BLS.
@@ -275,7 +273,7 @@ def run() -> dict:
                     period=period, epoch=epoch, duration=duration,
                     depth_ppm=depth_ppm, period_tolerance=0.005,
                     trial_periods=301, baseline_flux=base_flux,
-                    already_injected=True,
+                    baseline_error=base_error, already_injected=True,
                 )
                 recovery.update({"phase_fraction": phase, "detrending": "biweight", "window_days": 1.0})
                 injection_rows.append(recovery)
