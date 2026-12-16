@@ -32,7 +32,7 @@
 
 ## Additional available-column diagnostic (not TPF vetting)
 
-- The local SPOC products contain `PSF_CENTR1/2`, `MOM_CENTR1/2`, and `POS_CORR1/2`; the QLP product contains `SAP_X/Y` and `SAP_BKG`. For the fixed published B ephemeris only, report per-event in-transit minus local out-of-transit medians for these columns. Use same-sector out-of-event samples within ±0.5 d, excluding the transit window plus one duration on either side; require at least two in-event and five local comparison cadences, otherwise mark the event unmeasurable. Do not fit/refine the ephemeris on these columns. This is a low-power diagnostic for association with measured position/background changes, not centroid localization or a substitute for TPF difference imaging.
+- The local SPOC products contain `PSF_CENTR1/2`, `MOM_CENTR1/2`, and `POS_CORR1/2`; the QLP product contains `SAP_X/Y` and `SAP_BKG`. For the fixed published B ephemeris only, report per-event in-transit minus local out-of-transit medians for these columns. Use same-sector out-of-event samples within ±0.5 d, excluding reported A and B windows expanded by one duration on either side; require at least two in-event and five local comparison cadences, otherwise mark the event unmeasurable. Do not fit/refine the ephemeris on these columns. This is a low-power diagnostic for association with measured position/background changes, not centroid localization or a substitute for TPF difference imaging.
 - State the number of usable events and points. Given sparse sampling and known sector systematics, do not interpret a null centroid difference as proof of on-target origin, or a nonzero difference as source localization without pixel-level data.
 
 ## Required data diagnostics and reporting
