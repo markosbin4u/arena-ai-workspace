@@ -8,7 +8,9 @@ until TPF pixels are obtained and localized with an explicit aperture model.
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import subprocess
 from pathlib import Path
 
 import matplotlib
@@ -42,6 +44,28 @@ FILES = (
     ("S32", "hlsp_tess-spoc_tess_phot_0000000004206066-s0032_tess_v1_lc.fits", "PDCSAP_FLUX"),
     ("S98", "hlsp_qlp_tess_ffi_s0098-0000000004206066_tess_v01_llc.fits", "DET_FLUX"),
 )
+
+
+def product_metadata(path: Path, flux_column: str) -> dict:
+    """Return source/product FITS metadata and a content hash for provenance."""
+    with fits.open(path, memmap=False) as hdul:
+        primary = hdul[0].header
+        lightcurve = next(hdu for hdu in hdul if getattr(hdu.data, "dtype", None) is not None
+                          and hdu.data.dtype.names and "TIME" in hdu.data.dtype.names)
+        header = lightcurve.header
+        return {
+            "file": path.name,
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            "flux_column": flux_column,
+            "sector": primary.get("SECTOR", header.get("SECTOR")),
+            "camera": primary.get("CAMERA", header.get("CAMERA")),
+            "ccd": primary.get("CCD", header.get("CCD")),
+            "data_release": primary.get("DATA_REL", header.get("DATA_REL")),
+            "processing_version": primary.get("PROCVER", header.get("PROCVER")),
+            "crowdsap": header.get("CROWDSAP"),
+            "flfrcsap": header.get("FLFRCSAP"),
+            "columns": list(lightcurve.data.dtype.names),
+        }
 
 
 def load_curve(path: Path, flux_column: str) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -197,14 +221,17 @@ def circular_shift_null(
         null_maxima.append(local_bls_max(nt, nf, ne)[0])
     exceedances = int(np.count_nonzero(np.asarray(null_maxima) >= observed_power))
     return {
-        "null_method": "interpolate over the reported A windows; independently circular-shift flux/error within each continuous cadence run in each sector; then maximum BLS power over 10.9-11.3 d and four durations",
+        "null_method": "Legacy diagnostic: interpolate over reported A windows; independently circular-shift already-detrended flux/error within each continuous cadence run in each sector; compare maximum BLS power over a post-hoc 10.9-11.3 d window and four durations. The raw-to-search pipeline is not rerun.",
         "null_realizations": realizations,
         "random_seed": seed,
+        "search_grid": {"period_min_days": 10.9, "period_max_days": 11.3,
+                        "period_count": 401, "period_step_days": 0.001,
+                        "durations_days": [0.035, 0.045, 0.06, 0.08]},
         "observed_maximum_power": observed_power,
         "observed_period_days": observed_period,
         "null_exceedances": exceedances,
-        "empirical_shift_null_p_value": (exceedances + 1) / (realizations + 1),
-        "interpretation": "Conditional exploratory p-value under this specific shift null only. It is not a calibrated survey-wide FAP, does not account for the post-hoc period window, pipeline uncertainty, or all correlated systematics.",
+        "plus_one_fraction_for_legacy_diagnostic_only": (exceedances + 1) / (realizations + 1),
+        "interpretation": "Not an inferential candidate p-value or calibrated FAP: the null is post-detrending, has a post-hoc narrow period range and coarse grid, and breaks time-dependent systematics. Retain only as a descriptive legacy diagnostic." ,
         "null_maximum_power_quantiles": {
             str(q): float(np.quantile(null_maxima, q)) for q in (0.5, 0.9, 0.95, 0.99)
         },
@@ -217,11 +244,66 @@ def depth_at_published_ephemeris(time: np.ndarray, flux: np.ndarray, error: np.n
     return float(depth * 1e6), float(uncertainty * 1e6)
 
 
+def sector_ephemeris_diagnostics(
+    name: str,
+    curve: tuple[np.ndarray, np.ndarray, np.ndarray],
+    method: str,
+    window: float,
+) -> dict:
+    """Per-sector fixed-published-ephemeris depth and event/gap coverage.
+
+    Errors are the formal Astropy BLS errors; they do not account for red noise
+    or detrending/model uncertainty. Transit windows are masked while detrending
+    using the same settings as the combined sweep.
+    """
+    time, flux, error = detrend_products({name: curve}, method, window)
+    model = BoxLeastSquares(time, flux, dy=error)
+    stats = model.compute_stats(P_B, D_B, E_B)
+    depth, depth_error = stats["depth"]
+    cadence_diffs = np.diff(time)
+    positive = cadence_diffs[cadence_diffs > 0]
+    cadence = float(np.median(positive)) if positive.size else float("inf")
+    gap_indices = np.flatnonzero(cadence_diffs > 3 * cadence)
+    first_cycle = int(np.floor((time.min() - E_B) / P_B)) - 1
+    last_cycle = int(np.ceil((time.max() - E_B) / P_B)) + 1
+    centers = E_B + np.arange(first_cycle, last_cycle + 1) * P_B
+    expected = centers[(centers + D_B / 2 >= time.min()) & (centers - D_B / 2 <= time.max())]
+    events = []
+    for center in expected:
+        lo, hi = center - D_B / 2, center + D_B / 2
+        points = int(np.count_nonzero(np.abs(time - center) <= D_B / 2))
+        overlaps_gap = any(time[i] < hi and time[i + 1] > lo for i in gap_indices)
+        at_edge = lo < time.min() or hi > time.max()
+        events.append({
+            "center_btjd": float(center),
+            "in_transit_binned_points": points,
+            "overlaps_data_gap": bool(overlaps_gap),
+            "overlaps_sector_edge": bool(at_edge),
+        })
+    return {
+        "sector": name,
+        "detrending_method": method,
+        "window_days": float(window),
+        "flux_points": int(time.size),
+        "depth_ppm": float(depth * 1e6),
+        "formal_depth_error_ppm": float(depth_error * 1e6),
+        "predicted_events_in_baseline": len(events),
+        "predicted_events_with_data": sum(event["in_transit_binned_points"] > 0 for event in events),
+        "in_transit_binned_points": sum(event["in_transit_binned_points"] for event in events),
+        "events": events,
+        "uncertainty_note": "Formal BLS error only; no red-noise or detrending/model uncertainty inflation.",
+    }
+
+
 def run() -> dict:
     raw_curves = {
         name: load_curve(DATA / filename, column)
         for name, filename, column in FILES
     }
+    product_metadata_rows = [
+        product_metadata(DATA / filename, column)
+        for _, filename, column in FILES
+    ]
     rows: list[dict] = []
     methods_windows = [("median", x) for x in WINDOWS] + [("biweight", x) for x in WINDOWS] + [("gp", x) for x in (0.5, 1.0, 2.0)]
     for method, window in methods_windows:
@@ -295,6 +377,10 @@ def run() -> dict:
         [DATA / filename for _, filename, _ in FILES],
         min_period=10.9, max_period=11.3, bin_minutes=10,
     )
+    sector_diagnostics = [
+        sector_ephemeris_diagnostics(name, curve, "biweight", 1.0)
+        for name, curve in raw_curves.items()
+    ]
 
     # Plot the sensitivity of fixed-ephemeris B depth to the detrending choices.
     fig, ax = plt.subplots(figsize=(9, 5.5))
@@ -316,11 +402,18 @@ def run() -> dict:
     fig.savefig(FIG, dpi=180)
     plt.close(fig)
 
+    source_commit = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, check=True,
+        capture_output=True, text=True,
+    ).stdout.strip()
     result = {
         "target": "TIC 4206066",
+        "analysis_source_commit": source_commit,
         "inputs": [{"sector": name, "rows": int(len(raw_curves[name][0]))} for name, _, _ in FILES],
+        "product_metadata": product_metadata_rows,
         "published_B_ephemeris_used_for_diagnostics_only": {"period_days": P_B, "epoch_btjd": E_B, "duration_days": D_B},
         "detrending_sweep": rows,
+        "sector_fixed_published_ephemeris_diagnostics": sector_diagnostics,
         "local_period_window_shift_null": shift_null,
         "tls_comparison": tls_result,
         "injection_recovery": {

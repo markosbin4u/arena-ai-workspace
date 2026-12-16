@@ -31,15 +31,30 @@ make reproduce
 
 `make reproduce` downloads ignored FITS inputs, checks `data/SHA256SUMS`, runs tests and the analyses, then regenerates the figures. Local verification for this update: **29 tests passed**, including Astropy BLS and Wotan integration cases, and the complete `make reproduce` target completed. Raw FITS files are intentionally not committed; the results JSON, analysis source, provenance notes, and figures are committed.
 
-## Results that need critical review
+## Critical limitations first
 
-- Masked median, biweight, and fixed-scale low-rank Matérn-3/2 GP reductions yield fixed-ephemeris B depths from about **878 to 1,013 ppm**. These formal errors do not capture detrending/model uncertainty.
-- Odd/even and half-phase box estimates vary with detrending. Uneven event coverage, red noise, and lack of a full binary/planet model limit interpretation.
-- Injection/recovery uses 36 deterministic injections (three phase placements at each of three periods and four depths). Previously reported A and B windows are interpolated over in the baseline before injection; injected windows are masked during the 1-day biweight trend fit. At 250 ppm the recovery counts were 3/3, 2/3, 0/3 at the three periods; at 500 ppm they were 3/3, 3/3, 2/3; at ≥1,000 ppm they were 3/3 in every tested cell. Recovery estimates sensitivity only. It is not an FAP and three phases per cell are a very small sample. The v2 helpers also cover mixed cadences/explicit segments, local-baseline odd-even/secondary estimates with scatter-based error inflation, trapezoid injection, depth retention, random campaigns, and Wilson intervals.
-- The local B test uses a **post-hoc 10.9–11.3 d period window** and four durations. In 2,000 circular-shift realizations, the maximum observed power was 69.51 at 11.133 d, with zero null maxima at least as large; the plus-one conditional estimate is p ≈ **0.0005** for this particular shift null (the minimum possible with 2,000 draws). It is not a calibrated global/survey-wide FAP. Review whether independent run-wise circular shifts preserve a defensible null, how interpolation over A changes it, whether broader period trials or other noise models are required, and whether the result should be reported more conservatively.
-- TLS on the combined, highly gapped baseline returned 11.1617 d, SDE 3.62, no finite package FAP, and 225/231 predicted transits without data. Review the package API/field interpretation, missing-data behavior, and whether TLS is an appropriate comparison on this disjoint baseline.
-- No direct MAST query or Sector 110 analysis was performed. The local mirror contains S06/S32/S98 products only.
-- No target-pixel cube/TPF is stored here, so this project did not compute centroid shifts or difference images and did not test a nearby Gaia source as an eclipsing binary.
+- The local light curves are a public GitHub mirror, not a fresh MAST download: S06/S32 are SPOC `PDCSAP_FLUX`; S98 is QLP `DET_FLUX`. FITS inspection confirmed `DET_FLUX` is a column in the local QLP product; `CROWDSAP`/`FLFRCSAP` are present in SPOC headers but not in the inspected QLP headers. These products use different processing and are not directly interchangeable. SHA-256 checks confirm identity with the repository-pinned mirror files only.
+- We have not established from the original report which sectors were used for each published claim. Do not call S98 an independent replication without checking that report. No S110 data were downloaded, and no local TPF exists; there is no local centroid/difference-image result.
+- The shift-null in the current results is **not an inferential false-alarm calibration**: it shifts already detrended flux/error, interpolates over A, uses a post-hoc narrow period window, and does not rerun the full raw-to-search pipeline. It also uses a coarse 401-period grid (0.001 d spacing), whereas the duration/baseline criterion in the preregistered follow-up implies about 10,618 periods even for 10.9–11.3 d, and about 1,086,663 periods for the proposed 0.5–20 d range. Its zero exceedances and plus-one estimate 1/2001 are retained only as a diagnostic of that specific coarse procedure; do not report this as a p-value/FAP for the candidate.
+- Injection/recovery is optimistic in two ways: existing A/B dips are interpolated before injections, and the injected windows are supplied as detrending masks; the local period grid is centered on the true injected period (301 points across ±0.5%, so the injected period is guaranteed to be on the grid). Both injected and fitted signals are boxes. The 36 trials (three phases, three periods, four depths) cannot support general completeness estimates. They are sensitivity checks only.
+- TLS on the combined, highly gapped baseline returned 11.1617 d, SDE 3.62, no finite package FAP, and 225/231 predicted transits without data. Treat the TLS comparison as exploratory and potentially unreliable on this disjoint baseline.
+
+## Measurements for context—not validation
+
+- The fixed published B ephemeris used by the robustness analysis is P = **11.132745380039134 d**, T0 = **4000.8658739613074 BTJD**, duration = **0.045 d**. The 878–1,013 ppm range is measured at this fixed ephemeris over 13 masked detrending configurations; formal errors do not include red-noise or model-selection uncertainty.
+- The separate phase-folded exploratory plot uses a post-hoc fit, P = **11.132725491136393 d**, T0 = **1473.734568877046 BTJD**. It is close to, but not the same as, the published ephemeris; the extrapolated transit-time difference near S98 is about 3.8 minutes. Label it as a local post-hoc fit, not independent confirmation.
+- At the 1-day Wotan biweight setting, with B windows masked by 0.025 d and 10-minute bins, fixed-published-ephemeris sector checks are:
+
+  | Sector/product | Depth ± formal error (ppm) | Predicted events covered | In-transit binned points | Gap/edge note |
+  |---|---:|---:|---:|---|
+  | S06 SPOC PDCSAP | 922 ± 125 | 2/2 | 3 | No predicted window crosses a gap or sector edge |
+  | S32 SPOC PDCSAP | 862 ± 109 | 2/3 | 12 | One predicted event falls in a data gap; none at sector edge |
+  | S98 QLP DET_FLUX | 1,015 ± 116 | 3/5 | 20 | Two predicted events fall in gaps; none at sector edge |
+
+  These are BLS formal errors, not red-noise-inflated uncertainties. The small event counts and pipeline differences limit interpretation.
+- The injection results currently stored in the JSON were generated by commit `f6fd3a3` (v2 helpers): at 250 ppm the counts are 3/3, 2/3, 0/3 for 3.182787, 5.0, 11.132745 d; at 500 ppm, 3/3, 3/3, 2/3; at ≥1,000 ppm, all tested phases recovered. This does not measure an FAP.
+- A follow-up protocol was committed **before any new follow-up analysis** at `9b80d1c`: [`docs/research/tic4206066-followup-protocol.md`](research/tic4206066-followup-protocol.md). It preregisters a dense 0.5–20 d search, a matched-control-star ensemble, randomized injection-grid phase, maskless primary injection arm, and explicit stop conditions if suitable controls are unavailable.
+- Existing v2 tests and `make reproduce` passed on commit `f6fd3a3`; the new protocol is not itself a completed analysis. No result from its proposed null/control study is claimed.
 
 ## External pixel audit — do not conflate with local measurements
 

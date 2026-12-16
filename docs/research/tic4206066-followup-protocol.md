@@ -1,6 +1,6 @@
 # Preregistered follow-up protocol: TIC 4206066 robustness review
 
-**Status:** protocol only; no analyses described below have been run. Record the commit containing this file before accessing outputs from the follow-up. Any subsequent change to the protocol must be dated and justified before execution.
+**Status:** protocol committed before the follow-up checks. A preliminary FITS-header/per-sector coverage check was run afterward and is reported in the review brief/target README. The broad search, control-star ensemble, new injections, and any inferential null comparison below have **not** been run. Any change to this protocol must be dated and justified before those analyses.
 
 ## Scope and provenance gates
 
@@ -11,7 +11,7 @@
 
 ## Primary search and statistic
 
-- Search the merged available target light curves over the preregistered operational range **0.5–20 d**, with durations **0.035–0.080 d**. This is the full range for this follow-up, not a survey-wide search.
+- Search the merged available target light curves over the preregistered operational range **0.5–20 d**, with **10 logarithmically spaced durations from 0.035 to 0.080 d (inclusive)**. This is the full range for this follow-up, not a survey-wide search.
 - Apply the same fixed quality cuts, product-specific normalization, and detrending to target and controls. Do not mask unknown candidate transit windows during detrending. Preserve per-sector segment boundaries.
 - Statistic: maximum BLS signal-detection efficiency (SDE) over the entire fixed period-duration grid. Also report the corresponding maximum power and fitted parameters as descriptive values; neither is a planet validation statistic.
 - Require at least two observed transit events and at least three in-transit cadences in total. Report these counts and identify events that touch a data gap or sector boundary.
@@ -20,16 +20,15 @@
 ## Null/control ensemble
 
 - Do not interpret the existing post-detrending circular-shift experiment as an inferential p-value: it shifts already processed flux, uses a post-hoc narrow window, and does not rerun the full pipeline.
-- Primary empirical comparison: process a preregistered set of **at least 100 control stars** from the same TESS camera/CCD and sectors, with Tmag within ±1 of the target where available. Select controls using catalog metadata and data availability only, before inspecting their periodograms. Use the same pipeline, fixed search grid, quality cuts, and maximum-SDE statistic. Publish the TIC IDs, input-product hashes, exclusions, and all control maxima. The empirical tail resolution is limited by the number of controls; do not extrapolate a smaller p-value than the ensemble supports.
-- If suitable control light curves cannot be obtained or their provenance/processing cannot be matched, report that the false-alarm calibration was not performed. Do not substitute an unvalidated circular shift and call it a calibrated FAP.
-- A target-only resampling null may be added as a separately labelled sensitivity analysis only after specifying a cadence-preserving block method and validating that its blocks preserve the relevant red noise and time-dependent systematics. Each realization must begin from raw input flux and rerun quality handling, normalization, detrending, and the complete search. It is not the primary significance estimate.
+- Primary empirical comparison: process a preregistered set of **at least 200 control stars** from the same TESS camera/CCD and sectors, with Tmag within ±1 of the target where available. Select controls using catalog metadata and data availability only, before inspecting their periodograms; do not exclude stars based on their periodograms. Each control is a raw-input pseudo-null and must pass through the complete same quality handling, normalization, detrending, and search pipeline. Publish TIC IDs, input-product hashes, exclusions, and all control maxima. The empirical tail resolution is limited by the number of controls; do not extrapolate a smaller p-value than the ensemble supports.
+- If suitable control light curves cannot be obtained or their provenance/processing cannot be matched, report that false-alarm calibration was not performed. Do not substitute a circular shift or target-only permutation and call it a calibrated FAP. **No synthetic target-only null is preregistered** because preserving both irregular cadence and time-dependent systematics has not been justified for these data.
 
 ## Injection/recovery
 
 - Separate two estimands and label them: (A) mask-aware sensitivity, if masking is part of the declared production pipeline; (B) end-to-end unmasked sensitivity, where the injection window is not supplied to detrending. The unmasked arm is primary for blind-search sensitivity.
-- Use both trapezoidal injections with finite ingress/egress and box injections; specify the depth, duration, period, random epoch, and seed for every trial. Apply the identical detrending and the full 0.5–20 d search to baseline and injected data.
+- Use both trapezoidal injections with finite ingress/egress and box injections; record depth, duration, period, random epoch, and seed for every trial. Master RNG seed: **20261216**. Apply the same declared detrending and broad-search settings to paired baseline/injected curves; distinguish the computationally tractable local-sensitivity mode from full-range blind-search recovery, and do not describe the former as blind completeness.
 - Randomize the phase of the period grid independently of each injected period so the true period is not guaranteed to lie exactly on a grid point. The recovery rule (period/epoch tolerance, minimum SNR/SDE, depth-recovery range, and minimum observed events) must be fixed before running and reported with every result.
-- Use enough trials per cell to make uncertainty useful; report binomial intervals. The existing three phases per cell are not adequate for general completeness claims.
+- Target at least **50 trials per reported period/depth/shape cell**, with periods/depths/durations chosen before the runs; report Wilson intervals and the actual number of completed trials. If the full search is computationally infeasible, report only the local sensitivity study and explicitly leave blind-search completeness unmeasured. The existing three phases per cell are not adequate for general completeness claims.
 
 ## Required data diagnostics and reporting
 
