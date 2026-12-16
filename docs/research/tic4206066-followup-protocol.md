@@ -30,6 +30,11 @@
 - Randomize the phase of the period grid independently of each injected period so the true period is not guaranteed to lie exactly on a grid point. The recovery rule (period/epoch tolerance, minimum SNR/SDE, depth-recovery range, and minimum observed events) must be fixed before running and reported with every result.
 - Target at least **50 trials per reported period/depth/shape cell**, with periods/depths/durations chosen before the runs; report Wilson intervals and the actual number of completed trials. If the full search is computationally infeasible, report only the local sensitivity study and explicitly leave blind-search completeness unmeasured. The existing three phases per cell are not adequate for general completeness claims.
 
+## Additional available-column diagnostic (not TPF vetting)
+
+- The local SPOC products contain `PSF_CENTR1/2`, `MOM_CENTR1/2`, and `POS_CORR1/2`; the QLP product contains `SAP_X/Y` and `SAP_BKG`. For the fixed published B ephemeris only, report per-event in-transit minus local out-of-transit medians for these columns. Use same-sector out-of-event samples within ±0.5 d, excluding the transit window plus one duration on either side; require at least two in-event and five local comparison cadences, otherwise mark the event unmeasurable. Do not fit/refine the ephemeris on these columns. This is a low-power diagnostic for association with measured position/background changes, not centroid localization or a substitute for TPF difference imaging.
+- State the number of usable events and points. Given sparse sampling and known sector systematics, do not interpret a null centroid difference as proof of on-target origin, or a nonzero difference as source localization without pixel-level data.
+
 ## Required data diagnostics and reporting
 
 - Verify the actual FITS column names and product metadata. Report SPOC `CROWDSAP` and `FLFRCSAP` from the relevant headers, and clearly distinguish these from the QLP product's own corrected flux and aperture conventions.
