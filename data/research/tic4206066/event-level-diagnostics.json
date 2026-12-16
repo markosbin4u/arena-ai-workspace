@@ -1,0 +1,561 @@
+{
+  "target": "TIC 4206066",
+  "analysis_source_commit": "922419496deb81188927d1880107c9230e376a34",
+  "fixed_ephemeris": {
+    "period_days": 11.132745380039134,
+    "epoch_btjd": 4000.8658739613074,
+    "duration_days": 0.045
+  },
+  "local_control_definition": "within +/-0.5 d of each fixed B event; excludes B windows expanded by one B duration and A windows expanded by one A duration",
+  "minimum_samples": {
+    "in_event": 2,
+    "local_control": 5
+  },
+  "flux_depth_method": "Reports both 1-day Wotan biweight flux (A/B windows masked by 0.025 d) and raw local-baseline flux, without binning; errors are formal weighted-mean errors and do not include red noise",
+  "auxiliary_column_method": "raw selected product values; in-event median minus local comparison median; local robust scatter is descriptive, not an uncertainty on source position",
+  "interpretation": "Per-event diagnostics from light-curve auxiliary columns only. Not TPF centroid localization, difference imaging, a calibrated significance test, or planet validation. A missing centroid shift does not prove on-target origin.",
+  "products": {
+    "S06": {
+      "product": {
+        "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0006_tess_v1_lc.fits",
+        "sha256": "ac7736ea403e33360c53f88b5f22bb4e41c8235fe17ff2cdb934ba474037882e",
+        "sector": 6,
+        "camera": 1,
+        "ccd": 1,
+        "flux_column": "PDCSAP_FLUX",
+        "usable_points": 975,
+        "auxiliary_columns": {
+          "PSF_CENTR1": {
+            "present": true,
+            "unit": "pixel"
+          },
+          "PSF_CENTR2": {
+            "present": true,
+            "unit": "pixel"
+          },
+          "MOM_CENTR1": {
+            "present": true,
+            "unit": "pixel"
+          },
+          "MOM_CENTR2": {
+            "present": true,
+            "unit": "pixel"
+          },
+          "POS_CORR1": {
+            "present": true,
+            "unit": "pixels"
+          },
+          "POS_CORR2": {
+            "present": true,
+            "unit": "pixels"
+          }
+        }
+      },
+      "detrending_warnings": [],
+      "events": [
+        {
+          "center_btjd": 1473.7326726924239,
+          "in_event_points": 2,
+          "local_control_points": 42,
+          "biweight_flux_depth_ppm": 1003.585324260925,
+          "biweight_flux_formal_error_ppm": 157.08588692254196,
+          "raw_local_flux_depth_ppm": 990.1228173919696,
+          "raw_local_flux_formal_error_ppm": 157.09116075973435,
+          "auxiliary_differences": {
+            "PSF_CENTR1": {
+              "status": "insufficient_sampling",
+              "in_points": 0,
+              "local_points": 0,
+              "unit": "pixel"
+            },
+            "PSF_CENTR2": {
+              "status": "insufficient_sampling",
+              "in_points": 0,
+              "local_points": 0,
+              "unit": "pixel"
+            },
+            "MOM_CENTR1": {
+              "status": "descriptive_only",
+              "in_points": 2,
+              "local_points": 42,
+              "in_minus_local_median": 0.00021079964329828726,
+              "local_robust_sigma": 0.0019119000848363142,
+              "unit": "pixel"
+            },
+            "MOM_CENTR2": {
+              "status": "descriptive_only",
+              "in_points": 2,
+              "local_points": 42,
+              "in_minus_local_median": -0.00047769856269042066,
+              "local_robust_sigma": 0.002900734004872538,
+              "unit": "pixel"
+            },
+            "POS_CORR1": {
+              "status": "descriptive_only",
+              "in_points": 2,
+              "local_points": 42,
+              "in_minus_local_median": 0.0001574312336742878,
+              "local_robust_sigma": 0.0024029728830792007,
+              "unit": "pixels"
+            },
+            "POS_CORR2": {
+              "status": "descriptive_only",
+              "in_points": 2,
+              "local_points": 42,
+              "in_minus_local_median": -0.0004130527377128601,
+              "local_robust_sigma": 0.003120371032319963,
+              "unit": "pixels"
+            }
+          },
+          "status": "measured"
+        },
+        {
+          "center_btjd": 1484.865418072463,
+          "in_event_points": 1,
+          "local_control_points": 36,
+          "biweight_flux_depth_ppm": null,
+          "biweight_flux_formal_error_ppm": null,
+          "raw_local_flux_depth_ppm": null,
+          "raw_local_flux_formal_error_ppm": null,
+          "auxiliary_differences": {
+            "PSF_CENTR1": {
+              "status": "insufficient_sampling",
+              "in_points": 0,
+              "local_points": 0,
+              "unit": "pixel"
+            },
+            "PSF_CENTR2": {
+              "status": "insufficient_sampling",
+              "in_points": 0,
+              "local_points": 0,
+              "unit": "pixel"
+            },
+            "MOM_CENTR1": {
+              "status": "insufficient_sampling",
+              "in_points": 1,
+              "local_points": 36,
+              "unit": "pixel"
+            },
+            "MOM_CENTR2": {
+              "status": "insufficient_sampling",
+              "in_points": 1,
+              "local_points": 36,
+              "unit": "pixel"
+            },
+            "POS_CORR1": {
+              "status": "insufficient_sampling",
+              "in_points": 1,
+              "local_points": 36,
+              "unit": "pixels"
+            },
+            "POS_CORR2": {
+              "status": "insufficient_sampling",
+              "in_points": 1,
+              "local_points": 36,
+              "unit": "pixels"
+            }
+          },
+          "status": "insufficient_sampling"
+        }
+      ]
+    },
+    "S32": {
+      "product": {
+        "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0032_tess_v1_lc.fits",
+        "sha256": "a7458cf7abbeab9410a411406f8b455696b43b8b715d73f2c6a7bb760c4f7a94",
+        "sector": 32,
+        "camera": 1,
+        "ccd": 2,
+        "flux_column": "PDCSAP_FLUX",
+        "usable_points": 3423,
+        "auxiliary_columns": {
+          "PSF_CENTR1": {
+            "present": true,
+            "unit": "pixel"
+          },
+          "PSF_CENTR2": {
+            "present": true,
+            "unit": "pixel"
+          },
+          "MOM_CENTR1": {
+            "present": true,
+            "unit": "pixel"
+          },
+          "MOM_CENTR2": {
+            "present": true,
+            "unit": "pixel"
+          },
+          "POS_CORR1": {
+            "present": true,
+            "unit": "pixels"
+          },
+          "POS_CORR2": {
+            "present": true,
+            "unit": "pixels"
+          }
+        }
+      },
+      "detrending_warnings": [],
+      "events": [
+        {
+          "center_btjd": 2175.0956316348893,
+          "in_event_points": 6,
+          "local_control_points": 103,
+          "biweight_flux_depth_ppm": 669.7337415125793,
+          "biweight_flux_formal_error_ppm": 158.5928279283383,
+          "raw_local_flux_depth_ppm": 908.5213660411373,
+          "raw_local_flux_formal_error_ppm": 158.47603975040752,
+          "auxiliary_differences": {
+            "PSF_CENTR1": {
+              "status": "insufficient_sampling",
+              "in_points": 0,
+              "local_points": 0,
+              "unit": "pixel"
+            },
+            "PSF_CENTR2": {
+              "status": "insufficient_sampling",
+              "in_points": 0,
+              "local_points": 0,
+              "unit": "pixel"
+            },
+            "MOM_CENTR1": {
+              "status": "descriptive_only",
+              "in_points": 6,
+              "local_points": 103,
+              "in_minus_local_median": 0.002511870519583681,
+              "local_robust_sigma": 0.004834105939713572,
+              "unit": "pixel"
+            },
+            "MOM_CENTR2": {
+              "status": "descriptive_only",
+              "in_points": 6,
+              "local_points": 103,
+              "in_minus_local_median": -0.0072277969727565505,
+              "local_robust_sigma": 0.017805947055297814,
+              "unit": "pixel"
+            },
+            "POS_CORR1": {
+              "status": "descriptive_only",
+              "in_points": 6,
+              "local_points": 103,
+              "in_minus_local_median": 0.00325583852827549,
+              "local_robust_sigma": 0.00618688340485096,
+              "unit": "pixels"
+            },
+            "POS_CORR2": {
+              "status": "descriptive_only",
+              "in_points": 6,
+              "local_points": 103,
+              "in_minus_local_median": -0.008317843079566956,
+              "local_robust_sigma": 0.02012024544775486,
+              "unit": "pixels"
+            }
+          },
+          "status": "measured"
+        },
+        {
+          "center_btjd": 2186.228377014929,
+          "in_event_points": 0,
+          "local_control_points": 0,
+          "biweight_flux_depth_ppm": null,
+          "biweight_flux_formal_error_ppm": null,
+          "raw_local_flux_depth_ppm": null,
+          "raw_local_flux_formal_error_ppm": null,
+          "auxiliary_differences": {
+            "PSF_CENTR1": {
+              "status": "insufficient_sampling",
+              "in_points": 0,
+              "local_points": 0,
+              "unit": "pixel"
+            },
+            "PSF_CENTR2": {
+              "status": "insufficient_sampling",
+              "in_points": 0,
+              "local_points": 0,
+              "unit": "pixel"
+            },
+            "MOM_CENTR1": {
+              "status": "insufficient_sampling",
+              "in_points": 0,
+              "local_points": 0,
+              "unit": "pixel"
+            },
+            "MOM_CENTR2": {
+              "status": "insufficient_sampling",
+              "in_points": 0,
+              "local_points": 0,
+              "unit": "pixel"
+            },
+            "POS_CORR1": {
+              "status": "insufficient_sampling",
+              "in_points": 0,
+              "local_points": 0,
+              "unit": "pixels"
+            },
+            "POS_CORR2": {
+              "status": "insufficient_sampling",
+              "in_points": 0,
+              "local_points": 0,
+              "unit": "pixels"
+            }
+          },
+          "status": "insufficient_sampling"
+        },
+        {
+          "center_btjd": 2197.3611223949674,
+          "in_event_points": 6,
+          "local_control_points": 105,
+          "biweight_flux_depth_ppm": 929.9278770146246,
+          "biweight_flux_formal_error_ppm": 157.98288429744244,
+          "raw_local_flux_depth_ppm": 975.2026308168515,
+          "raw_local_flux_formal_error_ppm": 157.89655663989055,
+          "auxiliary_differences": {
+            "PSF_CENTR1": {
+              "status": "insufficient_sampling",
+              "in_points": 0,
+              "local_points": 0,
+              "unit": "pixel"
+            },
+            "PSF_CENTR2": {
+              "status": "insufficient_sampling",
+              "in_points": 0,
+              "local_points": 0,
+              "unit": "pixel"
+            },
+            "MOM_CENTR1": {
+              "status": "descriptive_only",
+              "in_points": 6,
+              "local_points": 105,
+              "in_minus_local_median": -0.00023795034758222755,
+              "local_robust_sigma": 0.0008538675488257467,
+              "unit": "pixel"
+            },
+            "MOM_CENTR2": {
+              "status": "descriptive_only",
+              "in_points": 6,
+              "local_points": 105,
+              "in_minus_local_median": -8.898313205918384e-05,
+              "local_robust_sigma": 0.0019814254350958662,
+              "unit": "pixel"
+            },
+            "POS_CORR1": {
+              "status": "descriptive_only",
+              "in_points": 6,
+              "local_points": 105,
+              "in_minus_local_median": -0.00029391865245997906,
+              "local_robust_sigma": 0.00083302733162418,
+              "unit": "pixels"
+            },
+            "POS_CORR2": {
+              "status": "descriptive_only",
+              "in_points": 6,
+              "local_points": 105,
+              "in_minus_local_median": -1.3709068298339844e-05,
+              "local_robust_sigma": 0.0024240953475236893,
+              "unit": "pixels"
+            }
+          },
+          "status": "measured"
+        }
+      ]
+    },
+    "S98": {
+      "product": {
+        "file": "hlsp_qlp_tess_ffi_s0098-0000000004206066_tess_v01_llc.fits",
+        "sha256": "a034136697b4f75765a91503107f55a455b365d19cd270ed633845efcdcb188e",
+        "sector": 98,
+        "camera": 1,
+        "ccd": 2,
+        "flux_column": "DET_FLUX",
+        "usable_points": 12067,
+        "auxiliary_columns": {
+          "SAP_X": {
+            "present": true,
+            "unit": "pixel"
+          },
+          "SAP_Y": {
+            "present": true,
+            "unit": "pixel"
+          },
+          "SAP_BKG": {
+            "present": true,
+            "unit": null
+          }
+        }
+      },
+      "detrending_warnings": [
+        "a segment had fewer than 5 unmasked samples; its transit mask was ignored, so the trend there may absorb transit signal"
+      ],
+      "events": [
+        {
+          "center_btjd": 4000.8658739613074,
+          "in_event_points": 20,
+          "local_control_points": 374,
+          "biweight_flux_depth_ppm": 934.3214707929759,
+          "biweight_flux_formal_error_ppm": 191.21583314478153,
+          "raw_local_flux_depth_ppm": 912.8793798515167,
+          "raw_local_flux_formal_error_ppm": 191.1466666358049,
+          "auxiliary_differences": {
+            "SAP_X": {
+              "status": "descriptive_only",
+              "in_points": 20,
+              "local_points": 374,
+              "in_minus_local_median": -0.00054931640625,
+              "local_robust_sigma": 0.002398004150390625,
+              "unit": "pixel"
+            },
+            "SAP_Y": {
+              "status": "descriptive_only",
+              "in_points": 20,
+              "local_points": 374,
+              "in_minus_local_median": -0.0001220703125,
+              "local_robust_sigma": 0.00371011962890625,
+              "unit": "pixel"
+            },
+            "SAP_BKG": {
+              "status": "descriptive_only",
+              "in_points": 20,
+              "local_points": 374,
+              "in_minus_local_median": -1.126953125,
+              "local_robust_sigma": 14.597239453124999,
+              "unit": null
+            }
+          },
+          "status": "measured"
+        },
+        {
+          "center_btjd": 4011.9986193413465,
+          "in_event_points": 20,
+          "local_control_points": 335,
+          "biweight_flux_depth_ppm": 1157.3860243664358,
+          "biweight_flux_formal_error_ppm": 183.0897738933145,
+          "raw_local_flux_depth_ppm": 1147.5822345535792,
+          "raw_local_flux_formal_error_ppm": 182.50778429442383,
+          "auxiliary_differences": {
+            "SAP_X": {
+              "status": "descriptive_only",
+              "in_points": 20,
+              "local_points": 335,
+              "in_minus_local_median": -6.103515625e-05,
+              "local_robust_sigma": 0.0008144165039062499,
+              "unit": "pixel"
+            },
+            "SAP_Y": {
+              "status": "descriptive_only",
+              "in_points": 20,
+              "local_points": 335,
+              "in_minus_local_median": -0.000732421875,
+              "local_robust_sigma": 0.0023527587890624997,
+              "unit": "pixel"
+            },
+            "SAP_BKG": {
+              "status": "descriptive_only",
+              "in_points": 20,
+              "local_points": 335,
+              "in_minus_local_median": 3.2919921875,
+              "local_robust_sigma": 16.96302890625,
+              "unit": null
+            }
+          },
+          "status": "measured"
+        },
+        {
+          "center_btjd": 4023.1313647213856,
+          "in_event_points": 0,
+          "local_control_points": 48,
+          "biweight_flux_depth_ppm": null,
+          "biweight_flux_formal_error_ppm": null,
+          "raw_local_flux_depth_ppm": null,
+          "raw_local_flux_formal_error_ppm": null,
+          "auxiliary_differences": {
+            "SAP_X": {
+              "status": "insufficient_sampling",
+              "in_points": 0,
+              "local_points": 48,
+              "unit": "pixel"
+            },
+            "SAP_Y": {
+              "status": "insufficient_sampling",
+              "in_points": 0,
+              "local_points": 48,
+              "unit": "pixel"
+            },
+            "SAP_BKG": {
+              "status": "insufficient_sampling",
+              "in_points": 0,
+              "local_points": 48,
+              "unit": null
+            }
+          },
+          "status": "insufficient_sampling"
+        },
+        {
+          "center_btjd": 4034.2641101014246,
+          "in_event_points": 0,
+          "local_control_points": 0,
+          "biweight_flux_depth_ppm": null,
+          "biweight_flux_formal_error_ppm": null,
+          "raw_local_flux_depth_ppm": null,
+          "raw_local_flux_formal_error_ppm": null,
+          "auxiliary_differences": {
+            "SAP_X": {
+              "status": "insufficient_sampling",
+              "in_points": 0,
+              "local_points": 0,
+              "unit": "pixel"
+            },
+            "SAP_Y": {
+              "status": "insufficient_sampling",
+              "in_points": 0,
+              "local_points": 0,
+              "unit": "pixel"
+            },
+            "SAP_BKG": {
+              "status": "insufficient_sampling",
+              "in_points": 0,
+              "local_points": 0,
+              "unit": null
+            }
+          },
+          "status": "insufficient_sampling"
+        },
+        {
+          "center_btjd": 4045.396855481464,
+          "in_event_points": 8,
+          "local_control_points": 181,
+          "biweight_flux_depth_ppm": 881.0990351857395,
+          "biweight_flux_formal_error_ppm": 313.49510089654484,
+          "raw_local_flux_depth_ppm": 786.7847946181339,
+          "raw_local_flux_formal_error_ppm": 314.15263328071677,
+          "auxiliary_differences": {
+            "SAP_X": {
+              "status": "descriptive_only",
+              "in_points": 8,
+              "local_points": 181,
+              "in_minus_local_median": -0.001434326171875,
+              "local_robust_sigma": 0.00190030517578125,
+              "unit": "pixel"
+            },
+            "SAP_Y": {
+              "status": "descriptive_only",
+              "in_points": 8,
+              "local_points": 181,
+              "in_minus_local_median": 0.000518798828125,
+              "local_robust_sigma": 0.00371011962890625,
+              "unit": "pixel"
+            },
+            "SAP_BKG": {
+              "status": "descriptive_only",
+              "in_points": 8,
+              "local_points": 181,
+              "in_minus_local_median": -17.0078125,
+              "local_robust_sigma": 104.91421992187499,
+              "unit": null
+            }
+          },
+          "status": "measured"
+        }
+      ]
+    }
+  }
+}
