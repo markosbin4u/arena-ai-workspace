@@ -1,6 +1,6 @@
 # Preregistered analysis protocol: TOI-270 d positive control
 
-**Status:** selection/protocol only; the independent analysis has not yet been run. This is a reproducibility benchmark for a **previously confirmed** transiting planet, not a new detection or independent validation.
+**Status:** the pinned-input independent recovery was run after this protocol was committed. The fixed-ephemeris depth differed from the broad-search maximum, so a separate timing-refinement addendum will be committed before any event-time fitting. This remains a reproducibility benchmark for a **previously confirmed** planet, not a new detection or independent validation.
 
 ## Why this target
 
@@ -29,3 +29,13 @@ TOI-270 d is a confirmed transiting planet in a compact three-planet system. Com
 - If hashes or required columns fail, stop and document rather than silently substituting data.
 - If masks/gap handling or the grid cannot meet the declared rule, report the actual configuration and do not claim the planned test was completed.
 - Do not calculate a candidate FAP from this positive-control search. No TPF localization or new photometry is part of this protocol.
+
+## Prospective timing-refinement addendum (registered before event-time fits)
+
+The first positive-control run found a fixed-archive-ephemeris depth near 2,541 ppm, while the broad companion-masked BLS maximum was near 11.37964 d. To test whether accumulated timing drift explains the lower fixed-epoch depth, before fitting event times:
+
+- Keep the reported 11.38194 d period and its predicted transit centers to assign integer event numbers; do not use the BLS peak to choose which events to fit.
+- Per predicted d event in S03–S05, fit a box depth and midpoint on a fixed grid of ±0.10 d around the archive-predicted center at 0.0005 d steps, with duration fixed at 2.117 h. Use only quality-zero data within ±0.35 d of the predicted event; exclude b/c windows and other d windows from the local out-of-transit baseline. Require at least 4 in-event points and 20 baseline points; otherwise flag the event as unavailable.
+- Choose the midpoint that maximizes the positive-depth weighted improvement over a constant local baseline. Report every fitted event and its local baseline/error; do not use the grid maximum as a significance test.
+- Fit a weighted linear ephemeris to the retained fitted event times against their preassigned cycle numbers. Report residuals and the difference from the archive period; do not update the archive ephemeris or claim an independent timing result from this short baseline.
+- Keep this timing fit exploratory. The local epoch search creates selection freedom, the fixed box ignores ingress/egress and red noise, and the points were used to discover the BLS peak. No FAP or new-discovery statement is permitted.
