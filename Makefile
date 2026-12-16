@@ -1,7 +1,7 @@
 PYTHON ?= .venv/bin/python
 PIP ?= .venv/bin/pip
 
-.PHONY: setup test check data verify-data reproduce toi270d-data toi270d
+.PHONY: setup test check data verify-data reproduce toi270d-data toi270d tic4206066-preregistered-search
 
 setup:
 	python3 -m venv .venv
@@ -40,3 +40,10 @@ toi270d-data:
 toi270d: toi270d-data
 	$(PYTHON) scripts/analyze_toi270d_positive_control.py
 	$(PYTHON) scripts/analyze_toi270d_event_times.py
+
+# Run only the preregistered target-wide statistic. This target does not run the
+# matched-star/bootstrap null; that requires a separate raw-control ensemble.
+tic4206066-preregistered-search:
+	./scripts/download_tic4206066_data.sh
+	grep 'data/research/tic4206066/' data/SHA256SUMS | sha256sum -c -
+	$(PYTHON) scripts/analyze_tic4206066_preregistered_search.py
