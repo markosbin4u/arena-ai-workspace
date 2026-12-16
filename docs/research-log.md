@@ -121,6 +121,7 @@ Data origins:
 
 - Python 3.10+; the reproducible CI environment is pinned for Python 3.11 in `requirements-lock.txt` and includes NumPy, SciPy, Astropy, Wotan, TLS, Matplotlib, and pytest.
 - The v2 robustness implementation and tests are versioned at `f6fd3a3dc245e11c1b098193df215bcb699fa7a8`; the TIC 4206066 robustness JSON was generated at `922419496deb81188927d1880107c9230e376a34` with this unchanged module. The latest `make test check` run completed **36 passed** plus compileall and `git diff --check`. The full `make toi270d` run also completed after adding the exploratory event-timing analysis; both TOI-270 d JSON outputs were regenerated from source commit `a74d2424b16542f72d3a899bb5d5b8d081305592`.
+- The revised preregistered null design was committed at `dc966a3055200efc7be6d5b60e3fda6b63cb4eb2`: ≥200 matched same-camera/CCD controls plus ≥10,000 raw-control block-bootstrap resamples, each rerunning the full pipeline. This is a design only, not an executed result; the 10,000 resamples do not create 10,000 independent controls.
 - GitHub Actions is configured for pull requests and pushes to `main`; `.github/pull_request_template.md` requests an independent human review.
 - Figure generation uses Matplotlib; it does not modify the scientific result JSON beyond the explicitly generated outputs.
 
