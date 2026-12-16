@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 from .core import analyze_frames, read_manifest, write_candidates
-from .transit import search_transits, write_result
+from .transit import search_tls, search_transits, write_result
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -32,6 +32,7 @@ def build_parser() -> argparse.ArgumentParser:
     transit.add_argument("--max-period", type=float, default=15.0, help="maximum trial period in days (default: 15)")
     transit.add_argument("--frequency-factor", type=float, default=1.0, help="BLS frequency grid factor (smaller is finer; default: 1)")
     transit.add_argument("--bin-minutes", type=float, default=10.0, help="bin photometry before BLS to speed up searches (default: 10; zero disables)")
+    transit.add_argument("--tls", action="store_true", help="also run Transit Least Squares (install the research extra)")
     transit.add_argument("--output", type=Path, help="optional JSON file for the strongest signal")
     return parser
 
@@ -47,10 +48,17 @@ def main(argv: list[str] | None = None) -> int:
                 frequency_factor=args.frequency_factor,
                 bin_minutes=args.bin_minutes,
             )
+            if args.tls:
+                result["tls"] = search_tls(
+                    args.lightcurve,
+                    min_period=args.min_period,
+                    max_period=args.max_period,
+                    bin_minutes=args.bin_minutes,
+                )
             if args.output:
                 write_result(args.output, result)
             print(json.dumps(result, indent=2))
-            print("A BLS peak is only a transit-like signal; it is not proof of a planet.")
+            print("A BLS/TLS peak is only a transit-like signal; it is not proof of a planet.")
             return 0
 
         frames = read_manifest(args.manifest)
@@ -64,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
             tolerance_px=args.tolerance,
         )
         write_candidates(args.output, tracks)
-    except (OSError, ValueError, RuntimeError) as exc:
+    except (OSError, ValueError, RuntimeError, ImportError) as exc:
         print(f"skytrack: error: {exc}", file=sys.stderr)
         return 2
 

@@ -1,0 +1,147 @@
+{
+  "target": "TOI-270 d",
+  "status": "exploratory timing test of a confirmed positive-control signal",
+  "analysis_source_commit": "a74d2424b16542f72d3a899bb5d5b8d081305592",
+  "fixed_archive_ephemeris": {
+    "period_days": 11.38194,
+    "epoch_btjd": 1469.33823,
+    "duration_days": 0.08820833333333333
+  },
+  "fit_protocol": {
+    "epoch_search_half_range_days": 0.1,
+    "epoch_grid_step_days": 0.0005,
+    "duration_fixed_days": 0.08820833333333333,
+    "local_window_half_width_days": 0.35,
+    "minimum_in_event_points": 4,
+    "minimum_local_baseline_points": 20,
+    "detrending": "1-day biweight; mask known b/c windows and d windows expanded for the epoch search"
+  },
+  "events": [
+    {
+      "cycle": -7,
+      "predicted_center_btjd": 1389.6646500000002,
+      "fitted_center_btjd": 1389.67765,
+      "timing_offset_minutes": 18.71999999988475,
+      "timing_error_grid_approx_minutes": 0.36,
+      "duration_fixed_hours": 2.117,
+      "depth_ppm": 2737.7258408215475,
+      "formal_depth_error_ppm": 191.61108351972823,
+      "depth_snr_formal": 14.287930481535387,
+      "in_event_points": 63,
+      "local_baseline_points": 204,
+      "search_grid_step_days": 0.0005,
+      "status": "timing_fit_exploratory",
+      "sector": 3
+    },
+    {
+      "cycle": -6,
+      "predicted_center_btjd": 1401.0465900000002,
+      "fitted_center_btjd": 1401.0580900000002,
+      "timing_offset_minutes": 16.560000000099535,
+      "timing_error_grid_approx_minutes": 0.36,
+      "duration_fixed_hours": 2.117,
+      "depth_ppm": 2673.0596352214643,
+      "formal_depth_error_ppm": 196.54090372185257,
+      "depth_snr_formal": 13.600525817284403,
+      "in_event_points": 63,
+      "local_baseline_points": 165,
+      "search_grid_step_days": 0.0005,
+      "status": "timing_fit_exploratory",
+      "sector": 3
+    },
+    {
+      "cycle": -5,
+      "predicted_center_btjd": 1412.4285300000001,
+      "fitted_center_btjd": 1412.43603,
+      "timing_offset_minutes": 10.799999999908323,
+      "timing_error_grid_approx_minutes": 0.36000000007334165,
+      "duration_fixed_hours": 2.117,
+      "depth_ppm": 2601.678489552062,
+      "formal_depth_error_ppm": 198.93570222196993,
+      "depth_snr_formal": 13.077986809271378,
+      "in_event_points": 61,
+      "local_baseline_points": 181,
+      "search_grid_step_days": 0.0005,
+      "status": "timing_fit_exploratory",
+      "sector": 4
+    },
+    {
+      "cycle": -4,
+      "predicted_center_btjd": 1423.8104700000001,
+      "status": "insufficient_local_baseline",
+      "n_local": 0,
+      "sector": 4
+    },
+    {
+      "cycle": -3,
+      "predicted_center_btjd": 1435.19241,
+      "fitted_center_btjd": 1435.2014100000001,
+      "timing_offset_minutes": 12.960000000020955,
+      "timing_error_grid_approx_minutes": 0.36,
+      "duration_fixed_hours": 2.117,
+      "depth_ppm": 3017.5300806057903,
+      "formal_depth_error_ppm": 186.69409222300942,
+      "depth_snr_formal": 16.162965012311673,
+      "in_event_points": 63,
+      "local_baseline_points": 283,
+      "search_grid_step_days": 0.0005,
+      "status": "timing_fit_exploratory",
+      "sector": 4
+    },
+    {
+      "cycle": -2,
+      "predicted_center_btjd": 1446.57435,
+      "fitted_center_btjd": 1446.57735,
+      "timing_offset_minutes": 4.3199999998978456,
+      "timing_error_grid_approx_minutes": 0.36,
+      "duration_fixed_hours": 2.117,
+      "depth_ppm": 2897.9961107967742,
+      "formal_depth_error_ppm": 187.2196079702392,
+      "depth_snr_formal": 15.479127118231364,
+      "in_event_points": 64,
+      "local_baseline_points": 314,
+      "search_grid_step_days": 0.0005,
+      "status": "timing_fit_exploratory",
+      "sector": 5
+    },
+    {
+      "cycle": -1,
+      "predicted_center_btjd": 1457.95629,
+      "fitted_center_btjd": 1457.95629,
+      "timing_offset_minutes": 0.0,
+      "timing_error_grid_approx_minutes": 0.36000000007334165,
+      "duration_fixed_hours": 2.117,
+      "depth_ppm": 2446.735342756967,
+      "formal_depth_error_ppm": 193.82015451683526,
+      "depth_snr_formal": 12.623740543682432,
+      "in_event_points": 64,
+      "local_baseline_points": 221,
+      "search_grid_step_days": 0.0005,
+      "status": "timing_fit_exploratory",
+      "sector": 5
+    }
+  ],
+  "linear_ephemeris": {
+    "epoch_cycle_zero_btjd": 1469.3377776190487,
+    "period_days": 11.379993571428628,
+    "period_error_formal_days": 4.7245559129590974e-05,
+    "residual_rms_minutes": 2.5457864348062644,
+    "n_events": 6,
+    "archive_period_days": 11.38194,
+    "period_difference_minutes_per_orbit": -2.802857142776247,
+    "warning": "Formal weighted line fit to selected event-time maxima; ignores correlated noise and timing-search selection. Exploratory only."
+  },
+  "detrending_warnings": {
+    "3": [],
+    "4": [
+      "a segment had fewer than 5 unmasked samples; its transit mask was ignored, so the trend there may absorb transit signal"
+    ],
+    "5": []
+  },
+  "limitations": [
+    "The timing fit was motivated by a prior fixed-ephemeris/BLS discrepancy and is post hoc.",
+    "Transit shape is a fixed-duration box; no limb-darkening model or red-noise likelihood is used.",
+    "The timing grid-max errors are approximate and do not account for selection or correlated noise.",
+    "No false-alarm probability or planet-validation claim is made."
+  ]
+}

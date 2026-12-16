@@ -172,6 +172,86 @@ def search_transits(
     }
 
 
+def search_tls(
+    fits_path: Path | Sequence[Path],
+    *,
+    min_period: float = 0.5,
+    max_period: float = 15.0,
+    bin_minutes: float = 10.0,
+) -> dict:
+    """Run Transit Least Squares as a complementary search, when the research extra is installed.
+
+    TLS's reported SDE and FAP are algorithm outputs under its assumptions; they are
+    not a calibrated astrophysical false-alarm probability or planet validation.
+    """
+    try:
+        from transitleastsquares import transitleastsquares
+    except ImportError as exc:
+        raise ImportError("TLS requires the research extra: pip install -e '.[research]'") from exc
+    if not (0 < min_period < max_period):
+        raise ValueError("require 0 < min_period < max_period")
+    paths = [Path(fits_path)] if isinstance(fits_path, (str, Path)) else [Path(p) for p in fits_path]
+    if not paths:
+        raise ValueError("at least one light-curve FITS file is required")
+    loaded = [_load_curve(path) for path in paths]
+    systems = {meta["time_system"] for _, _, _, meta in loaded}
+    if len(systems) > 1:
+        raise ValueError(f"light curves use different time systems: {', '.join(sorted(systems))}")
+    time = np.concatenate([item[0] for item in loaded])
+    flux = np.concatenate([item[1] for item in loaded])
+    error = np.concatenate([item[2] for item in loaded])
+    order = np.argsort(time)
+    time, flux, error = time[order], flux[order], error[order]
+    unique = np.concatenate(([True], np.diff(time) > 1e-8))
+    time, flux, error = time[unique], flux[unique], error[unique]
+    if bin_minutes > 0:
+        width = bin_minutes / 1440.0
+        ids = np.floor((time - time[0]) / width).astype(np.int64)
+        _, inverse = np.unique(ids, return_inverse=True)
+        counts = np.bincount(inverse)
+        time = np.bincount(inverse, weights=time) / counts
+        flux = np.bincount(inverse, weights=flux) / counts
+        error = np.sqrt(np.bincount(inverse, weights=error**2)) / counts
+    model = transitleastsquares(time, flux, dy=error)
+    result = model.power(
+        period_min=min_period,
+        period_max=max_period,
+        show_progress_bar=False,
+        verbose=False,
+    )
+    def scalar(name: str, *, maximum: bool = False) -> float | None:
+        value = getattr(result, name, None)
+        if value is None:
+            return None
+        arr = np.asarray(value)
+        number = float(np.nanmax(arr) if maximum else (arr if arr.ndim == 0 else arr.flat[0]))
+        return number if np.isfinite(number) else None
+    tls_flux_level = scalar("depth")
+    tls_period = scalar("period")
+    empty_transits = scalar("empty_transit_count")
+    warnings = ["TLS SDE/FAP are package statistics, not calibrated astrophysical false-alarm probabilities or validation."]
+    if tls_period is not None and not (min_period <= tls_period <= max_period):
+        warnings.append("TLS returned a best period outside the requested interval; inspect aliases and do not interpret as an in-range recovery.")
+    if empty_transits is not None and empty_transits > 0:
+        warnings.append("TLS reports predicted transits without data; the long baseline includes large observing gaps.")
+    return {
+        "algorithm": "Transit Least Squares",
+        "period_days": tls_period,
+        "period_in_requested_range": bool(tls_period is not None and min_period <= tls_period <= max_period),
+        "epoch": scalar("T0"),
+        "duration_days": scalar("duration"),
+        "depth_ppm": ((1.0 - tls_flux_level) * 1e6) if tls_flux_level is not None else None,
+        "SDE": scalar("SDE"),
+        "TLS_FAP": scalar("FAP"),
+        "maximum_power": scalar("power", maximum=True),
+        "distinct_transit_count": scalar("distinct_transit_count"),
+        "empty_transit_count": empty_transits,
+        "period_search_days": [min_period, max_period],
+        "fit_points": int(len(time)),
+        "warnings": warnings,
+    }
+
+
 def write_result(path: Path, result: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")

@@ -17,6 +17,11 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest>=7.4"]
+research = [
+  "matplotlib>=3.8,<4",
+  "transitleastsquares==1.32.0",
+  "wotan==2.1.2",
+]
 
 [project.scripts]
 skytrack = "skytrack.cli:main"
