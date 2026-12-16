@@ -1,7 +1,7 @@
 PYTHON ?= .venv/bin/python
 PIP ?= .venv/bin/pip
 
-.PHONY: setup test check data verify-data reproduce
+.PHONY: setup test check data verify-data reproduce toi270d-data toi270d
 
 setup:
 	python3 -m venv .venv
@@ -32,3 +32,10 @@ reproduce: data verify-data test
 	$(PYTHON) scripts/analyze_tic4206066_robustness.py
 	$(PYTHON) scripts/analyze_tic4206066_event_level.py
 	$(PYTHON) scripts/make_research_figures.py
+
+# Optional, separate positive-control benchmark on a confirmed multi-planet system.
+toi270d-data:
+	./scripts/download_toi270d_data.sh
+
+toi270d: toi270d-data
+	$(PYTHON) scripts/analyze_toi270d_positive_control.py
