@@ -1,6 +1,6 @@
 # Preregistered follow-up protocol: TIC 4206066 robustness review
 
-**Status:** protocol committed before the follow-up checks. A preliminary FITS-header/per-sector coverage check was run afterward and is reported in the review brief/target README. The broad search, control-star ensemble, new injections, and any inferential null comparison below have **not** been run. Any change to this protocol must be dated and justified before those analyses.
+**Status:** protocol committed before follow-up checks. FITS-header/per-sector coverage and the explicitly scoped light-curve auxiliary-column event diagnostic were run afterward and are reported in the review brief/target README. The broad search, control-star ensemble, new injections, and any inferential null comparison below have **not** been run. Any change to this protocol must be dated and justified before those analyses.
 
 ## Scope and provenance gates
 

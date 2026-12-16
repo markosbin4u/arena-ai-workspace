@@ -425,7 +425,7 @@ def run() -> dict:
         },
         "unavailable_vetting": {
             "sector_110": "No Sector 110 light curve was downloaded; current workspace has S06/S32/S98 only and direct MAST access is not available from this runtime.",
-            "centroid_and_difference_images": "No TPF pixel cubes/apertures were included, so no centroid shift or difference imaging was computed.",
+            "centroid_and_difference_images": "No TPF pixel cubes/apertures were included, so no TPF-based centroid localization or difference imaging was computed; a separate low-power auxiliary-column event check is in event-level-diagnostics.json.",
             "gaia_neighbour_eclipsing_binary": "Existing Gaia DR3 blending screen is descriptive only; no resolved pixel localization or contemporaneous neighbor light curve is available.",
         },
         "caveats": [
