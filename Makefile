@@ -30,4 +30,5 @@ reproduce: data verify-data test
 	$(PYTHON) scripts/validate_tic4206066.py
 	$(PYTHON) scripts/explore_tic4206066_secondary.py
 	$(PYTHON) scripts/analyze_tic4206066_robustness.py
+	$(PYTHON) scripts/analyze_tic4206066_event_level.py
 	$(PYTHON) scripts/make_research_figures.py
