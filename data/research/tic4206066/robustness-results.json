@@ -1,5 +1,6 @@
 {
   "target": "TIC 4206066",
+  "analysis_source_commit": "1c2843bea121ada251f86c3daf0d766a94fbe27d",
   "inputs": [
     {
       "sector": "S06",
@@ -12,6 +13,104 @@
     {
       "sector": "S98",
       "rows": 12067
+    }
+  ],
+  "product_metadata": [
+    {
+      "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0006_tess_v1_lc.fits",
+      "sha256": "ac7736ea403e33360c53f88b5f22bb4e41c8235fe17ff2cdb934ba474037882e",
+      "flux_column": "PDCSAP_FLUX",
+      "sector": 6,
+      "camera": 1,
+      "ccd": 1,
+      "data_release": 42,
+      "processing_version": "spoc-5.0.20-20201120",
+      "crowdsap": 0.99504185,
+      "flfrcsap": 0.92497361,
+      "columns": [
+        "TIME",
+        "TIMECORR",
+        "CADENCENO",
+        "SAP_FLUX",
+        "SAP_FLUX_ERR",
+        "SAP_BKG",
+        "SAP_BKG_ERR",
+        "PDCSAP_FLUX",
+        "PDCSAP_FLUX_ERR",
+        "QUALITY",
+        "PSF_CENTR1",
+        "PSF_CENTR1_ERR",
+        "PSF_CENTR2",
+        "PSF_CENTR2_ERR",
+        "MOM_CENTR1",
+        "MOM_CENTR1_ERR",
+        "MOM_CENTR2",
+        "MOM_CENTR2_ERR",
+        "POS_CORR1",
+        "POS_CORR2"
+      ]
+    },
+    {
+      "file": "hlsp_tess-spoc_tess_phot_0000000004206066-s0032_tess_v1_lc.fits",
+      "sha256": "a7458cf7abbeab9410a411406f8b455696b43b8b715d73f2c6a7bb760c4f7a94",
+      "flux_column": "PDCSAP_FLUX",
+      "sector": 32,
+      "camera": 1,
+      "ccd": 2,
+      "data_release": 48,
+      "processing_version": "spoc-5.0.21-20210107",
+      "crowdsap": 0.99290729,
+      "flfrcsap": 0.92179704,
+      "columns": [
+        "TIME",
+        "TIMECORR",
+        "CADENCENO",
+        "SAP_FLUX",
+        "SAP_FLUX_ERR",
+        "SAP_BKG",
+        "SAP_BKG_ERR",
+        "PDCSAP_FLUX",
+        "PDCSAP_FLUX_ERR",
+        "QUALITY",
+        "PSF_CENTR1",
+        "PSF_CENTR1_ERR",
+        "PSF_CENTR2",
+        "PSF_CENTR2_ERR",
+        "MOM_CENTR1",
+        "MOM_CENTR1_ERR",
+        "MOM_CENTR2",
+        "MOM_CENTR2_ERR",
+        "POS_CORR1",
+        "POS_CORR2"
+      ]
+    },
+    {
+      "file": "hlsp_qlp_tess_ffi_s0098-0000000004206066_tess_v01_llc.fits",
+      "sha256": "a034136697b4f75765a91503107f55a455b365d19cd270ed633845efcdcb188e",
+      "flux_column": "DET_FLUX",
+      "sector": 98,
+      "camera": 1,
+      "ccd": 2,
+      "data_release": null,
+      "processing_version": null,
+      "crowdsap": null,
+      "flfrcsap": null,
+      "columns": [
+        "TIME",
+        "CADENCENO",
+        "SAP_FLUX",
+        "DET_FLUX",
+        "DET_FLUX_ERR",
+        "QUALITY",
+        "ORBITID",
+        "SAP_X",
+        "SAP_Y",
+        "SAP_BKG",
+        "SAP_BKG_ERR",
+        "DET_FLUX_SML",
+        "DET_FLUX_LAG",
+        "SYS_RM_FLUX"
+      ]
     }
   ],
   "published_B_ephemeris_used_for_diagnostics_only": {
@@ -411,15 +510,131 @@
       "masking": "predicted published B transit windows with 0.025 d margin"
     }
   ],
+  "sector_fixed_published_ephemeris_diagnostics": [
+    {
+      "sector": "S06",
+      "detrending_method": "biweight",
+      "window_days": 1.0,
+      "flux_points": 975,
+      "depth_ppm": 921.8800492439838,
+      "formal_depth_error_ppm": 125.43920011332192,
+      "predicted_events_in_baseline": 2,
+      "predicted_events_with_data": 2,
+      "in_transit_binned_points": 3,
+      "events": [
+        {
+          "center_btjd": 1473.7326726924239,
+          "in_transit_binned_points": 2,
+          "overlaps_data_gap": false,
+          "overlaps_sector_edge": false
+        },
+        {
+          "center_btjd": 1484.865418072463,
+          "in_transit_binned_points": 1,
+          "overlaps_data_gap": false,
+          "overlaps_sector_edge": false
+        }
+      ],
+      "uncertainty_note": "Formal BLS error only; no red-noise or detrending/model uncertainty inflation."
+    },
+    {
+      "sector": "S32",
+      "detrending_method": "biweight",
+      "window_days": 1.0,
+      "flux_points": 3423,
+      "depth_ppm": 862.2976499487178,
+      "formal_depth_error_ppm": 109.02716565364997,
+      "predicted_events_in_baseline": 3,
+      "predicted_events_with_data": 2,
+      "in_transit_binned_points": 12,
+      "events": [
+        {
+          "center_btjd": 2175.0956316348893,
+          "in_transit_binned_points": 6,
+          "overlaps_data_gap": false,
+          "overlaps_sector_edge": false
+        },
+        {
+          "center_btjd": 2186.228377014929,
+          "in_transit_binned_points": 0,
+          "overlaps_data_gap": true,
+          "overlaps_sector_edge": false
+        },
+        {
+          "center_btjd": 2197.3611223949674,
+          "in_transit_binned_points": 6,
+          "overlaps_data_gap": false,
+          "overlaps_sector_edge": false
+        }
+      ],
+      "uncertainty_note": "Formal BLS error only; no red-noise or detrending/model uncertainty inflation."
+    },
+    {
+      "sector": "S98",
+      "detrending_method": "biweight",
+      "window_days": 1.0,
+      "flux_points": 4310,
+      "depth_ppm": 1015.0133730222333,
+      "formal_depth_error_ppm": 116.44103571273604,
+      "predicted_events_in_baseline": 5,
+      "predicted_events_with_data": 3,
+      "in_transit_binned_points": 20,
+      "events": [
+        {
+          "center_btjd": 4000.8658739613074,
+          "in_transit_binned_points": 7,
+          "overlaps_data_gap": false,
+          "overlaps_sector_edge": false
+        },
+        {
+          "center_btjd": 4011.9986193413465,
+          "in_transit_binned_points": 7,
+          "overlaps_data_gap": false,
+          "overlaps_sector_edge": false
+        },
+        {
+          "center_btjd": 4023.1313647213856,
+          "in_transit_binned_points": 0,
+          "overlaps_data_gap": true,
+          "overlaps_sector_edge": false
+        },
+        {
+          "center_btjd": 4034.2641101014246,
+          "in_transit_binned_points": 0,
+          "overlaps_data_gap": true,
+          "overlaps_sector_edge": false
+        },
+        {
+          "center_btjd": 4045.396855481464,
+          "in_transit_binned_points": 6,
+          "overlaps_data_gap": false,
+          "overlaps_sector_edge": false
+        }
+      ],
+      "uncertainty_note": "Formal BLS error only; no red-noise or detrending/model uncertainty inflation."
+    }
+  ],
   "local_period_window_shift_null": {
-    "null_method": "interpolate over the reported A windows; independently circular-shift flux/error within each continuous cadence run in each sector; then maximum BLS power over 10.9-11.3 d and four durations",
+    "null_method": "Legacy diagnostic: interpolate over reported A windows; independently circular-shift already-detrended flux/error within each continuous cadence run in each sector; compare maximum BLS power over a post-hoc 10.9-11.3 d window and four durations. The raw-to-search pipeline is not rerun.",
     "null_realizations": 2000,
     "random_seed": 20261215,
+    "search_grid": {
+      "period_min_days": 10.9,
+      "period_max_days": 11.3,
+      "period_count": 401,
+      "period_step_days": 0.001,
+      "durations_days": [
+        0.035,
+        0.045,
+        0.06,
+        0.08
+      ]
+    },
     "observed_maximum_power": 69.51237112554624,
     "observed_period_days": 11.133000000000001,
     "null_exceedances": 0,
-    "empirical_shift_null_p_value": 0.0004997501249375312,
-    "interpretation": "Conditional exploratory p-value under this specific shift null only. It is not a calibrated survey-wide FAP, does not account for the post-hoc period window, pipeline uncertainty, or all correlated systematics.",
+    "plus_one_fraction_for_legacy_diagnostic_only": 0.0004997501249375312,
+    "interpretation": "Not an inferential candidate p-value or calibrated FAP: the null is post-detrending, has a post-hoc narrow period range and coarse grid, and breaks time-dependent systematics. Retain only as a descriptive legacy diagnostic.",
     "null_maximum_power_quantiles": {
       "0.5": 31.05157224472501,
       "0.9": 37.928205615006,
