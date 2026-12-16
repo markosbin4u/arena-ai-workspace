@@ -17,6 +17,14 @@
 - Require at least two observed transit events and at least three in-transit cadences in total. Report these counts and identify events that touch a data gap or sector boundary.
 - Set grid density from the full time span T and shortest trial duration dmin = 0.035 d, with adjacent logarithmic periods satisfying `delta(log P) <= dmin/(4*T)`. For T = 2577.55 d this is approximately **1,086,663 periods** over 0.5–20 d (recompute from the actual time span and record the exact count before analysis). Use identical periods/durations for target and controls; do not center a recovery grid on the injected period.
 
+## Target-search implementation lock (recorded before the broad search)
+
+- Inputs are only the three checksum-pinned TIC 4206066 light-curve FITS products in `data/SHA256SUMS`; this does not add Sector 110 or other products.
+- For each product, retain finite `TIME`, positive finite flux/error, and `QUALITY == 0`; use SPOC `PDCSAP_FLUX` / its error for S06/S32 and QLP `DET_FLUX` / its error for S98. Normalize each sector/product by its own median. Do not apply an extra CROWDSAP/FLFRCSAP correction or blend the pipeline columns.
+- For the target-only full-range search, detrend each sector independently with Wotan biweight, 1.0-day window, no transit masks and no time binning. Keep gaps and sector boundaries; merge only the normalized/detrended measurements for the BLS calculation.
+- Construct the geometric period grid using `bls_period_grid(T, 0.5, 20, 0.035, oversample=4)`, and 10 logarithmic durations from 0.035 through 0.080 days. With the previously measured 2577.55-day span this is 1,086,663 periods; recompute exact T/count from loaded valid data and save them. Use Astropy BLS with its declared method/default and `dy` errors. For each period, use the BLS-selected best duration; calculate SDE over the resulting period-power vector using the existing `skytrack.robustness._sde` helper. Report the highest SDE/power and verify its event-count eligibility; this target-only computation is descriptive and is not a null comparison.
+- This lock fills in implementation parameters that were not numerical in the original protocol. It does not permit narrowing the period range or changing the detrending after seeing this broad-search result. Control/null execution remains a separate gate below.
+
 ## Null/control ensemble
 
 - Do not interpret the existing post-detrending circular-shift experiment as an inferential p-value: it shifts already processed flux, uses a post-hoc narrow window, and does not rerun the full pipeline.
