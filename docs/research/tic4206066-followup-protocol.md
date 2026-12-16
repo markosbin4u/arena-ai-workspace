@@ -1,6 +1,6 @@
 # Preregistered follow-up protocol: TIC 4206066 robustness review
 
-**Status:** prospective protocol; the broad search, control-star ensemble, new injections, and null comparison below have **not** been run. This revision supersedes the earlier null-design paragraph; it is recorded before any such execution. No results are implied. Any change after seeing new periodogram/null results must be separately dated and justified.
+**Status (2026-12-15 UTC):** the target-only 0.5–20 d statistic has now been run under the implementation lock below. The ≥200 matched-control comparison and ≥10,000 block-bootstrap null remain **unrun** because no matched raw control products are available through the permitted source mirror; per the stop rule, no substitute null or FAP was generated. New injection campaigns also remain unrun. The null-design revision was committed before any null execution. Any future change after inspecting new periodogram/null results must be separately dated and justified.
 
 ## Scope and provenance gates
 

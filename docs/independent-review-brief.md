@@ -43,6 +43,7 @@ make reproduce
 ## Measurements for context—not validation
 
 - The fixed published B ephemeris used by the robustness analysis is P = **11.132745380039134 d**, T0 = **4000.8658739613074 BTJD**, duration = **0.045 d**. The 878–1,013 ppm range is measured at this fixed ephemeris over 13 masked detrending configurations; formal errors do not include red-noise or model-selection uncertainty.
+- The newly executed target-only preregistered 0.5–20 d search used 1,086,663 periods and 10 durations with unmasked 1-day Wotan biweight detrending. Its maximum is the known A-like signal at 3.182775 d (398 ± 26 ppm formal; SDE 32.72). It is descriptive only: the effective duration returned by Astropy's fast method is 0.0805 d, slightly beyond the 0.080 d input bound, and no matched-star/null comparison was possible. Full details and the duration caveat are in [`preregistered-search-results.json`](../data/research/tic4206066/preregistered-search-results.json).
 - The separate phase-folded exploratory plot uses a post-hoc fit, P = **11.132725491136393 d**, T0 = **1473.734568877046 BTJD**. It is close to, but not the same as, the published ephemeris; the extrapolated transit-time difference near S98 is about 3.8 minutes. Label it as a local post-hoc fit, not independent confirmation.
 - At the 1-day Wotan biweight setting, with B windows masked by 0.025 d and 10-minute bins, fixed-published-ephemeris sector checks are:
 

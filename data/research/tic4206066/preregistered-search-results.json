@@ -1,0 +1,348 @@
+{
+  "target": "TIC 4206066",
+  "analysis_status": "target-only preregistered broad-search statistic; empirical null/control comparison not performed",
+  "analysis_source_commit": "25a9693aef5fc81d8e82225d5d688bf029b9ed35",
+  "protocol": "docs/research/tic4206066-followup-protocol.md; target-search implementation lock",
+  "runtime_versions": {
+    "python": "3.11.2",
+    "numpy": "2.4.6",
+    "astropy": "8.0.3",
+    "scipy": "1.17.1",
+    "wotan": "2.1.2"
+  },
+  "inputs": [
+    {
+      "sector": "S06",
+      "filename": "hlsp_tess-spoc_tess_phot_0000000004206066-s0006_tess_v1_lc.fits",
+      "sha256": "ac7736ea403e33360c53f88b5f22bb4e41c8235fe17ff2cdb934ba474037882e",
+      "flux_column": "PDCSAP_FLUX",
+      "flux_error_column": "PDCSAP_FLUX_ERR",
+      "rows_total": 1045,
+      "quality_zero_finite_positive_rows": 975,
+      "time_min_btjd": 1468.307818877046,
+      "time_max_btjd": 1490.0364573927943,
+      "cadence_median_days": 0.02083284449997791,
+      "sector_header": 6,
+      "camera": 1,
+      "ccd": 1,
+      "crowdsap": 0.99504185,
+      "flfrcsap": 0.92497361,
+      "normalization_median_raw_flux": 21943.513671875,
+      "detrending": "Wotan biweight, 1.0 d, no transit masks, no binning",
+      "trend_min": 0.999669845464743,
+      "trend_max": 1.000289204627468
+    },
+    {
+      "sector": "S32",
+      "filename": "hlsp_tess-spoc_tess_phot_0000000004206066-s0032_tess_v1_lc.fits",
+      "sha256": "a7458cf7abbeab9410a411406f8b455696b43b8b715d73f2c6a7bb760c4f7a94",
+      "flux_column": "PDCSAP_FLUX",
+      "flux_error_column": "PDCSAP_FLUX_ERR",
+      "rows_total": 3745,
+      "quality_zero_finite_positive_rows": 3423,
+      "time_min_btjd": 2174.244667427659,
+      "time_max_btjd": 2200.057467349393,
+      "cadence_median_days": 0.0069445330989310605,
+      "sector_header": 32,
+      "camera": 1,
+      "ccd": 2,
+      "crowdsap": 0.99290729,
+      "flfrcsap": 0.92179704,
+      "normalization_median_raw_flux": 21622.271484375,
+      "detrending": "Wotan biweight, 1.0 d, no transit masks, no binning",
+      "trend_min": 0.998918105811786,
+      "trend_max": 1.0038527205395662
+    },
+    {
+      "sector": "S98",
+      "filename": "hlsp_qlp_tess_ffi_s0098-0000000004206066_tess_v01_llc.fits",
+      "sha256": "a034136697b4f75765a91503107f55a455b365d19cd270ed633845efcdcb188e",
+      "flux_column": "DET_FLUX",
+      "flux_error_column": "DET_FLUX_ERR",
+      "rows_total": 24162,
+      "quality_zero_finite_positive_rows": 12067,
+      "time_min_btjd": 3995.1611893705285,
+      "time_max_btjd": 4045.857990522578,
+      "cadence_median_days": 0.002314841556653846,
+      "sector_header": 98,
+      "camera": 1,
+      "ccd": 2,
+      "crowdsap": null,
+      "flfrcsap": null,
+      "normalization_median_raw_flux": 0.9999487996101379,
+      "detrending": "Wotan biweight, 1.0 d, no transit masks, no binning",
+      "trend_min": 0.9961738415557084,
+      "trend_max": 1.003268588049241
+    }
+  ],
+  "processing": {
+    "quality_filter": "finite TIME, positive finite flux/error, QUALITY == 0",
+    "normalization": "per input light curve median",
+    "detrending": "Wotan biweight, window_length=1.0 day, no transit masks",
+    "time_binning": "none",
+    "sectors_kept_separate_until_detrended": true,
+    "unique_merged_cadences": 16465
+  },
+  "search_grid": {
+    "period_range_days": [
+      0.5,
+      20.0
+    ],
+    "period_count": 1086663,
+    "period_grid": "geometric; delta(log P) <= 0.035/(4*T)",
+    "duration_grid_days": [
+      0.035,
+      0.03836713509690567,
+      0.04205820158697744,
+      0.04610436292058447,
+      0.050539780592309506,
+      0.055401902564374564,
+      0.060731779437513234,
+      0.06657441103870136,
+      0.07297912635196527,
+      0.08
+    ],
+    "time_baseline_days": 2577.550171645532,
+    "bls_method": "Astropy BoxLeastSquares.power default fast method (oversample=10); per-period best duration",
+    "sde_definition": "skytrack.robustness._sde over the full period-power vector"
+  },
+  "maximum": {
+    "period_days": 3.182775178167609,
+    "duration_days_returned_by_astropy": 0.08050000000000002,
+    "duration_outside_trial_grid": true,
+    "astropy_duration_caveat": "Astropy fast method may return an effective duration slightly outside the literal trial duration bounds; treat this parameter as returned by the fast implementation, not as proof that the exact boundary was explicitly on the supplied grid.",
+    "transit_time_btjd": 1468.425068877046,
+    "power": 122.98401261655006,
+    "sde_over_full_search": 32.71997477549478,
+    "depth_ppm": 397.5771011767553,
+    "depth_error_formal_ppm": 25.673713472482287,
+    "meets_preregistered_event_count_rule": true,
+    "pooled_events_with_points_across_sectors": 24,
+    "pooled_in_transit_cadences": 425,
+    "per_sector_event_coverage": {
+      "S06": {
+        "events_overlapping_sector_time_range": 7,
+        "events_with_in_transit_cadences": 6,
+        "total_in_transit_cadences": 22,
+        "events_with_zero_in_transit_cadences": 1,
+        "events_overlapping_detected_gap": 1,
+        "events_overlapping_sector_edge": 0,
+        "cycle_point_counts": [
+          {
+            "cycle": 0,
+            "center_btjd": 1468.425068877046,
+            "in_transit_points": 3,
+            "touches_gap": false
+          },
+          {
+            "cycle": 1,
+            "center_btjd": 1471.6078440552135,
+            "in_transit_points": 4,
+            "touches_gap": false
+          },
+          {
+            "cycle": 2,
+            "center_btjd": 1474.7906192333812,
+            "in_transit_points": 4,
+            "touches_gap": false
+          },
+          {
+            "cycle": 3,
+            "center_btjd": 1477.9733944115487,
+            "in_transit_points": 0,
+            "touches_gap": true
+          },
+          {
+            "cycle": 4,
+            "center_btjd": 1481.1561695897165,
+            "in_transit_points": 4,
+            "touches_gap": false
+          },
+          {
+            "cycle": 5,
+            "center_btjd": 1484.338944767884,
+            "in_transit_points": 4,
+            "touches_gap": false
+          },
+          {
+            "cycle": 6,
+            "center_btjd": 1487.5217199460517,
+            "in_transit_points": 3,
+            "touches_gap": false
+          }
+        ]
+      },
+      "S32": {
+        "events_overlapping_sector_time_range": 8,
+        "events_with_in_transit_cadences": 8,
+        "total_in_transit_cadences": 91,
+        "events_with_zero_in_transit_cadences": 0,
+        "events_overlapping_detected_gap": 0,
+        "events_overlapping_sector_edge": 0,
+        "cycle_point_counts": [
+          {
+            "cycle": 222,
+            "center_btjd": 2175.001158430255,
+            "in_transit_points": 11,
+            "touches_gap": false
+          },
+          {
+            "cycle": 223,
+            "center_btjd": 2178.1839336084226,
+            "in_transit_points": 12,
+            "touches_gap": false
+          },
+          {
+            "cycle": 224,
+            "center_btjd": 2181.3667087865906,
+            "in_transit_points": 12,
+            "touches_gap": false
+          },
+          {
+            "cycle": 225,
+            "center_btjd": 2184.549483964758,
+            "in_transit_points": 11,
+            "touches_gap": false
+          },
+          {
+            "cycle": 226,
+            "center_btjd": 2187.7322591429256,
+            "in_transit_points": 11,
+            "touches_gap": false
+          },
+          {
+            "cycle": 227,
+            "center_btjd": 2190.915034321093,
+            "in_transit_points": 12,
+            "touches_gap": false
+          },
+          {
+            "cycle": 228,
+            "center_btjd": 2194.0978094992606,
+            "in_transit_points": 11,
+            "touches_gap": false
+          },
+          {
+            "cycle": 229,
+            "center_btjd": 2197.2805846774286,
+            "in_transit_points": 11,
+            "touches_gap": false
+          }
+        ]
+      },
+      "S98": {
+        "events_overlapping_sector_time_range": 16,
+        "events_with_in_transit_cadences": 10,
+        "total_in_transit_cadences": 312,
+        "events_with_zero_in_transit_cadences": 6,
+        "events_overlapping_detected_gap": 8,
+        "events_overlapping_sector_edge": 0,
+        "cycle_point_counts": [
+          {
+            "cycle": 794,
+            "center_btjd": 3995.5485603421275,
+            "in_transit_points": 35,
+            "touches_gap": false
+          },
+          {
+            "cycle": 795,
+            "center_btjd": 3998.731335520295,
+            "in_transit_points": 35,
+            "touches_gap": false
+          },
+          {
+            "cycle": 796,
+            "center_btjd": 4001.9141106984625,
+            "in_transit_points": 35,
+            "touches_gap": false
+          },
+          {
+            "cycle": 797,
+            "center_btjd": 4005.09688587663,
+            "in_transit_points": 0,
+            "touches_gap": true
+          },
+          {
+            "cycle": 798,
+            "center_btjd": 4008.2796610547975,
+            "in_transit_points": 0,
+            "touches_gap": true
+          },
+          {
+            "cycle": 799,
+            "center_btjd": 4011.462436232966,
+            "in_transit_points": 35,
+            "touches_gap": false
+          },
+          {
+            "cycle": 800,
+            "center_btjd": 4014.6452114111335,
+            "in_transit_points": 35,
+            "touches_gap": false
+          },
+          {
+            "cycle": 801,
+            "center_btjd": 4017.827986589301,
+            "in_transit_points": 0,
+            "touches_gap": true
+          },
+          {
+            "cycle": 802,
+            "center_btjd": 4021.0107617674685,
+            "in_transit_points": 0,
+            "touches_gap": true
+          },
+          {
+            "cycle": 803,
+            "center_btjd": 4024.193536945636,
+            "in_transit_points": 6,
+            "touches_gap": true
+          },
+          {
+            "cycle": 804,
+            "center_btjd": 4027.3763121238035,
+            "in_transit_points": 35,
+            "touches_gap": false
+          },
+          {
+            "cycle": 805,
+            "center_btjd": 4030.559087301971,
+            "in_transit_points": 26,
+            "touches_gap": true
+          },
+          {
+            "cycle": 806,
+            "center_btjd": 4033.7418624801385,
+            "in_transit_points": 0,
+            "touches_gap": true
+          },
+          {
+            "cycle": 807,
+            "center_btjd": 4036.924637658307,
+            "in_transit_points": 0,
+            "touches_gap": true
+          },
+          {
+            "cycle": 808,
+            "center_btjd": 4040.1074128364744,
+            "in_transit_points": 35,
+            "touches_gap": false
+          },
+          {
+            "cycle": 809,
+            "center_btjd": 4043.290188014642,
+            "in_transit_points": 35,
+            "touches_gap": false
+          }
+        ]
+      }
+    }
+  },
+  "null_status": {
+    "matched_control_stars_processed": 0,
+    "bootstrap_realizations": 0,
+    "reason": "No matched control-star raw FITS products are present in the repository or available from the configured GitHub-only source mirror; direct MAST archive access is unavailable in this execution environment. The preregistered protocol requires halting null calibration rather than substituting a target-only null.",
+    "fap_or_p_value": null
+  },
+  "interpretation": "Target-only exploratory statistic. Not a discovery, validation, p-value, or FAP; no null calibration was performed."
+}
