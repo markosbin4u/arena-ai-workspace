@@ -1,0 +1,219 @@
+{
+  "target": "TOI-270 d",
+  "status": "confirmed planet; positive-control reanalysis only",
+  "analysis_source_commit": "a74d2424b16542f72d3a899bb5d5b8d081305592",
+  "source_repository_commit": "59c1e3c25270c696d6f106d2e6c29989cd3d91f2",
+  "inputs": [
+    {
+      "file": "tess2018263035959-s0003-0000000259377017-0123-s_lc.fits",
+      "sha256": "edaa0de029f6fde3d045352887ef1a2950bb9b38fc18075066c81d7638feb695",
+      "sector": 3,
+      "camera": 3,
+      "ccd": 4,
+      "tic_id": 259377017,
+      "crowdsap": 0.99203557,
+      "flfrcsap": 0.88446683,
+      "quality_zero_points": 12974,
+      "time_start_btjd": 1385.9498273281822,
+      "time_end_btjd": 1406.215419897057,
+      "cadence_days": 0.0013889109100091446
+    },
+    {
+      "file": "tess2018292075959-s0004-0000000259377017-0124-s_lc.fits",
+      "sha256": "09f1e69d89dce001e447fbc509b9453f033b2428d183add334b43b93dbc8c93b",
+      "sector": 4,
+      "camera": 3,
+      "ccd": 4,
+      "tic_id": 259377017,
+      "crowdsap": 0.99245149,
+      "flfrcsap": 0.86669987,
+      "quality_zero_points": 14444,
+      "time_start_btjd": 1410.9043461769095,
+      "time_end_btjd": 1436.2793923812942,
+      "cadence_days": 0.0013888908899843955
+    },
+    {
+      "file": "tess2018319095959-s0005-0000000259377017-0125-s_lc.fits",
+      "sha256": "739250df0d1ccda4304e01213f1f0f53c24603e3e223ff646157b6721665a9d5",
+      "sector": 5,
+      "camera": 3,
+      "ccd": 3,
+      "tic_id": 259377017,
+      "crowdsap": 0.9739536,
+      "flfrcsap": 0.92360622,
+      "quality_zero_points": 17135,
+      "time_start_btjd": 1438.1460450954041,
+      "time_end_btjd": 1463.673501341899,
+      "cadence_days": 0.0013888714477161557
+    }
+  ],
+  "archive_ephemerides_btjd": {
+    "b": {
+      "period_days": 3.35992,
+      "epoch_btjd": 1461.01464,
+      "duration_days": 0.05391666666666667
+    },
+    "c": {
+      "period_days": 5.66051,
+      "epoch_btjd": 1463.08056,
+      "duration_days": 0.07008333333333333
+    },
+    "d": {
+      "period_days": 11.38194,
+      "epoch_btjd": 1469.33823,
+      "duration_days": 0.08820833333333333
+    }
+  },
+  "fixed_d_ephemeris_depth": {
+    "period_days": 11.38194,
+    "epoch_btjd": 1469.33823,
+    "duration_days": 0.08820833333333333,
+    "depth_ppm": 2540.5480619671293,
+    "formal_depth_error_ppm": 68.92052234510447,
+    "per_sector": [
+      {
+        "sector": 3,
+        "depth_ppm": 2295.95938360494,
+        "formal_depth_error_ppm": 117.9760755014046,
+        "coverage": [
+          {
+            "center_btjd": 1389.6646500000002,
+            "in_transit_points": 64,
+            "overlaps_gap": false,
+            "overlaps_sector_edge": false
+          },
+          {
+            "center_btjd": 1401.0465900000002,
+            "in_transit_points": 64,
+            "overlaps_gap": false,
+            "overlaps_sector_edge": false
+          }
+        ],
+        "covered_events": 2,
+        "expected_events": 2,
+        "in_transit_points": 128
+      },
+      {
+        "sector": 4,
+        "depth_ppm": 2739.6274411621844,
+        "formal_depth_error_ppm": 119.12246259690212,
+        "coverage": [
+          {
+            "center_btjd": 1412.4285300000001,
+            "in_transit_points": 64,
+            "overlaps_gap": false,
+            "overlaps_sector_edge": false
+          },
+          {
+            "center_btjd": 1423.8104700000001,
+            "in_transit_points": 0,
+            "overlaps_gap": true,
+            "overlaps_sector_edge": false
+          },
+          {
+            "center_btjd": 1435.19241,
+            "in_transit_points": 64,
+            "overlaps_gap": false,
+            "overlaps_sector_edge": false
+          }
+        ],
+        "covered_events": 2,
+        "expected_events": 3,
+        "in_transit_points": 128
+      },
+      {
+        "sector": 5,
+        "depth_ppm": 2595.509245559513,
+        "formal_depth_error_ppm": 121.10655455772991,
+        "coverage": [
+          {
+            "center_btjd": 1446.57435,
+            "in_transit_points": 64,
+            "overlaps_gap": false,
+            "overlaps_sector_edge": false
+          },
+          {
+            "center_btjd": 1457.95629,
+            "in_transit_points": 64,
+            "overlaps_gap": false,
+            "overlaps_sector_edge": false
+          }
+        ],
+        "covered_events": 2,
+        "expected_events": 2,
+        "in_transit_points": 128
+      }
+    ],
+    "uncertainty_note": "Formal BLS error only; no red-noise or model-selection inflation."
+  },
+  "broad_bls_recovery": {
+    "companion_windows_excluded": {
+      "period_range_days": [
+        0.5,
+        20.0
+      ],
+      "duration_grid_days": [
+        0.04,
+        0.046327753729738616,
+        0.05365651914108274,
+        0.062144650119077174,
+        0.07197555115843449,
+        0.08336164021575387,
+        0.09654893846056298,
+        0.11182238609671624,
+        0.12951199911401043,
+        0.15
+      ],
+      "period_count": 28675,
+      "period_spacing_rule": "geometric; delta(log P) <= d_min/(4*T)",
+      "baseline_days": 77.72367401371685,
+      "excluded_known_companion_cadences": 1204,
+      "maximum_period_days": 11.379639225969191,
+      "maximum_duration_days": 0.084,
+      "maximum_transit_time_btjd": 1389.6798273281822,
+      "maximum_depth_ppm": 2667.543629275632,
+      "maximum_power": 708.2054210259104,
+      "maximum_sde": 29.30666173684512,
+      "archive_period_days": 11.38194,
+      "is_near_archive_period_within_1_percent": true,
+      "interpretation": "Known-planet recovery diagnostic only; not a blind discovery or FAP."
+    },
+    "companion_windows_retained_diagnostic": {
+      "period_range_days": [
+        0.5,
+        20.0
+      ],
+      "duration_grid_days": [
+        0.04,
+        0.046327753729738616,
+        0.05365651914108274,
+        0.062144650119077174,
+        0.07197555115843449,
+        0.08336164021575387,
+        0.09654893846056298,
+        0.11182238609671624,
+        0.12951199911401043,
+        0.15
+      ],
+      "period_count": 28675,
+      "period_spacing_rule": "geometric; delta(log P) <= d_min/(4*T)",
+      "baseline_days": 77.72367401371685,
+      "excluded_known_companion_cadences": 0,
+      "maximum_period_days": 5.660425879357397,
+      "maximum_duration_days": 0.064,
+      "maximum_transit_time_btjd": 1389.5018273281821,
+      "maximum_depth_ppm": 3479.9481302805893,
+      "maximum_power": 1679.1287104206106,
+      "maximum_sde": 29.654492932461068,
+      "archive_period_days": 11.38194,
+      "is_near_archive_period_within_1_percent": false,
+      "interpretation": "Known-planet recovery diagnostic only; not a blind discovery or FAP."
+    }
+  },
+  "limitations": [
+    "Inputs are MAST-origin products mirrored at a pinned GitHub commit; no fresh direct MAST query was made.",
+    "This is a known-planet positive control, not a new discovery or independent validation.",
+    "TESS SPOC PDCSAP products can contain residual systematics and use crowding/aperture corrections.",
+    "No target-pixel or difference-image reanalysis was performed."
+  ]
+}

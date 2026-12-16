@@ -1,7 +1,7 @@
 # Research log and provenance
 
 **Last updated:** 2026-12-15 (UTC)
-**Project branch:** `arena/6da0d17f-arena-ai-workspace`
+**Project branch:** `arena/1b5e5a92-arena-ai-workspace`
 **Purpose:** preserve what has actually been tested, which data/tools were used, and what conclusions are and are not supported.
 
 ## Executive summary
@@ -95,6 +95,18 @@ The upstream GitHub project contains registered-test references, prediction file
 - **Pixel-level follow-up:** this workspace has no TPF/TESScut cube and has not run pixel centroid/difference-image localization or a neighbor-eclipsing-binary test. The upstream repository provides separate PRF/difference-image and aperture re-check outputs, but those findings are external and not reproduced here. Its [pixel-localization README](https://github.com/xaviercallens/TIC4206066-Exoplanet-Verification/blob/cdf5404/data/zenodo/part2/06_pixels_localisation/README.md) reports approximate source offsets of (+5.3 ± 2.7, +0.2 ± 2.4) arcsec for A from S32/S98 and (+1.2 ± 2.3, −1.0 ± 3.1) arcsec for B from S98 only. It describes an S32 B aperture pattern as a detrending/pointing-drift artifact. These external claims require their own caveats and were not independently checked here.
 - **Machine-readable output:** [`robustness-results.json`](../data/research/tic4206066/robustness-results.json). **Method:** [`analyze_tic4206066_robustness.py`](../scripts/analyze_tic4206066_robustness.py).
 
+### 9. TOI-270 d known-planet positive control
+
+- Three pinned SPOC PDCSAP light curves for TIC 259377017 (S03–S05) were downloaded from the GitHub mirror at commit `59c1e3c25270c696d6f106d2e6c29989cd3d91f2` and checked against SHA-256. No direct MAST retrieval was performed. The reference d ephemeris (P = 11.381940 d, midpoint BJD 2458469.33823, duration 2.117 h) and b/c companion windows are recorded in the protocol; distinguish these saved archive values from the post-hoc measured event-time fit.
+- Fixed-ephemeris joint depth is 2,541 ± 69 ppm formal. Sector values, point/event coverage, gap flag, FITS column and `CROWDSAP`/`FLFRCSAP` are tabulated in [`data/research/toi270d/README.md`](../data/research/toi270d/README.md). Values are based on `PDCSAP_FLUX`; the dilution/aperture header factors were recorded but not independently corrected or varied, and the effect of alternative flux corrections was not tested.
+- With known b/c windows excluded, the broad 0.5–20 d BLS recovery has a maximum at 11.37964 d. Keeping those windows instead gives the c-period peak at 5.66043 d. These are known-system diagnostics, not a blind discovery, FAP or independent validation.
+- A six-event timing fit gives 11.37999 d formal, but was motivated post hoc by the fixed-depth/BLS discrepancy. It includes a warning in S04 that one short segment's d mask was ignored during detrending. The timing result is exploratory; correlated noise and search-selection uncertainty are not included.
+- Both JSON results record analysis source commit `a74d2424b16542f72d3a899bb5d5b8d081305592`; the event-time result does not replace the registered fixed ephemeris. `make toi270d` was rerun after the timing script was added and regenerated both JSONs.
+
+### 10. Alternative target screening: TOI-3505.01
+
+A source repository at Git commit `8df16e2f7cd3f5acb5c1db9c86e2133f6fa1ec83` was inspected as a possible next target. It has a substantial public analysis record: four TESS sectors (14, 41, 54, 81), a 27-event/5.05-year timing baseline, SPOC validation products, neighbor screens, and stated limits including an unresolved 0.517-arcsecond companion. The repository includes sector CSV curves and derived pixel/validation summaries, but its tracked tree has no underlying light-curve or target-pixel FITS products. The CSVs are normalized/cleaned derived data, not substitutes for the source FITS; a fresh MAST download is unavailable through this runtime. Thus TOI-3505.01 is a promising, well-documented candidate-level follow-up target, but no independent reanalysis was run and no primary-data reproducibility was established. Before adopting it, acquire/hash the four original light-curve products and suitable TPFs through an allowed archive path, verify pipeline versions, and independently reproduce at least the event-level and pixel-level checks. It remains a candidate, not a confirmed planet or a new project discovery.
+
 ## Data and image handling for GitHub
 
 Raw FITS observations are excluded via `.gitignore` because the datasets are multi-megabyte and are already available from upstream sources. Reproducible fetch scripts, English documentation, source inventory, and SHA-256 checksums are tracked instead. Compact derived JSON outputs and generated PNG figures are included. See [`data/SOURCES.md`](../data/SOURCES.md). Recreate the full pinned environment/results using `make setup` followed by `make reproduce`. The target downloads all public demo/research inputs, verifies the checksums, runs tests and all analysis scripts, and regenerates the figures.
@@ -108,7 +120,7 @@ Data origins:
 ## Software and verification
 
 - Python 3.10+; the reproducible CI environment is pinned for Python 3.11 in `requirements-lock.txt` and includes NumPy, SciPy, Astropy, Wotan, TLS, Matplotlib, and pytest.
-- Latest local verification after adding the event-level audit: `make test check` — **32 passed**; this includes real Astropy BLS/Wotan paths and event-diagnostic unit tests. The complete `make reproduce` target also completed.
+- The v2 robustness implementation and tests are versioned at `f6fd3a3dc245e11c1b098193df215bcb699fa7a8`; the TIC 4206066 robustness JSON was generated at `922419496deb81188927d1880107c9230e376a34` with this unchanged module. The latest `make test check` run completed **36 passed** plus compileall and `git diff --check`. The full `make toi270d` run also completed after adding the exploratory event-timing analysis; both TOI-270 d JSON outputs were regenerated from source commit `a74d2424b16542f72d3a899bb5d5b8d081305592`.
 - GitHub Actions is configured for pull requests and pushes to `main`; `.github/pull_request_template.md` requests an independent human review.
 - Figure generation uses Matplotlib; it does not modify the scientific result JSON beyond the explicitly generated outputs.
 
