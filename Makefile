@@ -39,3 +39,4 @@ toi270d-data:
 
 toi270d: toi270d-data
 	$(PYTHON) scripts/analyze_toi270d_positive_control.py
+	$(PYTHON) scripts/analyze_toi270d_event_times.py
